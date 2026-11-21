@@ -99,7 +99,7 @@ A copy that withholds amounts states each figure's source, currency, period, bas
 }
 ```
 
-`cost_usd` is the run's cost in USD. `p95_usd` is the nearest-rank P95, in USD, of the agent's latest 20 runs on pull requests merged into the base branch. The pull request's own runs never count. `limit_factor` is `policy.max_p95_factor` as `costroid.yml` states it, and `baseline_runs` the number of runs the baseline holds. A run that costs more than `p95_usd` times `limit_factor` is `warn` or `fail` with `over_baseline`. The object states the P95 and the factor, never their product, whose scale can pass the 12 fractional digits an amount holds.
+`cost_usd` is the run's cost in USD. `p95_usd` is the nearest-rank P95, in USD, of the agent's latest 20 runs on pull requests merged into the base branch. The pull request's own runs never count. `limit_factor` is `policy.max_p95_factor`, at least 1 and below 10,000, written in its shortest form, so `1.50` reads `1.5`, and `baseline_runs` the number of runs the baseline holds. A run that costs more than `p95_usd` times `limit_factor` is `warn` or `fail` with `over_baseline`. The object states the P95 and the factor, never their product, whose scale can pass the 12 fractional digits an amount holds.
 
 The rule needs all 20 runs. With fewer, the nearest-rank P95 is the highest cost, so one costly run would set the limit. Below 20 runs the rule does not run: it is `unproven` with `no_baseline`, `baseline_runs` counts the runs it found, and there is no `p95_usd`. Beside a `p95_usd`, `baseline_runs` is 20.
 
