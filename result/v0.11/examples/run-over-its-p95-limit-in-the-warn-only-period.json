@@ -79,16 +79,19 @@
     "results": [
       {
         "rule": "run_budget",
+        "outcome": "unproven",
+        "reason": "unverified_rows",
+        "limit_usd": "5",
+        "cost_usd": "0.001619725"
+      },
+      {
+        "rule": "run_p95",
         "outcome": "warn",
-        "reason": "over_limit",
-        "limit_usd": "0.001",
+        "reason": "over_baseline",
         "cost_usd": "0.001619725",
-        "demoted": {
-          "reason": "override_rate",
-          "approved": 7,
-          "failing": 20,
-          "until": "2026-12-21T09:00:00Z"
-        },
+        "p95_usd": "0.0006",
+        "limit_factor": "1.5",
+        "baseline_runs": 20,
         "held_by_warn_only": true
       }
     ],

@@ -1,6 +1,6 @@
 {
   "schema": "costroid.result/0.11",
-  "conclusion": "failure",
+  "conclusion": "success",
   "state": "reported",
   "agent_error": null,
   "agent_skipped": null,
@@ -10,7 +10,7 @@
   "rows_file_sha256": null,
   "amounts": "shown",
   "rows": 19,
-  "run_identity": "unverified",
+  "run_identity": "token_verified",
   "figures": [
     {
       "currency": "USD",
@@ -61,9 +61,30 @@
   "lifetime": null,
   "agent_stated": null,
   "recorded": null,
+  "estimates": [
+    {
+      "source": "infrastructure",
+      "currency": "EUR",
+      "charge_period_start": "2026-12-01T00:00:00Z",
+      "charge_period_end": "2027-01-01T00:00:00Z",
+      "cost_basis": "estimate",
+      "list_cost": "25.488",
+      "rows": 1
+    },
+    {
+      "source": "infrastructure",
+      "currency": "USD",
+      "charge_period_start": "2026-12-01T00:00:00Z",
+      "charge_period_end": "2027-01-01T00:00:00Z",
+      "cost_basis": "estimate",
+      "list_cost": "1000",
+      "rows": 1
+    }
+  ],
+  "estimates_omitted": 0,
   "policy": {
-    "conclusion": "failure",
-    "trust": "unverified",
+    "conclusion": "success",
+    "trust": "token_verified",
     "pack_sha256": "0a36ca52cf9123f580e21c44a00d804f62558b6c0f96179917521684e70c3f30",
     "config_sha256": "d3cbc6bf0befd44c89f0089e36ad6998cc03013cd13de8e31bf49846be83d364",
     "config_ref": "1111111111111111111111111111111111111111",
@@ -78,25 +99,14 @@
     },
     "results": [
       {
-        "rule": "run_budget",
-        "outcome": "unproven",
-        "reason": "unverified_rows",
-        "limit_usd": "5",
-        "cost_usd": "0.001619725"
+        "rule": "run_p95",
+        "outcome": "pass",
+        "reason": "within_limit",
+        "cost_usd": "0.001619725",
+        "limit_factor": "1.5",
+        "baseline_runs": 7
       }
     ],
-    "pack": {
-      "path": ".costroid/policy.rego",
-      "sha256": "fd234a9085f3d8c077d02dc60067ae40824b66a8d8155a9d9df38dd635cbf218",
-      "results": [
-        {
-          "rule": "no_opus_on_docs",
-          "outcome": "fail",
-          "reason": "model_on_docs_change",
-          "message": "Opus models are not used on a change to docs/ alone."
-        }
-      ]
-    },
     "joinable_rows": 0
   }
 }

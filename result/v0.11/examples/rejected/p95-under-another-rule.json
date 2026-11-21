@@ -82,7 +82,8 @@
         "outcome": "unproven",
         "reason": "unverified_rows",
         "limit_usd": "5",
-        "cost_usd": "0.001619725"
+        "cost_usd": "0.001619725",
+        "p95_usd": "0.0006"
       },
       {
         "rule": "run_p95",
@@ -92,14 +93,6 @@
         "p95_usd": "0.0006",
         "limit_factor": "1.5",
         "baseline_runs": 20
-      },
-      {
-        "rule": "run_increase",
-        "outcome": "fail",
-        "reason": "over_baseline",
-        "limit_usd": "0.0005",
-        "cost_usd": "0.001619725",
-        "p95_usd": "0.0006"
       }
     ],
     "joinable_rows": 0

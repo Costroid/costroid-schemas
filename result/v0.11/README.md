@@ -1,12 +1,12 @@
 # Costroid result object, version 0.11
 
-One object per Costroid report: the figures of one run per currency and basis, the token counts by class, the grades, the cap the run was given and what is left or over, the digests of the rows, the pull request's total, the agent's own figure in its own unit, the recorded run a report shows in place of the pull request's own, the infrastructure estimates a workflow added beside the agent's rows, the P95 limit, the results of the repository's own policy pack, a rule demoted by its override rate, and a reason when there are no figures. The schema is [`result.schema.json`](result.schema.json).
+One object per Costroid report: the figures of one run per currency and basis, the token counts by class, the grades, the cap the run was given and what is left or over, the digests of the rows, the pull request's total, the agent's own figure in its own unit, the recorded run a report shows in place of the pull request's own, the infrastructure estimates a workflow added beside the agent's rows, the P95 limit, and a reason when there are no figures. The schema is [`result.schema.json`](result.schema.json).
 
 `costroid run --json` and `costroid report --json` print it. The check run named `costroid` carries the same object in its output text, inside one fenced `json` block, and the pull request comment carries a copy. The object's `schema` field reads `costroid.result/0.11`.
 
-A report writes version 0.11 only when its object holds something version 0.10 cannot: a result of the rule `run_p95` or `customer_pack`, a result with `demoted`, or `pack`. Every other report writes [`result/v0.10`](../v0.10/README.md) when it states an estimate and [`result/v0.9`](../v0.9/README.md) when it does not, as before, so a reader of either reads every such report as it did. A version 0.11 object states `estimates` and `estimates_omitted` when the report states an estimate, and holds neither when it does not.
+A report writes version 0.11 only when its object holds something version 0.10 cannot: a result of the rule `run_p95`. Every other report writes [`result/v0.10`](../v0.10/README.md) when it states an estimate and [`result/v0.9`](../v0.9/README.md) when it does not, as before, so a reader of either reads every such report as it did. A version 0.11 object states `estimates` and `estimates_omitted` when the report states an estimate, and holds neither when it does not.
 
-The examples are the objects the check run carries for the Claude Code recording in [`infrastructure-beside-the-agent.json`](../v0.10/examples/infrastructure-beside-the-agent.json), priced at catalog 0.4.1, in synthetic reports that state no digest, each beside a synthetic policy: `run-over-its-p95-limit.json` for a run over its P95 limit, `run-within-its-p95-limit-beside-an-estimate.json` for a run within it on token-verified rows, beside that example's two estimates, `p95-on-a-short-history.json` for a baseline of 7 runs, `pack-rule-fails.json` and `pack-rule-warns.json` for a pack's own rules, `pack-held-by-warn-only.json` for a pack's failure the warn-only period held back, `pack-not-valid.json`, `pack-not-read.json` and `pack-past-its-bound.json` for a pack that did not run to its end, and `rule-demoted.json` for a run budget demoted by its override rate. Every commit, check run, hash, baseline, pack rule, message and policy figure is synthetic, except the SHA-256 of zero bytes in `pack-not-read.json`.
+The examples are the objects the check run carries for the Claude Code recording in [`infrastructure-beside-the-agent.json`](../v0.10/examples/infrastructure-beside-the-agent.json), priced at catalog 0.4.1, in synthetic reports that state no digest, each beside a synthetic policy: `run-over-its-p95-limit.json` for a run over its P95 limit, `run-over-its-p95-limit-in-the-warn-only-period.json` for the same run while the warn-only period holds the failure back, `run-within-its-p95-limit-beside-an-estimate.json` for a run within it on token-verified rows and a token-verified baseline, beside that example's two estimates, `run-within-its-p95-limit-on-unverified-rows.json` for a run within it by the job's own figures, and `p95-on-a-short-history.json` for a baseline of 7 runs. Every commit, check run, policy hash, baseline and policy figure is synthetic.
 
 ## Figures are never summed across a currency or a basis
 
@@ -81,7 +81,7 @@ A copy that withholds amounts states each figure's source, currency, period, bas
 
 ## The policy
 
-`policy` is present when a policy ran, and `conclusion` names the check's conclusion. `policy.conclusion` is `success`, `neutral` or `failure`. Each entry of `policy.results` names a rule from a closed list: `run_budget`, `run_cost_threshold`, `run_increase`, `run_increase_percent`, `run_p95`, `pr_budget`, `monthly_budget`, `model_allowlist`, `attribution` and `customer_pack`. `limit_usd`, `cost_usd`, `baseline_usd` and `p95_usd` are amounts in USD, and the comment's copy drops them when it withholds amounts. Under `pr_budget`, `cost_usd` is the pull request's total in USD, this run included. `limit_percent` is the increase over the baseline in percent, and `models` names at most 10 models outside `policy.models`. `policy.trust` is `unverified` for rows a file in the agent's own job wrote, and `token_verified` for rows whose run identity was checked against the job's OIDC token. A budget rule never concludes `success` on `unverified` rows. `pack_sha256` and `config_sha256` name the rules and the `costroid.yml` the verdict came from, and `config_ref` the commit that file was read at: the head of the pull request's base branch when the report ran, or the event's base commit when that head could not be read. `warn_only` says whether the warn-only period held a failure back.
+`policy` is present when a policy ran, and `conclusion` names the check's conclusion. `policy.conclusion` is `success`, `neutral` or `failure`. Each entry of `policy.results` names a rule from a closed list: `run_budget`, `run_cost_threshold`, `run_increase`, `run_increase_percent`, `run_p95`, `pr_budget`, `monthly_budget`, `model_allowlist` and `attribution`. `limit_usd`, `cost_usd`, `baseline_usd` and `p95_usd` are amounts in USD, and the comment's copy drops them when it withholds amounts. Under `pr_budget`, `cost_usd` is the pull request's total in USD, this run included. `limit_percent` is the increase over the baseline in percent, and `models` names at most 10 models outside `policy.models`. `policy.trust` is `unverified` for rows a file in the agent's own job wrote, and `token_verified` for rows whose run identity was checked against the job's OIDC token. A budget rule never concludes `success` on `unverified` rows. `pack_sha256` and `config_sha256` name the rules and the `costroid.yml` the verdict came from, and `config_ref` the commit that file was read at: the head of the pull request's base branch when the report ran, or the event's base commit when that head could not be read. `warn_only` says whether the warn-only period held a failure back.
 
 ## The P95 limit
 
@@ -99,87 +99,23 @@ A copy that withholds amounts states each figure's source, currency, period, bas
 }
 ```
 
-`cost_usd` is the run's cost in USD. `p95_usd` is the nearest-rank P95, in USD, of the agent's latest 20 runs on pull requests merged into the base branch. The pull request's own runs never count. `limit_factor` is `policy.max_p95_factor`, at least 1 and below 10,000, written in its shortest form, so `1.50` reads `1.5`, and `baseline_runs` the number of runs the baseline holds. A run that costs more than `p95_usd` times `limit_factor` is `warn` or `fail` with `over_baseline`. The object states the P95 and the factor, never their product, whose scale can pass the 12 fractional digits an amount holds.
+`cost_usd` is the run's cost in USD. `p95_usd` is the nearest-rank P95, in USD, of the agent's latest 20 runs on pull requests merged into the base branch. The pull request's own runs never count. `limit_factor` is `policy.max_p95_factor`, at least 1 and below 10,000, written in its shortest form, so `1.50` reads `1.5`, and `baseline_runs` the number of runs the baseline holds. A run that costs more than `p95_usd` times `limit_factor` fails with `over_baseline`, or warns with `held_by_warn_only` while the warn-only period runs. The object states the P95 and the factor, never their product, whose scale can pass the 12 fractional digits an amount holds.
 
 The rule needs all 20 runs. With fewer, the nearest-rank P95 is the highest cost, so one costly run would set the limit. Below 20 runs the rule does not run: it is `unproven` with `no_baseline`, `baseline_runs` counts the runs it found, and there is no `p95_usd`. Beside a `p95_usd`, `baseline_runs` is 20.
 
 A run within the limit passes, with `within_limit`, only when the rows and the baseline are both `token_verified`. Otherwise it is `unproven`, never `pass`. Any job of the repository can post a check run named `costroid`, so a baseline read from check runs is a claim, as `lifetime` is.
 
-## The policy pack
-
-`policy_pack` in `costroid.yml` names one Rego file in the repository, such as `policy_pack: .costroid/policy.rego`. Costroid reads it at `config_ref`, the commit it read `costroid.yml` at, so a pull request cannot change the pack that judges it. `policy.pack` names the file and holds what the pack returned:
-
-```json
-{
-  "path": ".costroid/policy.rego",
-  "sha256": "fd234a9085f3d8c077d02dc60067ae40824b66a8d8155a9d9df38dd635cbf218",
-  "results": [
-    {
-      "rule": "no_opus_on_docs",
-      "outcome": "fail",
-      "reason": "model_on_docs_change",
-      "message": "Opus models are not used on a change to docs/ alone."
-    }
-  ]
-}
-```
-
-`path` is relative to the repository's root, has no `.` or `..` segment, ends `.rego` and is at most 256 characters. `sha256` is the SHA-256 of the bytes read, and of zero bytes when none were, as `config_sha256` is. `pack_sha256` keeps its meaning: it names Costroid's own rules.
-
-A pack's results sit in their own array, `pack.results`, and never in `policy.results`. So the closed lists stay closed: `policy.results` names only the rules and reasons this page lists, and a reader that switches on them meets no id a release has not listed. A pack rule named `run_budget` is still the pack's, because of where it sits.
-
-Each pack result holds the pack's own `rule` and `reason`: a lower-case letter, then at most 62 lower-case letters, digits and underscores. `outcome` is `warn` or `fail`. A pack has no word for pass, and a result that states another outcome faults the pack. `message` is optional text from the pack: every character outside letters, digits, the space and `.,:;()'=_/+-` is replaced by `?`, the text is cut at 160 bytes, and the comment shows it inside a code span. `held_by_warn_only` is `true` on a pack's `fail` that the warn-only period held to `warn`. `pack.results` holds at most 32.
-
-A pack only adds warnings and failures. Its results can move the conclusion up the order `success`, `neutral`, `failure`, never down, and no pack result changes an entry of `policy.results`.
-
-When the pack did not run to its end, `policy.results` holds one result of the rule `customer_pack` that says why, and `pack.results` is empty:
-
-| `reason`       | `outcome`                                                          | When                                                                                                                                                                  |
-| -------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pack_unread`  | `unproven`                                                         | The file is absent or too large, or the host did not answer.                                                                                                          |
-| `pack_invalid` | `unproven`                                                         | The file does not parse or compile, calls a built-in a pack may not call, or declares a package other than `costroid.pack`. `line` names the line the compiler named. |
-| `pack_bound`   | `fail`, or `warn` with `held_by_warn_only` in the warn-only period | The pack passed its evaluation bound, the rows passed the input it accepts, or it returned more than 32 results.                                                      |
-| `pack_result`  | `fail`, or `warn` with `held_by_warn_only` in the warn-only period | A result has another outcome, a field that is not a string, or an id outside the pattern.                                                                             |
-
-The first two are faults the base branch alone can cause, so they leave the rule `unproven`. The last two are faults the pull request's rows can cause, so they fail: a rows file built to stall the pack cannot turn a failing run into a neutral one. A `customer_pack` result carries no amount.
-
-## A demoted rule
-
-`demoted` marks a rule that warns where it would fail, because reviewers overrode it often:
-
-```json
-{
-  "rule": "run_budget",
-  "outcome": "warn",
-  "reason": "over_limit",
-  "limit_usd": "0.001",
-  "cost_usd": "0.001619725",
-  "demoted": {
-    "reason": "override_rate",
-    "approved": 7,
-    "failing": 20,
-    "until": "2026-12-21T09:00:00Z"
-  }
-}
-```
-
-`failing` counts the pull requests on which the rule failed in its window: the latest 20 within 90 days, the pull request being judged left out. `approved` counts those on which an approval was recorded for a head commit the rule failed on. The rule is demoted when `approved` times 5 is more than `failing`, with at least 10 failing, so `approved` is at least 3. The schema cannot state that product, and a reader can check it. `until` is when the demotion ends, in UTC: 30 days after the verdict that first crossed the threshold. `reason` is a closed list of one, `override_rate`.
-
-A demoted result is `warn` with the rule's own reason, `over_limit` or `over_baseline`, and never `held_by_warn_only`. A `warn` never concludes `success`. Only a rule that holds a cost to a limit can be demoted: `run_budget`, `run_cost_threshold`, `run_increase`, `run_increase_percent`, `run_p95` and `pr_budget`. `model_allowlist`, `customer_pack` and a pack's own rules never are.
-
-A release writes `demoted` only from a ledger's own record of failing verdicts and approvals, never from check runs, which any job of the repository can post.
-
 ## A reader of 0.10
 
 What a reader of version 0.10 does with a version 0.11 object:
 
-| Reader                                                       | What it does                                                                                                                                                                                                   |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any reader, on a report that uses nothing new                | Sees no 0.11 object. The report writes 0.10 or 0.9, as before.                                                                                                                                                 |
-| A validator of the 0.10 schema                               | Refuses the object whole at `schema`. It never reads half of one.                                                                                                                                              |
-| An earlier Costroid adding up a pull request's total         | Refuses the unknown schema. The check run counts in `lifetime.unread`, and joins no total and no baseline. A total that leaves a report out can only read low.                                                 |
-| An earlier `costroid approve`                                | Refuses the object and posts nothing. The check stays `failure`.                                                                                                                                               |
-| A reader that ignores `schema` and reads the fields it knows | `conclusion` and `policy.conclusion` keep their three values and already hold the pack's effect. `policy.results` can hold two rules and four reasons it does not know. `pack` is a property it does not read. |
+| Reader                                                       | What it does                                                                                                                                                                                         |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any reader, on a report that uses nothing new                | Sees no 0.11 object. The report writes 0.10 or 0.9, as before.                                                                                                                                       |
+| A validator of the 0.10 schema                               | Refuses the object whole at `schema`. It never reads half of one.                                                                                                                                    |
+| An earlier Costroid adding up a pull request's total         | Refuses the unknown schema. The check run counts in `lifetime.unread`, and joins no total and no baseline. A total that leaves a report out can only read low.                                       |
+| An earlier `costroid approve`                                | Refuses the object and posts nothing. The check stays `failure`.                                                                                                                                     |
+| A reader that ignores `schema` and reads the fields it knows | `conclusion` and `policy.conclusion` keep their three values and already hold the P95 rule's effect. `policy.results` can hold a rule it does not know, `run_p95`, with three keys it does not read. |
 
 ## The agent's own figure
 
@@ -207,9 +143,7 @@ A recorded run spent nothing on the pull request, so a reader never adds its fig
 
 ## Changes from 0.10
 
-- `policy.results` admits two rules, `run_p95` and `customer_pack`, and four reasons, `pack_unread`, `pack_invalid`, `pack_bound` and `pack_result`.
-- An entry of `policy.results` admits `p95_usd`, `limit_factor` and `baseline_runs` under `run_p95`, `line` with `pack_invalid`, and `demoted` on a demoted rule's `warn`.
-- `policy.pack` is new. It names the repository's own policy pack and holds its results, apart from `policy.results`.
+- `policy.results` admits the rule `run_p95`, and on its results the keys `p95_usd`, `limit_factor` and `baseline_runs`, which no other rule's result holds.
 - `estimates` and `estimates_omitted` are optional, together. A version 0.11 object without an estimate holds neither.
-- A version 0.11 object holds at least one of `run_p95`, `customer_pack`, `demoted` and `pack`. A report that holds none writes 0.10 or 0.9.
-- No field of 0.10 changes its meaning.
+- A version 0.11 object holds at least one `run_p95` result. A report that holds none writes 0.10 or 0.9.
+- The list of reasons is 0.10's. No field of 0.10 changes its meaning.

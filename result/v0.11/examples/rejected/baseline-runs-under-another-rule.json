@@ -1,6 +1,6 @@
 {
   "schema": "costroid.result/0.11",
-  "conclusion": "neutral",
+  "conclusion": "failure",
   "state": "reported",
   "agent_error": null,
   "agent_skipped": null,
@@ -62,7 +62,7 @@
   "agent_stated": null,
   "recorded": null,
   "policy": {
-    "conclusion": "neutral",
+    "conclusion": "failure",
     "trust": "unverified",
     "pack_sha256": "0a36ca52cf9123f580e21c44a00d804f62558b6c0f96179917521684e70c3f30",
     "config_sha256": "d3cbc6bf0befd44c89f0089e36ad6998cc03013cd13de8e31bf49846be83d364",
@@ -79,16 +79,20 @@
     "results": [
       {
         "rule": "run_budget",
-        "outcome": "warn",
-        "reason": "over_limit",
-        "limit_usd": "0.001",
+        "outcome": "unproven",
+        "reason": "unverified_rows",
+        "limit_usd": "5",
         "cost_usd": "0.001619725",
-        "demoted": {
-          "reason": "reviewer_request",
-          "approved": 7,
-          "failing": 20,
-          "until": "2026-12-21T09:00:00Z"
-        }
+        "baseline_runs": 20
+      },
+      {
+        "rule": "run_p95",
+        "outcome": "fail",
+        "reason": "over_baseline",
+        "cost_usd": "0.001619725",
+        "p95_usd": "0.0006",
+        "limit_factor": "1.5",
+        "baseline_runs": 20
       }
     ],
     "joinable_rows": 0

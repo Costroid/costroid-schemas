@@ -60,12 +60,15 @@
       "started": "2026-11-02T09:00:00Z",
       "ends": "2026-11-09T09:00:00Z"
     },
-    "results": [],
-    "pack": {
-      "path": ".costroid/policy.rego",
-      "sha256": "fd234a9085f3d8c077d02dc60067ae40824b66a8d8155a9d9df38dd635cbf218",
-      "results": []
-    },
+    "results": [
+      {
+        "rule": "run_p95",
+        "outcome": "unproven",
+        "reason": "no_baseline",
+        "limit_factor": "1.5",
+        "baseline_runs": 7
+      }
+    ],
     "joinable_rows": 0
   }
 }

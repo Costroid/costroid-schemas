@@ -85,13 +85,15 @@
         "reason": "unverified_rows",
         "limit_usd": "5",
         "cost_usd": "0.0391529"
+      },
+      {
+        "rule": "run_p95",
+        "outcome": "unproven",
+        "reason": "no_baseline",
+        "limit_factor": "1.5",
+        "baseline_runs": 7
       }
     ],
-    "pack": {
-      "path": ".costroid/policy.rego",
-      "sha256": "fd234a9085f3d8c077d02dc60067ae40824b66a8d8155a9d9df38dd635cbf218",
-      "results": []
-    },
     "joinable_rows": 0
   }
 }
