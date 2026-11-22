@@ -1,0 +1,53 @@
+{
+  "schema": "costroid.receipt/0.1",
+  "branch": "feature/csv-export",
+  "written": "2026-11-20",
+  "since": "2026-11-18",
+  "agents": [
+    "claude-code",
+    "codex"
+  ],
+  "sessions": [
+    {
+      "agent": "claude-code",
+      "agent_version": "2.1.5",
+      "session_id": "b81d02e4-6c3a-4f0e-8d5b-19a4c7e2f360",
+      "model": "example-large-1",
+      "service_tier": "standard",
+      "region": null,
+      "first_day": "2026-11-20",
+      "last_day": "2026-11-20",
+      "requests": 96,
+      "largest_input": "121904",
+      "tokens": {
+        "input_uncached": "7311",
+        "cache_read": "3904812",
+        "cache_write_5m": "0",
+        "cache_write_1h": "188040",
+        "output": "88214"
+      }
+    },
+    {
+      "agent": "codex",
+      "agent_version": "0.98.0",
+      "session_id": "019a8f3e-27c4-7d10-b5e2-3c9d4a1f8e07",
+      "model": "example-coder-1",
+      "service_tier": null,
+      "region": null,
+      "first_day": "2026-11-20",
+      "last_day": "2026-11-20",
+      "requests": 58,
+      "largest_input": "96310",
+      "tokens": {
+        "input_uncached": "41907",
+        "cache_read": "2210650",
+        "cache_write_30m": "35500",
+        "output": "60118"
+      },
+      "assumed_ttl": [
+        "30m"
+      ]
+    }
+  ],
+  "sessions_omitted": 0
+}
