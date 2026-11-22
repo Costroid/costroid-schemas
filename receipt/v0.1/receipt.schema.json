@@ -27,10 +27,10 @@
       ]
     },
     "agents": {
-      "description": "The agents whose session files were read, each once. An agent whose files were read and held no session on the branch is named too.",
+      "description": "The agents whose session files were read, each once. This version reads Claude Code's alone. An agent that was read and held no session is named too.",
       "type": "array",
       "minItems": 1,
-      "maxItems": 2,
+      "maxItems": 1,
       "uniqueItems": true,
       "items": {
         "$ref": "#/$defs/agent"
@@ -62,69 +62,11 @@
     "sessions_omitted"
   ],
   "additionalProperties": false,
-  "allOf": [
-    {
-      "description": "An agent with a session in the receipt is an agent whose files were read.",
-      "if": {
-        "properties": {
-          "sessions": {
-            "type": "array",
-            "contains": {
-              "type": "object",
-              "properties": {
-                "agent": {
-                  "const": "claude-code"
-                }
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "agents": {
-            "type": "array",
-            "contains": {
-              "const": "claude-code"
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "sessions": {
-            "type": "array",
-            "contains": {
-              "type": "object",
-              "properties": {
-                "agent": {
-                  "const": "codex"
-                }
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "agents": {
-            "type": "array",
-            "contains": {
-              "const": "codex"
-            }
-          }
-        }
-      }
-    }
-  ],
   "$defs": {
     "agent": {
-      "description": "The agents whose session files this version reads.",
+      "description": "The agents whose session files this version reads: Claude Code alone. A later version adds an agent.",
       "enum": [
-        "claude-code",
-        "codex"
+        "claude-code"
       ]
     },
     "branch": {
@@ -213,7 +155,7 @@
           "$ref": "#/$defs/count"
         },
         "tokens": {
-          "description": "Token counts by billed class, as the row a run writes names them. The informational classes repeat a billed class and are never stated.",
+          "description": "Token counts by billed class, as the row a run writes names them: uncached input, cache reads, cache writes at five minutes and at one hour, and output, each stated, 0 included. The informational classes repeat a billed class and are never stated.",
           "type": "object",
           "properties": {
             "input_uncached": {
@@ -228,9 +170,6 @@
             "cache_write_1h": {
               "$ref": "#/$defs/count"
             },
-            "cache_write_30m": {
-              "$ref": "#/$defs/count"
-            },
             "output": {
               "$ref": "#/$defs/count"
             }
@@ -238,6 +177,8 @@
           "required": [
             "input_uncached",
             "cache_read",
+            "cache_write_5m",
+            "cache_write_1h",
             "output"
           ],
           "additionalProperties": false
@@ -250,8 +191,7 @@
           "items": {
             "enum": [
               "5m",
-              "1h",
-              "30m"
+              "1h"
             ]
           }
         }
@@ -269,125 +209,7 @@
         "largest_input",
         "tokens"
       ],
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "description": "Claude Code states its cache writes at five minutes and at one hour, and nothing at 30 minutes.",
-          "if": {
-            "properties": {
-              "agent": {
-                "const": "claude-code"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "tokens": {
-                "type": "object",
-                "required": [
-                  "cache_write_5m",
-                  "cache_write_1h"
-                ],
-                "not": {
-                  "required": [
-                    "cache_write_30m"
-                  ]
-                }
-              },
-              "assumed_ttl": {
-                "type": "array",
-                "items": {
-                  "enum": [
-                    "5m",
-                    "1h"
-                  ]
-                }
-              }
-            }
-          }
-        },
-        {
-          "description": "Codex states one cache write count with no lifetime, which the rule assigns to 30 minutes.",
-          "if": {
-            "properties": {
-              "agent": {
-                "const": "codex"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "tokens": {
-                "type": "object",
-                "not": {
-                  "anyOf": [
-                    {
-                      "required": [
-                        "cache_write_5m"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "cache_write_1h"
-                      ]
-                    }
-                  ]
-                }
-              },
-              "assumed_ttl": {
-                "type": "array",
-                "items": {
-                  "const": "30m"
-                }
-              }
-            }
-          }
-        },
-        {
-          "description": "A Codex entry counts its cache writes at 30 minutes exactly when it states that lifetime as assumed.",
-          "if": {
-            "properties": {
-              "agent": {
-                "const": "codex"
-              }
-            }
-          },
-          "then": {
-            "oneOf": [
-              {
-                "required": [
-                  "assumed_ttl"
-                ],
-                "properties": {
-                  "tokens": {
-                    "type": "object",
-                    "required": [
-                      "cache_write_30m"
-                    ]
-                  }
-                }
-              },
-              {
-                "not": {
-                  "required": [
-                    "assumed_ttl"
-                  ]
-                },
-                "properties": {
-                  "tokens": {
-                    "type": "object",
-                    "not": {
-                      "required": [
-                        "cache_write_30m"
-                      ]
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        }
-      ]
+      "additionalProperties": false
     }
   }
 }

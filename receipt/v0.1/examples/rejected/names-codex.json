@@ -1,10 +1,9 @@
 {
   "schema": "costroid.receipt/0.1",
-  "branch": "fix/retry-backoff",
+  "branch": "feature/csv-export",
   "written": "2026-11-20",
   "since": "2026-11-18",
   "agents": [
-    "claude-code",
     "codex"
   ],
   "sessions": [
@@ -22,7 +21,8 @@
       "tokens": {
         "input_uncached": "41907",
         "cache_read": "2210650",
-        "cache_write_30m": "35500",
+        "cache_write_5m": "0",
+        "cache_write_1h": "0",
         "output": "60118"
       }
     }
