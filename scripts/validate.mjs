@@ -9,6 +9,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const VERSION_DIRECTORY = /^v\d+\.\d+$/
 const SCHEMA_BASE = 'https://raw.githubusercontent.com/Costroid/costroid-schemas/main/'
 const PROOF_AUDIENCE_BASE = 'https://app.costroid.com/tenants/'
+const GITHUB_ISSUER = 'https://token.actions.githubusercontent.com'
 const PROOF_WINDOW_SECONDS = 600
 const CLOCK_SKEW_SECONDS = 60
 const CI_PROOF_CURRENT_SECONDS = 7 * 24 * 60 * 60
@@ -221,7 +222,8 @@ const sameAttestingRun = (held, statement) =>
 
 function attestationAnswer(statement, { attestations }) {
   const ofThisRun = attestations.filter((held) => sameAttestingRun(held, statement))
-  if (ofThisRun.some((held) => held.key_id === statement.key_id))
+  const attestedFor = ['key_id', 'run_id', 'run_attempt', 'head_sha']
+  if (ofThisRun.some((held) => sameStrings(held, statement, attestedFor)))
     return { refusal: null, effect: 'unchanged' }
   if (ofThisRun.length > 0) return refused('CREDENTIAL_ATTESTING_RUN_USED')
   if (attestations.some((held) => held.key_id === statement.key_id))
@@ -240,21 +242,41 @@ function spendAnswer(statement, { attestations, spends }) {
     : refused('CREDENTIAL_SPEND_HELD')
 }
 
-function credentialAnswer(vector, schemaNamed) {
-  const { claims, body, installation } = vector
+const BODY_BYTES = 16384
+
+function credentialInputValid(vector, schemaNamed) {
+  const { body } = vector
   const bodySchema =
     vector.write === 'attestation' ? 'CredentialAttestationBody' : 'CredentialSpendBody'
-  if (!schemaNamed('KeyId')(vector.key_id) || !schemaNamed(bodySchema)(body))
-    return refused('TOOL_INPUT_INVALID')
+  return (
+    schemaNamed('KeyId')(vector.key_id) &&
+    Buffer.byteLength(JSON.stringify(body), 'utf8') <= BODY_BYTES &&
+    schemaNamed(bodySchema)(body)
+  )
+}
+
+function runTokenRefusal(vector, schemaNamed) {
+  const { claims, installation } = vector
+  if (claims.iss !== GITHUB_ISSUER) return 'RUN_TOKEN_INVALID'
+  if (claims.repository_owner_id !== installation.owner_id) return 'RUN_TOKEN_OWNER_MISMATCH'
   if (
-    !schemaNamed('CredentialRunTokenClaims')(claims) ||
+    !schemaNamed('CredentialVerifiedClaims')(claims) ||
     claims.aud !== credentialAudience(vector) ||
     outsideWindow(claims, unixSeconds(vector.at))
   )
-    return refused('RUN_TOKEN_INVALID')
-  if (claims.repository_owner_id !== installation.owner_id)
-    return refused('RUN_TOKEN_OWNER_MISMATCH')
-  if (!installation.bound) return refused('INSTALLATION_NOT_BOUND')
+    return 'RUN_TOKEN_INVALID'
+  if (!schemaNamed('ProtectedRunClaims')(claims)) return 'CREDENTIAL_RUN_UNPROTECTED'
+  return null
+}
+
+function credentialAnswer(vector, schemaNamed) {
+  const scope = schemaNamed('Scope')
+  if (!vector.scopes.some((name) => scope(name))) return refused('AUTH_TOKEN_SCOPE')
+  if (!credentialInputValid(vector, schemaNamed)) return refused('TOOL_INPUT_INVALID')
+  if (!vector.scopes.includes('credentials:write')) return refused('AUTH_TOKEN_SCOPE')
+  if (!vector.installation.bound) return refused('INSTALLATION_NOT_BOUND')
+  const tokenRefusal = runTokenRefusal(vector, schemaNamed)
+  if (tokenRefusal !== null) return refused(tokenRefusal)
   const statement = credentialStatement(vector)
   return vector.write === 'attestation'
     ? attestationAnswer(statement, vector.held)

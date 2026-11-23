@@ -9,6 +9,6 @@
   "dropped_tag_keys": null,
   "failure": {
     "code": "ROW_COST_INCONSISTENT",
-    "message": "1 row(s) carry a ListCost that is not ListUnitPrice times PricingQuantity."
+    "message": "1 row(s) carry a ListCost or ContractedCost that is not its unit price times PricingQuantity."
   }
 }

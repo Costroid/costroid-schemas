@@ -9,6 +9,6 @@
   "dropped_tag_keys": null,
   "failure": {
     "code": "EXCESS_NUMERIC_PRECISION",
-    "message": "1 value(s) carry more fractional digits than the store can hold."
+    "message": "FOCUS numeric columns are stored as DECIMAL(38,12), which holds 12 fractional digits exactly. These cells need more, and storing them would mean keeping a different number from the one this file states. Round them to 12 fractional digits yourself and upload again, so the rounding is yours rather than ours."
   }
 }

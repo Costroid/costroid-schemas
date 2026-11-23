@@ -323,7 +323,7 @@
             }
           },
           "400": {
-            "description": "A header is missing or malformed.",
+            "description": "TOOL_INPUT_INVALID: the batch id in the path is malformed, or a header is missing or malformed. The message names each fault the platform found, such as Not an installation id.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
             }
@@ -367,7 +367,7 @@
                     "externalValue": "examples/ExportRefusal.EXPORT_BATCH_BUSY.json"
                   },
                   "EXPORT_BATCH_RUN_BOUND": {
-                    "summary": "This batch's rows are bound to another run",
+                    "summary": "This batch's rows are bound to another run or attempt. The message stands in until the platform words this version's sentence",
                     "externalValue": "examples/ExportRefusal.EXPORT_BATCH_RUN_BOUND.json"
                   }
                 }
@@ -455,6 +455,12 @@
                   }
                 }
               }
+            }
+          },
+          "400": {
+            "description": "TOOL_INPUT_INVALID: the batch id in the path is malformed.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
             }
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
@@ -685,7 +691,7 @@
         "operationId": "attestCredential",
         "tags": ["Credentials"],
         "summary": "Attest which run a gateway key is for",
-        "description": "Requires the credentials:write scope. The attesting run, a run of a protected branch that workflow_run started, binds the gateway key key_id to the run it is for: the repository, the run and the attempt the body names, at the head commit the body names. The repository is the token's. The platform checks a request in one order, and the first failure answers: the bearer token, its scope, the input, the run token, the run token's owner, the installation, then the store, which decides in one statement so that two racing sends cannot both pass. At the store, the same attestation again, the same key id from the same attesting repository, run and attempt, is answered as the first was. An attesting repository, run and attempt that holds another key, answers 409 CREDENTIAL_ATTESTING_RUN_USED, and a key another attesting run holds answers 409 CREDENTIAL_ATTESTED_ELSEWHERE; where both apply, CREDENTIAL_ATTESTING_RUN_USED answers. Both rules hold within one tenant. A refusal stores nothing. README.md, section The credential attestation, states the rules.",
+        "description": "Requires the credentials:write scope. The attesting run, a run of a protected branch that workflow_run started, binds the gateway key key_id to the run it is for: the repository, the run and the attempt the body names, at the head commit the body names. The repository is the token's. The platform checks a request in one order, and the first failure answers: the bearer token, a token with no scope of this version, the input, the scope this path needs, the installation's binding, the run token, then the store, which decides in one statement so that two racing sends cannot both pass. At the store, the same attestation again, the same key id from the same attesting repository, run and attempt with the same body, is answered as the first was. An attesting repository, run and attempt that holds another key, or this key with another head, answers 409 CREDENTIAL_ATTESTING_RUN_USED, and a key another attesting run holds answers 409 CREDENTIAL_ATTESTED_ELSEWHERE; where both apply, CREDENTIAL_ATTESTING_RUN_USED answers. Both rules hold within one tenant. A refusal stores nothing. README.md, section The credential attestation, states the rules.",
         "parameters": [
           { "$ref": "#/components/parameters/CredentialInstallationHeader" },
           { "$ref": "#/components/parameters/CredentialRunTokenHeader" }
@@ -706,7 +712,7 @@
         },
         "responses": {
           "200": {
-            "description": "The same key id from the same attesting repository, run and attempt is already held. Nothing changed. The answer is the attestation first stored.",
+            "description": "The same key id from the same attesting repository, run and attempt, with the same body, is already held. Nothing changed. The answer is the attestation first stored.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialAttestation" },
@@ -734,7 +740,7 @@
             }
           },
           "400": {
-            "description": "TOOL_INPUT_INVALID: the key id in the path is malformed, a header is missing or malformed, or the body is not an attestation of this version. It answers \"The key id in the path is malformed, a header is missing or malformed, or the body is not an attestation of this version.\"",
+            "description": "TOOL_INPUT_INVALID: the key id in the path is malformed, a header is missing or malformed, Costroid-Run-Token and Costroid-Installation-Id included, or the body is not UTF-8, not a JSON object, over 16384 bytes, holds an unknown key, or is otherwise not an attestation of this version. It answers \"The key id in the path is malformed, a header is missing or malformed, or the body is not an attestation of this version.\"",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -749,7 +755,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": {
-            "description": "AUTH_TOKEN_SCOPE: the token lacks the credentials:write scope, or holds no scope of this version. RUN_TOKEN_INVALID: Costroid-Run-Token fails its signature or its window, its audience is not this write's, naming this key and the body's run and attempt, or its event_name is not workflow_run, its ref does not begin refs/heads/, or its ref_protected is not the string true. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id.",
+            "description": "AUTH_TOKEN_SCOPE: the token holds no scope of this version, or lacks the credentials:write scope. RUN_TOKEN_INVALID: no issuer of Costroid-Run-Token is trusted, or it fails its signature or its window, or its audience is not this write's, naming this key and the body's run and attempt. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id, compared ahead of the signature. CREDENTIAL_RUN_UNPROTECTED: a well-signed run token whose event_name is not workflow_run, whose ref does not begin refs/heads/, or whose ref_protected is absent or not the string true.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -759,12 +765,16 @@
                     "externalValue": "examples/CredentialRefusal.AUTH_TOKEN_SCOPE.json"
                   },
                   "RUN_TOKEN_INVALID": {
-                    "summary": "The run token is not a protected run's token for this write",
+                    "summary": "The run token is not valid for this write's audience",
                     "externalValue": "examples/CredentialRefusal.RUN_TOKEN_INVALID.json"
                   },
                   "RUN_TOKEN_OWNER_MISMATCH": {
                     "summary": "The run belongs to another owner",
                     "externalValue": "examples/CredentialRefusal.RUN_TOKEN_OWNER_MISMATCH.json"
+                  },
+                  "CREDENTIAL_RUN_UNPROTECTED": {
+                    "summary": "The run token is not a protected workflow_run run's",
+                    "externalValue": "examples/CredentialRefusal.CREDENTIAL_RUN_UNPROTECTED.json"
                   }
                 }
               }
@@ -772,7 +782,7 @@
           },
           "404": { "$ref": "#/components/responses/NotMounted" },
           "409": {
-            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation in Costroid-Installation-Id, including one that was revoked or displaced. CREDENTIAL_ATTESTING_RUN_USED: this attesting repository, run and attempt holds another key. CREDENTIAL_ATTESTED_ELSEWHERE: the key is held by another attesting run, and the first stands. Where both apply, the answer is CREDENTIAL_ATTESTING_RUN_USED. Nothing was stored.",
+            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation in Costroid-Installation-Id, including one that was revoked or displaced. CREDENTIAL_ATTESTING_RUN_USED: this attesting repository, run and attempt holds another key, or this key with another head. CREDENTIAL_ATTESTED_ELSEWHERE: the key is held by another attesting run, and the first stands. Where both apply, the answer is CREDENTIAL_ATTESTING_RUN_USED. Nothing was stored.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -802,7 +812,7 @@
         "operationId": "putCredentialSpend",
         "tags": ["Credentials"],
         "summary": "State the gateway's count of an attested key's spend",
-        "description": "Requires the credentials:write scope. A closing run, a run of a protected branch that workflow_run started when the run the key is for completed, states the gateway's own count of spend on the key, once. The closing run is not the attesting run. The run token is held to the rules of PUT /credentials/{key_id}, under an audience that ends in /spend. The platform checks a request in one order, and the first failure answers: the bearer token, its scope, the input, the run token, the run token's owner, the installation, then the store, which decides in one statement so that two racing sends cannot both pass. At the store, a key that holds no attestation for the repository, run and attempt the spend names answers 409 CREDENTIAL_NOT_ATTESTED, decided first, and a spend never creates an attestation. The same decimal string again, for the same key and the same run and attempt, is answered as the first was, whichever closing run sends it; a different one answers 409 CREDENTIAL_SPEND_HELD, and a second figure is never added and never taken as the larger of two. Both rules hold within one tenant. The figure is the gateway's, in the gateway's own prices, and a reader shows it beside the rows' figure, never as it. A refusal stores nothing. README.md, section The credential attestation, states the rules.",
+        "description": "Requires the credentials:write scope. A closing run, a run of a protected branch that workflow_run started when the run the key is for completed, states the gateway's own count of spend on the key, once. The closing run is not the attesting run. The run token is held to the rules of PUT /credentials/{key_id}, under an audience that ends in /spend. The platform checks a request in one order, and the first failure answers: the bearer token, a token with no scope of this version, the input, the scope this path needs, the installation's binding, the run token, then the store, which decides in one statement so that two racing sends cannot both pass. At the store, a key that holds no attestation for the repository, run and attempt the spend names answers 409 CREDENTIAL_NOT_ATTESTED, decided first, and a spend never creates an attestation. The same decimal string again, for the same key and the same run and attempt, is answered as the first was, whichever closing run sends it; a different one answers 409 CREDENTIAL_SPEND_HELD, and a second figure is never added and never taken as the larger of two. Both rules hold within one tenant. The figure is the gateway's, in the gateway's own prices, and a reader shows it beside the rows' figure, never as it. A refusal stores nothing. README.md, section The credential attestation, states the rules.",
         "parameters": [
           { "$ref": "#/components/parameters/CredentialInstallationHeader" },
           { "$ref": "#/components/parameters/CredentialRunTokenHeader" }
@@ -851,7 +861,7 @@
             }
           },
           "400": {
-            "description": "TOOL_INPUT_INVALID: the key id in the path is malformed, a header is missing or malformed, or the body is not a spend of this version. It answers \"The key id in the path is malformed, a header is missing or malformed, or the body is not a spend of this version.\"",
+            "description": "TOOL_INPUT_INVALID: the key id in the path is malformed, a header is missing or malformed, Costroid-Run-Token and Costroid-Installation-Id included, or the body is not UTF-8, not a JSON object, over 16384 bytes, holds an unknown key, or is otherwise not a spend of this version. It answers \"The key id in the path is malformed, a header is missing or malformed, or the body is not a spend of this version.\"",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -866,7 +876,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": {
-            "description": "AUTH_TOKEN_SCOPE: the token lacks the credentials:write scope, or holds no scope of this version. RUN_TOKEN_INVALID: Costroid-Run-Token fails its signature or its window, its audience is not this write's, naming this key and the body's run and attempt, or its event_name is not workflow_run, its ref does not begin refs/heads/, or its ref_protected is not the string true. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id.",
+            "description": "AUTH_TOKEN_SCOPE: the token holds no scope of this version, or lacks the credentials:write scope. RUN_TOKEN_INVALID: no issuer of Costroid-Run-Token is trusted, or it fails its signature or its window, or its audience is not this write's, naming this key and the body's run and attempt. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id, compared ahead of the signature. CREDENTIAL_RUN_UNPROTECTED: a well-signed run token whose event_name is not workflow_run, whose ref does not begin refs/heads/, or whose ref_protected is absent or not the string true.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -876,12 +886,16 @@
                     "externalValue": "examples/CredentialRefusal.AUTH_TOKEN_SCOPE.json"
                   },
                   "RUN_TOKEN_INVALID": {
-                    "summary": "The run token is not a protected run's token for this write",
-                    "externalValue": "examples/CredentialRefusal.RUN_TOKEN_INVALID.json"
+                    "summary": "The run token is not valid for this write's audience",
+                    "externalValue": "examples/CredentialRefusal.RUN_TOKEN_INVALID.spend.json"
                   },
                   "RUN_TOKEN_OWNER_MISMATCH": {
                     "summary": "The run belongs to another owner",
                     "externalValue": "examples/CredentialRefusal.RUN_TOKEN_OWNER_MISMATCH.json"
+                  },
+                  "CREDENTIAL_RUN_UNPROTECTED": {
+                    "summary": "The run token is not a protected workflow_run run's",
+                    "externalValue": "examples/CredentialRefusal.CREDENTIAL_RUN_UNPROTECTED.json"
                   }
                 }
               }
@@ -1656,7 +1670,32 @@
             "pattern": "^[A-Z][A-Z0-9_]*$"
           },
           "message": { "type": "string" }
-        }
+        },
+        "allOf": [
+          {
+            "description": "The platform's sentence for a row whose cost is not its unit price times its quantity, with the count of such rows.",
+            "if": { "properties": { "code": { "const": "ROW_COST_INCONSISTENT" } } },
+            "then": {
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]* row\\(s\\) carry a ListCost or ContractedCost that is not its unit price times PricingQuantity\\.$"
+                }
+              }
+            }
+          },
+          {
+            "description": "The platform's sentence for a CSV value past 12 fractional digits.",
+            "if": { "properties": { "code": { "const": "EXCESS_NUMERIC_PRECISION" } } },
+            "then": {
+              "properties": {
+                "message": {
+                  "const": "FOCUS numeric columns are stored as DECIMAL(38,12), which holds 12 fractional digits exactly. These cells need more, and storing them would mean keeping a different number from the one this file states. Round them to 12 fractional digits yourself and upload again, so the rounding is yours rather than ours."
+                }
+              }
+            }
+          }
+        ]
       },
       "ExportBatch": {
         "type": "object",
@@ -1806,7 +1845,7 @@
         ]
       },
       "ExportRefusal": {
-        "description": "A refused export. Nothing was stored.",
+        "description": "A refused export. Nothing was stored. AUTH_TOKEN_SCOPE answers the platform's one sentence for it.",
         "type": "object",
         "allOf": [{ "$ref": "#/components/schemas/Error" }],
         "properties": {
@@ -1814,6 +1853,14 @@
             "type": "object",
             "properties": {
               "code": { "$ref": "#/components/schemas/ExportRefusalCode" }
+            },
+            "if": { "properties": { "code": { "const": "AUTH_TOKEN_SCOPE" } } },
+            "then": {
+              "properties": {
+                "message": {
+                  "const": "The integration token does not carry the scope this request needs."
+                }
+              }
             }
           }
         }
@@ -2030,8 +2077,8 @@
         "type": "string",
         "pattern": "^https://app\\.costroid\\.com/tenants/[A-Za-z0-9_-]{1,64}/credentials/[0-9a-f]{64}/[1-9][0-9]{0,19}/[1-9][0-9]{0,19}(/spend)?$"
       },
-      "CredentialRunTokenClaims": {
-        "description": "The decoded payload of a run token on PUT /credentials/{key_id} and PUT /credentials/{key_id}/spend: the five claims of RunTokenClaims under a credential audience, and three more the platform reads on these paths, each a string. Only a run that workflow_run started on a protected branch states a credential: event_name is workflow_run, ref begins refs/heads/ and ref_protected is the string true. A token that lacks one of the three, holds another value, or holds a claim of another type answers RUN_TOKEN_INVALID. A pull request's own run never passes, nor a run of a branch that is not protected. Other claims are ignored and not stored.",
+      "CredentialVerifiedClaims": {
+        "description": "The claims a credential path verifies before it asks whether the run is protected: the issuer, the audience, the window and the five claims of RunTokenClaims, under a credential audience. A token whose issuer is not GitHub Actions, or that fails its signature, its window or its audience, answers RUN_TOKEN_INVALID. Its repository_owner_id is compared with the bound installation's owner after the issuer and ahead of the signature, and another owner answers RUN_TOKEN_OWNER_MISMATCH.",
         "type": "object",
         "required": [
           "iss",
@@ -2042,10 +2089,7 @@
           "repository_id",
           "repository_owner_id",
           "run_id",
-          "run_attempt",
-          "event_name",
-          "ref",
-          "ref_protected"
+          "run_attempt"
         ],
         "properties": {
           "iss": { "const": "https://token.actions.githubusercontent.com" },
@@ -2063,13 +2107,20 @@
             "description": "The attesting run or the closing run, never the run a key is for.",
             "$ref": "#/components/schemas/NumericId"
           },
-          "run_attempt": { "$ref": "#/components/schemas/NumericId" },
+          "run_attempt": { "$ref": "#/components/schemas/NumericId" }
+        }
+      },
+      "ProtectedRunClaims": {
+        "description": "The claims that make a well-signed run token a protected workflow_run run's: event_name is workflow_run, ref begins refs/heads/ and ref_protected is the string true. A token whose claim is absent, holds another value, or holds a value of another type answers CREDENTIAL_RUN_UNPROTECTED, after RUN_TOKEN_INVALID is ruled out. A pull request's own run never passes, nor a run of a branch that is not protected.",
+        "type": "object",
+        "required": ["event_name", "ref", "ref_protected"],
+        "properties": {
           "event_name": {
             "description": "A run that workflow_run started runs the workflow file of the default branch, so a pull request cannot change what it executes.",
             "const": "workflow_run"
           },
           "ref": {
-            "description": "The branch the attesting run is on: the default branch, for a run that workflow_run started.",
+            "description": "The branch the run is on: the default branch, for a run that workflow_run started.",
             "$ref": "#/components/schemas/BranchRef"
           },
           "ref_protected": {
@@ -2078,6 +2129,14 @@
           }
         }
       },
+      "CredentialRunTokenClaims": {
+        "description": "The decoded payload of a run token that PUT /credentials/{key_id} and PUT /credentials/{key_id}/spend take: CredentialVerifiedClaims and ProtectedRunClaims both. Other claims are ignored and not stored.",
+        "type": "object",
+        "allOf": [
+          { "$ref": "#/components/schemas/CredentialVerifiedClaims" },
+          { "$ref": "#/components/schemas/ProtectedRunClaims" }
+        ]
+      },
       "Spend": {
         "description": "The gateway's count of a key's spend: a decimal string of zero or more, digits with no leading zero, and an optional point followed by 1 to 12 digits, at most 64 characters in all. No sign and no exponent. Never a JSON number. The same figure is the same string: 0.412 and 0.4120 are two figures.",
         "type": "string",
@@ -2085,7 +2144,7 @@
         "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$"
       },
       "CredentialAttestationBody": {
-        "description": "The body of PUT /credentials/{key_id}: the run a key is for, and that run's head commit as GitHub's workflow_run event states it. No other key is read, and an unknown key answers 400 TOOL_INPUT_INVALID. The body names no pull request: a row is filed under the pull request its own run token names.",
+        "description": "The body of PUT /credentials/{key_id}: the run a key is for, and that run's head commit as GitHub's workflow_run event states it. No other key is read. An unknown key, a body that is not UTF-8 or not a JSON object, and a body over 16384 bytes answer 400 TOOL_INPUT_INVALID. The body names no pull request: a row is filed under the pull request its own run token names.",
         "type": "object",
         "additionalProperties": false,
         "required": ["run_id", "run_attempt", "head_sha"],
@@ -2105,7 +2164,7 @@
         }
       },
       "CredentialSpendBody": {
-        "description": "The body of PUT /credentials/{key_id}/spend: the run a key is for, and the gateway's own count of the key's spend in USD, read once it has settled. No other key is read, and an unknown key answers 400 TOOL_INPUT_INVALID.",
+        "description": "The body of PUT /credentials/{key_id}/spend: the run a key is for, and the gateway's own count of the key's spend in USD, read once it has settled. No other key is read. An unknown key, a body that is not UTF-8 or not a JSON object, and a body over 16384 bytes answer 400 TOOL_INPUT_INVALID.",
         "type": "object",
         "additionalProperties": false,
         "required": ["run_id", "run_attempt", "currency", "spend"],
@@ -2163,13 +2222,14 @@
         }
       },
       "CredentialRefusalCode": {
-        "description": "Every refusal of PUT /credentials/{key_id} and PUT /credentials/{key_id}/spend but the bearer's own, in the order the platform checks them: the scope, the input, the run token, its owner, the installation, then the store. Each stores nothing.",
+        "description": "Every refusal of PUT /credentials/{key_id} and PUT /credentials/{key_id}/spend but the bearer's own, in the order the platform checks them: a token with no scope of this version, the input, the scope the path needs, the installation's binding, the run token's issuer, its owner, its signature, window and audience, whether its run is protected, then the store. Each stores nothing.",
         "enum": [
           "AUTH_TOKEN_SCOPE",
           "TOOL_INPUT_INVALID",
+          "INSTALLATION_NOT_BOUND",
           "RUN_TOKEN_INVALID",
           "RUN_TOKEN_OWNER_MISMATCH",
-          "INSTALLATION_NOT_BOUND",
+          "CREDENTIAL_RUN_UNPROTECTED",
           "CREDENTIAL_ATTESTING_RUN_USED",
           "CREDENTIAL_ATTESTED_ELSEWHERE",
           "CREDENTIAL_NOT_ATTESTED",
@@ -2190,12 +2250,13 @@
         }
       },
       "CredentialCase": {
-        "description": "A test vector, never a wire shape: what one PUT /credentials/{key_id} or PUT /credentials/{key_id}/spend sees once its bearer and scope pass and its run token's signature verifies, the installation it names, and what it must answer. The checks run in order, input, run token, store, and the first failure answers. body and claims are as sent, so a vector can fail more than one check. held lists the attestations and spends this tenant holds. An implementation runs these files.",
+        "description": "A test vector, never a wire shape: what one PUT /credentials/{key_id} or PUT /credentials/{key_id}/spend sees once its bearer token is valid and its run token's signature verifies, and what it must answer. The checks run in the order of README.md, section The order of checks, and the first failure answers. scopes, key_id, body and claims are as sent, so a vector can fail more than one check. held lists the attestations and spends this tenant holds. An implementation runs these files.",
         "type": "object",
         "additionalProperties": false,
         "required": [
           "tenant_id",
           "at",
+          "scopes",
           "installation",
           "write",
           "key_id",
@@ -2208,6 +2269,11 @@
         "properties": {
           "tenant_id": { "$ref": "#/components/schemas/ResourceId" },
           "at": { "$ref": "#/components/schemas/Timestamp" },
+          "scopes": {
+            "description": "The scopes of the bearer's integration token, as stored. A scope this version does not define may stand here.",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+          },
           "installation": {
             "description": "The installation in Costroid-Installation-Id: its owner, and whether this tenant holds an active binding of it.",
             "type": "object",
@@ -2228,11 +2294,10 @@
             "type": "string"
           },
           "body": {
-            "description": "The body as sent, checked against CredentialAttestationBody or CredentialSpendBody.",
-            "type": "object"
+            "description": "The body as sent, any JSON value, checked against CredentialAttestationBody or CredentialSpendBody and against 16384 bytes."
           },
           "claims": {
-            "description": "The run token's decoded payload as sent, checked against CredentialRunTokenClaims.",
+            "description": "The run token's decoded payload as sent, checked against CredentialVerifiedClaims and ProtectedRunClaims.",
             "type": "object"
           },
           "held": {
