@@ -230,19 +230,18 @@ function attestationAnswer(statement, { attestations }) {
 }
 
 function spendAnswer(statement, { attestations, spends }) {
-  const attested = attestations.some(
-    (held) => held.key_id === statement.key_id && sameAttestingRun(held, statement),
-  )
-  if (!attested) return refused('CREDENTIAL_NOT_ATTESTED')
+  const attestedFor = ['key_id', 'repo', 'run_id', 'run_attempt']
+  if (!attestations.some((held) => sameStrings(held, statement, attestedFor)))
+    return refused('CREDENTIAL_NOT_ATTESTED')
   const held = spends.find((spend) => spend.key_id === statement.key_id)
   if (held === undefined) return { refusal: null, effect: 'stored' }
-  return held.spend === statement.spend
+  return sameStrings(held, statement, ['run_id', 'run_attempt', 'spend'])
     ? { refusal: null, effect: 'unchanged' }
     : refused('CREDENTIAL_SPEND_HELD')
 }
 
 function credentialAnswer(vector, schemaNamed) {
-  const { claims, body } = vector
+  const { claims, body, installation } = vector
   const bodySchema =
     vector.write === 'attestation' ? 'CredentialAttestationBody' : 'CredentialSpendBody'
   if (!schemaNamed('KeyId')(vector.key_id) || !schemaNamed(bodySchema)(body))
@@ -253,6 +252,9 @@ function credentialAnswer(vector, schemaNamed) {
     outsideWindow(claims, unixSeconds(vector.at))
   )
     return refused('RUN_TOKEN_INVALID')
+  if (claims.repository_owner_id !== installation.owner_id)
+    return refused('RUN_TOKEN_OWNER_MISMATCH')
+  if (!installation.bound) return refused('INSTALLATION_NOT_BOUND')
   const statement = credentialStatement(vector)
   return vector.write === 'attestation'
     ? attestationAnswer(statement, vector.held)
