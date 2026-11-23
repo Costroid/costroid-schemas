@@ -270,7 +270,8 @@ function runTokenRefusal(vector, schemaNamed) {
   )
     return 'RUN_TOKEN_INVALID'
   if (claims.repository_owner_id !== installation.owner_id) return 'RUN_TOKEN_OWNER_MISMATCH'
-  if (!schemaNamed('ProtectedRunClaims')(claims)) return 'CREDENTIAL_RUN_UNPROTECTED'
+  if (!schemaNamed('WorkflowRunEvent')(claims)) return 'CREDENTIAL_RUN_UNPROTECTED'
+  if (!schemaNamed('ProtectedBranchClaims')(claims)) return 'CREDENTIAL_RUN_UNPROTECTED'
   return null
 }
 

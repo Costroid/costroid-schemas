@@ -2187,15 +2187,22 @@
           "run_attempt": { "$ref": "#/components/schemas/NumericId" }
         }
       },
-      "ProtectedRunClaims": {
-        "description": "The claims that make a well-signed run token a protected workflow_run run's: event_name is workflow_run, ref begins refs/heads/ and ref_protected is the string true. A token whose claim is absent, holds another value, or holds a value of another type answers CREDENTIAL_RUN_UNPROTECTED, after RUN_TOKEN_INVALID is ruled out. A pull request's own run never passes, nor a run of a branch that is not protected.",
+      "WorkflowRunEvent": {
+        "description": "The event a credential path takes: event_name is workflow_run, judged apart from the branch. A pull_request_target, push, workflow_dispatch or schedule run can sit on a protected default branch, so its ref and ref_protected pass ProtectedBranchClaims, and its event alone refuses it. A pull_request_target run sits on the default branch and states it protected, though a pull request starts it.",
         "type": "object",
-        "required": ["event_name", "ref", "ref_protected"],
+        "required": ["event_name"],
         "properties": {
           "event_name": {
             "description": "A run that workflow_run started runs the workflow file of the default branch, so a pull request cannot change what it executes.",
             "const": "workflow_run"
-          },
+          }
+        }
+      },
+      "ProtectedBranchClaims": {
+        "description": "The branch a credential path takes: ref begins refs/heads/ and ref_protected is the string true.",
+        "type": "object",
+        "required": ["ref", "ref_protected"],
+        "properties": {
           "ref": {
             "description": "The branch the run is on: the default branch, for a run that workflow_run started.",
             "$ref": "#/components/schemas/BranchRef"
@@ -2205,6 +2212,14 @@
             "const": "true"
           }
         }
+      },
+      "ProtectedRunClaims": {
+        "description": "The claims that make a well-signed run token a protected workflow_run run's: WorkflowRunEvent and ProtectedBranchClaims, each judged on its own. A token whose claim is absent, holds another value, or holds a value of another type answers CREDENTIAL_RUN_UNPROTECTED, after RUN_TOKEN_INVALID is ruled out. A pull request's own run never passes, nor a run of a branch that is not protected, nor a run of another event on a protected branch.",
+        "type": "object",
+        "allOf": [
+          { "$ref": "#/components/schemas/WorkflowRunEvent" },
+          { "$ref": "#/components/schemas/ProtectedBranchClaims" }
+        ]
       },
       "CredentialRunTokenClaims": {
         "description": "The decoded payload of a run token that PUT /credentials/{key_id} and PUT /credentials/{key_id}/spend take: CredentialVerifiedClaims and ProtectedRunClaims both. Other claims are ignored and not stored.",

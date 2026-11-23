@@ -493,6 +493,8 @@ Both paths check a request in one order, and the first failure answers:
 
 Steps 5 and 6 keep a run token to a repository whose owner the tenant's installation binds. Without them, a protected run of any repository could attest a key into a tenant. The owner claim is compared after the signature, the window and the audience, because a check ahead of them would let an unsigned token learn which owner an installation is bound to.
 
+The event is judged apart from the `ref` and its protection, because a `pull_request_target` run sits on the default branch and states it protected, though a pull request starts it. A `pull_request_target`, `push`, `workflow_dispatch` or `schedule` run on a protected default branch passes the `ref` and the protection and is refused by its event alone, for an attestation as for a spend: `examples/rejected/CredentialCase.CREDENTIAL_RUN_UNPROTECTED.*-on-a-protected-branch-*.json`. A `merge_group` run's token `ref` is unread, so no vector holds one; its `event_name` is refused all the same.
+
 `CREDENTIAL_RUN_UNPROTECTED` is a code of its own because a sender can act on it: its run is not a protected `workflow_run` run, so no statement of it is ever taken. `RUN_TOKEN_INVALID` is checked first.
 
 The window is the run token's, 600 seconds after `iat` and never past `exp`, with 60 seconds of clock skew. GitHub's token lives 300 seconds: `exp` less `iat` on run 45109004242. The repository is the token's: `github.com/` and its `repository`, lower-cased whole. The token's `run_id` and `run_attempt` name the attesting run or the closing run, never the run a key is for.
