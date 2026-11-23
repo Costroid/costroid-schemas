@@ -155,15 +155,17 @@ function provenSubject(claims) {
   return { id: claims.sub, kind: 'app_attestation' }
 }
 
+function outsideWindow(claims, now) {
+  const lastValid = Math.min(claims.exp, claims.iat + PROOF_WINDOW_SECONDS)
+  return now > lastValid + CLOCK_SKEW_SECONDS || claims.iat > now + CLOCK_SKEW_SECONDS
+}
+
 function proofRefusal(binding, subject) {
   const { claims } = binding
-  const now = unixSeconds(binding.at)
-  const lastValid = Math.min(claims.exp, claims.iat + PROOF_WINDOW_SECONDS)
   if (!binding.keys_available) return 'INSTALLATION_PROOF_KEYS_UNAVAILABLE'
   if (claims.aud !== PROOF_AUDIENCE_BASE + binding.tenant_id)
     return 'INSTALLATION_PROOF_AUDIENCE_MISMATCH'
-  if (now > lastValid + CLOCK_SKEW_SECONDS || claims.iat > now + CLOCK_SKEW_SECONDS)
-    return 'INSTALLATION_PROOF_EXPIRED'
+  if (outsideWindow(claims, unixSeconds(binding.at))) return 'INSTALLATION_PROOF_EXPIRED'
   if (subject.id !== binding.installation_id) return 'INSTALLATION_PROOF_SUBJECT_MISMATCH'
   return null
 }
@@ -196,11 +198,87 @@ function bindingAnswer(binding) {
     : { refusal: 'INSTALLATION_BOUND_ELSEWHERE', effect: null }
 }
 
-function bindingCaseProblems(binding) {
-  const answer = bindingAnswer(binding)
-  if (answer.refusal !== binding.refusal || answer.effect !== binding.effect)
+const refused = (refusal) => ({ refusal, effect: null })
+const sameStrings = (left, right, keys) => keys.every((key) => left[key] === right[key])
+
+function credentialAudience({ tenant_id: tenant, write, key_id: key, body }) {
+  const spend = write === 'spend' ? '/spend' : ''
+  return `${PROOF_AUDIENCE_BASE}${tenant}/credentials/${key}/${body.run_id}/${body.run_attempt}${spend}`
+}
+
+function credentialStatement({ key_id: key, body, claims }) {
+  return {
+    key_id: key,
+    repo: `github.com/${claims.repository}`.toLowerCase(),
+    ...body,
+    attested_by: { run_id: claims.run_id, run_attempt: claims.run_attempt, ref: claims.ref },
+  }
+}
+
+const sameStatement = (held, statement) =>
+  Object.keys(statement).every((key) =>
+    key === 'attested_by'
+      ? sameStrings(held.attested_by, statement.attested_by, ['run_id', 'run_attempt', 'ref'])
+      : held[key] === statement[key],
+  )
+
+const sameAttestingRun = (held, statement) =>
+  held.repo === statement.repo &&
+  sameStrings(held.attested_by, statement.attested_by, ['run_id', 'run_attempt'])
+
+function attestationAnswer(statement, { attestations }) {
+  if (attestations.some((held) => sameStatement(held, statement)))
+    return { refusal: null, effect: 'unchanged' }
+  if (attestations.some((held) => sameAttestingRun(held, statement)))
+    return refused('CREDENTIAL_ATTESTING_RUN_USED')
+  if (attestations.some((held) => held.key_id === statement.key_id))
+    return refused('CREDENTIAL_ATTESTED_ELSEWHERE')
+  return { refusal: null, effect: 'stored' }
+}
+
+function spendAnswer(statement, { attestations, spends }) {
+  const attestedFor = ['key_id', 'repo', 'run_id', 'run_attempt']
+  if (!attestations.some((held) => sameStrings(held, statement, attestedFor)))
+    return refused('CREDENTIAL_NOT_ATTESTED')
+  if (spends.some((held) => sameStatement(held, statement)))
+    return { refusal: null, effect: 'unchanged' }
+  if (spends.some((held) => held.key_id === statement.key_id || sameAttestingRun(held, statement)))
+    return refused('CREDENTIAL_SPEND_HELD')
+  return { refusal: null, effect: 'stored' }
+}
+
+function credentialAnswer(vector) {
+  const { claims } = vector
+  if (claims.aud !== credentialAudience(vector) || outsideWindow(claims, unixSeconds(vector.at)))
+    return refused('RUN_TOKEN_INVALID')
+  const statement = credentialStatement(vector)
+  return vector.write === 'attestation'
+    ? attestationAnswer(statement, vector.held)
+    : spendAnswer(statement, vector.held)
+}
+
+function restatementAnswer({ held, run }) {
+  const sameRun =
+    run !== null &&
+    held.run !== null &&
+    run.repository.toLowerCase() === held.run.repository.toLowerCase() &&
+    sameStrings(run, held.run, ['run_id', 'run_attempt'])
+  return !held.token_verified || sameRun
+    ? { refusal: null, effect: 'restated' }
+    : refused('EXPORT_BATCH_RUN_BOUND')
+}
+
+const CASE_RULES = new Map([
+  ['BindingCase', bindingAnswer],
+  ['CredentialCase', credentialAnswer],
+  ['RestatementCase', restatementAnswer],
+])
+
+function caseProblems(rule, vector) {
+  const answer = rule(vector)
+  if (answer.refusal !== vector.refusal || answer.effect !== vector.effect)
     throw new Error(
-      `the rules answer ${answer.refusal ?? answer.effect}, the example states ${binding.refusal ?? binding.effect}`,
+      `the rules answer ${answer.refusal ?? answer.effect}, the example states ${vector.refusal ?? vector.effect}`,
     )
   return answer.refusal === null ? [] : [answer.refusal]
 }
@@ -213,14 +291,15 @@ const describeErrors = (errors) =>
 
 function problemsWith(validate, path, contract, requestIds) {
   const problems = []
+  const rule = CASE_RULES.get(basename(path).split('.')[0])
   for (const [index, instance] of instancesOf(path).entries()) {
     if (!validate(instance)) problems.push(`item ${index + 1}: ${describeErrors(validate.errors)}`)
     else if (contract === 'focus-row')
       problems.push(
         ...focusRowProblems(instance, requestIds).map((problem) => `item ${index + 1}: ${problem}`),
       )
-    else if (basename(path).startsWith('BindingCase.'))
-      problems.push(...bindingCaseProblems(instance).map((code) => `item ${index + 1}: ${code}`))
+    else if (rule !== undefined)
+      problems.push(...caseProblems(rule, instance).map((code) => `item ${index + 1}: ${code}`))
   }
   return problems
 }
