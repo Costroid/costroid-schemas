@@ -228,7 +228,7 @@ Each path reads more claims, and each claim a path reads is a string. A claim of
 | ----------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `PUT /exports/{batch_id}`                 | `event_name` and `ref`, both required                                           | [The pull request](#the-pull-request)                         |
 | `PUT /merges/{merge_id}`                  | `sha`, `ref`, `ref_type` and `ref_protected`                                    | [The merge fact](#who-sends-it-and-what-the-run-token-proves) |
-| `PUT /credentials/{key_id}` and its spend | `event_name`, `ref` and `ref_protected`, all required, under their own audience | [The credential attestation](#the-run-token-on-this-path)     |
+| `PUT /credentials/{key_id}` and its spend | `event_name`, `ref` and `ref_protected`, all required, under their own audience | [The order of checks](#the-order-of-checks)                   |
 | `PUT /reconciliations`                    | None                                                                            | [The reconciliation result](#what-it-proves-and-the-scope)    |
 
 Recorded GitHub Actions runs 45108986156, 45109004242 and 45109345722 (2026-11-23) printed each of these claims as a string.
@@ -250,7 +250,7 @@ This version defines the run token for GitHub Actions only. A GitLab job sends n
 
 ### The pull request
 
-A token names pull request `n` only when its `event_name` is `pull_request` and its `ref` is `refs/pull/<n>/merge`. [`examples/ExportRunTokenClaims.json`](examples/ExportRunTokenClaims.json) names pull request 1423. Under such a token, a `token_verified` row whose `costroid/pr` is not `n` fails its batch `ROW_IDENTITY_MISMATCH`, with the sentence `"2 token_verified row(s) name another pull request than the run token."`, [`examples/ExportBatch.failed-row-pull-request-mismatch.json`](examples/ExportBatch.failed-row-pull-request-mismatch.json). A batch whose rows also name another run or repository gets the same sentence, because it is the one a reader can act on without this contract open.
+A token names pull request `n` only when its `event_name` is `pull_request` and its `ref` is `refs/pull/<n>/merge`. [`examples/ExportRunTokenClaims.json`](examples/ExportRunTokenClaims.json) names pull request 1423. Under such a token, a `token_verified` row whose `costroid/pr` is not `n` fails its batch `ROW_IDENTITY_MISMATCH`, with the sentence `"2 token_verified row(s) name another pull request than the run token."`, [`examples/ExportBatch.failed-row-pull-request-mismatch.json`](examples/ExportBatch.failed-row-pull-request-mismatch.json). A batch whose rows also name another run or repository gets the same sentence, because it is the one a reader can act on without this contract open. A batch that also holds a row stating `costroid/origin` fails `ROW_ORIGIN_REFUSED` instead, under [Failed batches](#failed-batches).
 
 Under any other token the batch is not refused for its pull request. Each row's `costroid/pr` is stored as the sender's statement, and no such row reads `exact`. [`examples/ExportRunTokenClaims.pull-request-target.json`](examples/ExportRunTokenClaims.pull-request-target.json) is such a token.
 
@@ -362,6 +362,8 @@ A later attempt of a run never restates a batch an earlier attempt sent. It send
 
 A batch whose rows are all `unverified` restates as before. A restatement that fails ingest leaves the earlier rows active and the batch bound. A sender that meets `EXPORT_BATCH_RUN_BOUND` keeps the rows and warns, and does not retry under the same batch id.
 
+The sentence `EXPORT_BATCH_RUN_BOUND` answers in this version is the one sentence the platform words when it builds this rule, and it states that a batch belongs to one attempt. Until then, [`examples/ExportRefusal.EXPORT_BATCH_RUN_BOUND.json`](examples/ExportRefusal.EXPORT_BATCH_RUN_BOUND.json) carries the sentence of version 0.6, which names the run and not the attempt.
+
 `examples/RestatementCase.*.json` and `examples/rejected/RestatementCase.*.json` are test vectors for this rule. Each states one restatement the platform sees and what it must answer, and `scripts/validate.mjs` runs them. [`examples/rejected/RestatementCase.EXPORT_BATCH_RUN_BOUND.a-later-attempt.json`](examples/rejected/RestatementCase.EXPORT_BATCH_RUN_BOUND.a-later-attempt.json) is a later attempt that restates an earlier attempt's batch.
 
 ### Tags outside the prefix
@@ -412,6 +414,8 @@ A batch ingests whole or fails whole. A failed batch changes nothing, and `GET /
 
 `ROW_ORIGIN_REFUSED` answers `"1 row(s) state costroid/origin. A row from a developer's machine is not a run's row, and this path takes a run's rows alone."`, with the count of such rows.
 
+The row checks run in one order, and the first failure answers: a row that states `costroid/origin`, `ROW_ORIGIN_REFUSED`; a `token_verified` row in a batch without a run token, `RUN_TOKEN_MISSING`; a `token_verified` row whose run, repository or pull request is not the run token's, `ROW_IDENTITY_MISMATCH`. So a batch that holds a row stating `costroid/origin` and a row naming another pull request fails `ROW_ORIGIN_REFUSED`, and nothing of it is stored: [`examples/rejected/IngestCase.ROW_ORIGIN_REFUSED.origin-and-another-pull-request.json`](examples/rejected/IngestCase.ROW_ORIGIN_REFUSED.origin-and-another-pull-request.json). `examples/IngestCase.*.json` and `examples/rejected/IngestCase.*.json` are test vectors for this order, which `scripts/validate.mjs` runs.
+
 A client treats a code it does not know as a failed batch.
 
 ## The credential attestation
@@ -422,9 +426,11 @@ A pull request's own job cannot produce that evidence. It writes its own workflo
 
 ### Who sends it
 
-The minting job runs in a workflow of the default branch that `workflow_run` starts: `types: [requested]` to mint and attest the key, `[completed]` to read and state its spend. GitHub runs such a workflow from the default branch's file ([Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), retrieved 2026-11-23), so a pull request cannot change what it runs. Recorded GitHub Actions runs 45109004242 and 45109345722 (2026-11-23), each started by `workflow_run`, hold `event_name` `workflow_run`, `ref` `refs/heads/main` and a `workflow_ref` at `refs/heads/main`.
+The minting job runs in a workflow of the default branch that `workflow_run` starts. GitHub runs such a workflow from the default branch's file ([Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), retrieved 2026-11-23), so a pull request cannot change what it runs. Recorded GitHub Actions runs 45109004242 and 45109345722 (2026-11-23), each started by `workflow_run`, hold `event_name` `workflow_run`, `ref` `refs/heads/main` and a `workflow_ref` at `refs/heads/main`.
 
 The `workflow_run` event names the run it follows: its `id`, `run_attempt`, `event`, `head_sha`, `head_repository` and `pull_requests`, as run 45109004242 read them. The minting job takes the run, the attempt and the head from it. A sender mints nothing for a run whose head repository is not its own, so a fork's code never holds a key.
+
+The run that attested a key is the one run that states its spend. A spend from any other run, another attempt of the same run included, answers `CREDENTIAL_NOT_ATTESTED`.
 
 ### The audience
 
@@ -439,26 +445,23 @@ Each write has its own audience.
 
 The example's audience is 142 characters for the attestation and 148 for the spend. GitHub held an audience of 128 characters whole on run 45109004242. A longer one has not been compared with its claim. A token whose audience GitHub cut fails verification, so a cut audience is refused, never matched.
 
-### The run token on this path
+### The order of checks
 
-`Costroid-Run-Token` is the attesting job's own ID token, and `Costroid-Installation-Id` is sent beside it. The platform verifies the token as on the export path, under this path's audience, and reads three claims beyond the five, each a string.
+Both paths check a request in one order, and the first failure answers:
 
-| The run token                                                                                                                                        | Answer                           |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Absent                                                                                                                                               | 403 `CREDENTIAL_RUN_UNPROTECTED` |
-| Fails verification, holds another write's audience, or holds a claim this path reads that is not a string                                            | 403 `RUN_TOKEN_INVALID`          |
-| `repository_owner_id` is not the owner of the installation                                                                                           | 403 `RUN_TOKEN_OWNER_MISMATCH`   |
-| `event_name` is not `workflow_run`, `ref` does not begin `refs/heads/`, or `ref_protected` is not the string `"true"`, or one of the three is absent | 403 `CREDENTIAL_RUN_UNPROTECTED` |
+1. The bearer token: 401 `AUTH_TOKEN_INVALID`.
+2. Its scope, `credentials:write`, and a token with no scope of this version: 403 `AUTH_TOKEN_SCOPE`.
+3. The input, that is the key id in the path, the headers and the body's form: 400 `TOOL_INPUT_INVALID`. `Costroid-Installation-Id` and `Costroid-Run-Token` are both required.
+4. The run token: its signature, its window, the audience that names the key, the run and the attempt, `event_name` `workflow_run`, a `ref` under `refs/heads/` and `ref_protected` the string `"true"`: 403 `RUN_TOKEN_INVALID`.
+5. The store, which decides in one statement, so that two racing sends cannot both pass. Its answers are under [The attestation](#the-attestation) and [The spend](#the-spend).
 
-The attested repository is the token's: `github.com/` and its `repository`, lower-cased whole. The token's `run_id` and `run_attempt` name the attesting run, never the run the key was minted for.
+The window is the run token's, 600 seconds after `iat` and never past `exp`, with 60 seconds of clock skew. GitHub's token lives 300 seconds: `exp` less `iat` on run 45109004242. Each claim the run token check reads is a string, and a claim of another type fails it. The attested repository is the token's: `github.com/` and its `repository`, lower-cased whole. The token's `run_id` and `run_attempt` name the attesting run, never the run the key was minted for.
 
-`ref_protected` reads the string `"true"` on a default branch a ruleset protects: recorded runs 45109326900 and 45109345722 (2026-11-23). It reads `"false"` where no branch can be protected: runs 45108986156 and 45109004242, on a private repository on a plan with no branch protection. [`examples/rejected/CredentialRunTokenClaims.CREDENTIAL_RUN_UNPROTECTED.workflow-run-on-an-unprotected-branch.json`](examples/rejected/CredentialRunTokenClaims.CREDENTIAL_RUN_UNPROTECTED.workflow-run-on-an-unprotected-branch.json) holds what run 45109004242 read, `workflow_run` on `refs/heads/main` with `"false"`, and is refused.
+`ref_protected` reads the string `"true"` on a default branch a ruleset protects: recorded runs 45109326900 and 45109345722 (2026-11-23). It reads `"false"` where no branch can be protected: runs 45108986156 and 45109004242, on a private repository on a plan with no branch protection. [`examples/rejected/CredentialRunTokenClaims.RUN_TOKEN_INVALID.workflow-run-on-an-unprotected-branch.json`](examples/rejected/CredentialRunTokenClaims.RUN_TOKEN_INVALID.workflow-run-on-an-unprotected-branch.json) holds what run 45109004242 read, `workflow_run` on `refs/heads/main` with `"false"`, and is refused.
 
 The `ref` of a run that `workflow_run` started is the default branch. The platform reads that the branch is protected, and infers no default branch.
 
-GitHub's token lives 300 seconds: `exp` less `iat` on run 45109004242. The window is the run token's, 600 seconds after `iat` and never past `exp`, with 60 seconds of clock skew, so the token's own `exp` bounds every use of it.
-
-The body is read before the token, because the audience is built from it. The token is judged before anything the ledger holds is read, so a refusal tells a caller without a protected run's token nothing about what is held.
+The run token is judged before anything the ledger holds is read, so a refusal tells a caller without a protected run's token nothing about what is held.
 
 ### The attestation
 
@@ -479,22 +482,24 @@ The body is read before the token, because the audience is built from it. The to
 | `run_attempt`         | Its attempt, as a digit string: the event's `workflow_run.run_attempt`                           |
 | `head_sha`            | Its head commit, 40 or 64 lower-case hexadecimal characters: the event's `workflow_run.head_sha` |
 
-No other key is read, and an unknown key answers `CREDENTIAL_INVALID`. The body names no pull request: a row is filed under the pull request its own run token names.
+No other key is read, and an unknown key answers 400 `TOOL_INPUT_INVALID`. The body names no pull request: a row is filed under the pull request its own run token names.
 
-| Request                                                                                                              | Answer                                                    |
-| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| A key that holds no attestation, from an attesting run and attempt that made none                                    | 201. Stores it                                            |
-| The same attestation again: the same key, repository, run, attempt and head, from the same attesting run and attempt | 200. Changes nothing, so a retry is safe                  |
-| Any other attestation from an attesting run and attempt that made one                                                | 409 `CREDENTIAL_ATTESTING_RUN_USED`, nothing stored       |
-| Any other attestation of a key that holds one                                                                        | 409 `CREDENTIAL_ATTESTED_ELSEWHERE`. The first one stands |
+At the store:
 
-Where both 409s apply, the answer is `CREDENTIAL_ATTESTING_RUN_USED`, because it is about who is speaking. An attesting run is its repository, its run and its attempt, read from its token.
+| Request                                                                                                        | Answer                                                                       |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| A key no attesting run holds, from an attesting repository, run and attempt that holds no key                  | 201. Stores it                                                               |
+| The same attestation again: the same key id from the same attesting repository, run and attempt, byte for byte | Answered as the first was. Nothing changes, and the first attestation stands |
+| The attesting repository, run and attempt holds another key                                                    | 409 `CREDENTIAL_ATTESTING_RUN_USED`                                          |
+| The key is held by another attesting run                                                                       | 409 `CREDENTIAL_ATTESTED_ELSEWHERE`. The first one stands                    |
 
-"The same" is the same strings, byte for byte, and no value is compared as a number. The answer of a `PUT` that stores and of one that changes nothing is the stored attestation, [`examples/CredentialAttestation.json`](examples/CredentialAttestation.json), with `attested_by` read from the token: the attesting run, its attempt and its branch.
+Where both 409s apply, `CREDENTIAL_ATTESTING_RUN_USED` answers, because it is about who is speaking. Both rules hold within one tenant: an attestation another tenant holds is never read.
+
+The answer of a `PUT` that stores, and of one that repeats it, is the stored attestation, [`examples/CredentialAttestation.json`](examples/CredentialAttestation.json), with `attested_by` read from the token: the attesting run, its attempt and its branch.
 
 ### The spend
 
-`PUT /credentials/{key_id}/spend` states the gateway's own count of spend on the key, once, after the run it was minted for. The body is [`examples/CredentialSpendBody.json`](examples/CredentialSpendBody.json):
+`PUT /credentials/{key_id}/spend` states the gateway's own count of spend on the key, once. The body is [`examples/CredentialSpendBody.json`](examples/CredentialSpendBody.json):
 
 ```json
 {
@@ -505,58 +510,57 @@ Where both 409s apply, the answer is `CREDENTIAL_ATTESTING_RUN_USED`, because it
 }
 ```
 
-`currency` is `USD`, the gateway's one currency in this version. `spend` is a decimal string of zero or more: digits with no leading zero, and an optional point followed by 1 to 12 digits, at most 64 characters, never a JSON number. The key must be attested for this repository and for the run and attempt the body names, or the answer is 409 `CREDENTIAL_NOT_ATTESTED`.
+`currency` is `USD`, the gateway's one currency in this version. `spend` is a decimal string of zero or more: digits with no leading zero, and an optional point followed by 1 to 12 digits, at most 64 characters, never a JSON number.
 
-| Request                                                                                                                     | Answer                                      |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| A key attested for the body's run, that holds no spend, from an attesting run and attempt that wrote none                   | 201. Stores it                              |
-| The same spend again: the same key, repository, run, attempt, currency and `spend`, from the same attesting run and attempt | 200. Changes nothing, so a retry is safe    |
-| Any other spend of a key that holds one, or any spend from an attesting run and attempt that wrote one                      | 409 `CREDENTIAL_SPEND_HELD`, nothing stored |
+At the store:
 
-A second figure is never added to the first, and never taken as the larger of two. `"0.412"` and `"0.4120"` are two figures. The cost of this rule is that a figure written before it settled stands, so the closing run sends only a figure that has settled, or none, and says which.
+| Request                                                                      | Answer                                                                                                |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| The key holds no attestation from this attesting repository, run and attempt | 409 `CREDENTIAL_NOT_ATTESTED`: `"The key holds no attestation from this run, so no figure is taken."` |
+| The key holds no spend                                                       | 201. Stores it                                                                                        |
+| The key holds this decimal string                                            | Answered as the first was. Nothing changes                                                            |
+| The key holds another decimal string                                         | 409 `CREDENTIAL_SPEND_HELD`                                                                           |
+
+A spend never creates an attestation. A second figure is never added to the first, and never taken as the larger of two. `"0.412"` and `"0.4120"` are two figures. The cost of this rule is that a figure written before it settled stands, so the attesting run sends only a figure that has settled, or none. Both rules hold within one tenant.
 
 The answer is the stored spend, [`examples/CredentialSpend.json`](examples/CredentialSpend.json). A reader shows it beside the rows of the key's run, as the gateway's count in the gateway's own prices, never as the rows' figure.
 
-Each write is bound twice. Its audience names the key, the run, the attempt and the write, and a ledger takes one attestation and one spend from an attesting run and attempt. A captured token expires 300 seconds after its `iat`, and a second use of it is refused or changes nothing. No daily quota bounds these writes: a key holds one attestation and one spend.
+Each write is bound twice. Its audience names the key, the run, the attempt and the write, and the store takes one attestation from an attesting run and attempt and one spend for a key. A captured token expires 300 seconds after its `iat`, and a second use of it is refused or changes nothing. No daily quota bounds these writes: a key holds one attestation and one spend.
 
 ### Refusals of a statement
 
-A request is refused before anything is stored.
+A request is refused before anything is stored. The codes are in the order of checks.
 
-| Code                            | Status | Meaning                                                                                                                    |
-| ------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_TOKEN_INVALID`            | 401    | The token is absent, unknown, expired or revoked                                                                           |
-| `AUTH_TOKEN_SCOPE`              | 403    | The token lacks `credentials:write`                                                                                        |
-| `RUN_TOKEN_INVALID`             | 403    | The run token fails verification, holds another write's audience, or holds a claim this path reads that is not a string    |
-| `RUN_TOKEN_OWNER_MISMATCH`      | 403    | The run token names another owner than the installation                                                                    |
-| `CREDENTIAL_RUN_UNPROTECTED`    | 403    | No run token, or its `event_name` is not `workflow_run`, its `ref` is not a branch, or its `ref_protected` is not `"true"` |
-| `NOT_FOUND`                     | 404    | The platform does not mount this version, under [A path the platform does not mount](#a-path-the-platform-does-not-mount)  |
-| `INSTALLATION_NOT_BOUND`        | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                              |
-| `CREDENTIAL_ATTESTED_ELSEWHERE` | 409    | The key holds another attestation. The first one stands                                                                    |
-| `CREDENTIAL_ATTESTING_RUN_USED` | 409    | This attesting run and attempt has stored another attestation                                                              |
-| `CREDENTIAL_NOT_ATTESTED`       | 409    | A spend for a key not attested for this repository and the run and attempt the body names                                  |
-| `CREDENTIAL_SPEND_HELD`         | 409    | The key holds another spend, or this attesting run and attempt has stored one                                              |
-| `CREDENTIAL_INVALID`            | 422    | The key id, a body key or `spend` is missing, unknown or of the wrong form, or the body is not UTF-8 or not a JSON object  |
+| Code                            | Status | Meaning                                                                                                                                |
+| ------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_TOKEN_INVALID`            | 401    | The token is absent, unknown, expired or revoked                                                                                       |
+| `AUTH_TOKEN_SCOPE`              | 403    | The token lacks `credentials:write`, or holds no scope of this version                                                                 |
+| `TOOL_INPUT_INVALID`            | 400    | The key id in the path is malformed, a header is missing or malformed, or the body is not of this version's form                       |
+| `RUN_TOKEN_INVALID`             | 403    | The run token fails its signature or its window, its audience is not this write's, or it is not a protected `workflow_run` run's token |
+| `CREDENTIAL_ATTESTING_RUN_USED` | 409    | This attesting repository, run and attempt holds another key                                                                           |
+| `CREDENTIAL_ATTESTED_ELSEWHERE` | 409    | The key is held by another attesting run. The first one stands                                                                         |
+| `CREDENTIAL_NOT_ATTESTED`       | 409    | A spend for a key that holds no attestation from this attesting repository, run and attempt                                            |
+| `CREDENTIAL_SPEND_HELD`         | 409    | The key holds another decimal string                                                                                                   |
+| `NOT_FOUND`                     | 404    | The platform does not mount this version, under [A path the platform does not mount](#a-path-the-platform-does-not-mount)              |
 
-This path has one 400: `Costroid-Installation-Id` is missing or malformed. Every other fault of a request answers one of the codes above.
+`TOOL_INPUT_INVALID` answers `"The key id in the path is malformed, a header is missing or malformed, or the body is not an attestation of this version."` on the attestation path, and `"The key id in the path is malformed, a header is missing or malformed, or the body is not a spend of this version."` on the spend path. `RUN_TOKEN_INVALID` answers `"The run token is not valid for this attestation's audience."`. `openapi.json` carries an example of each code.
 
-`RUN_TOKEN_INVALID` answers this path's own sentence, `"The run token is not valid for this attestation's audience."`. `openapi.json` carries an example of each code.
+A minting run that meets 404 `NOT_FOUND` warns and goes on, under [A path the platform does not mount](#a-path-the-platform-does-not-mount). A refused statement stores nothing, and the rows on its key read `windowed` at most.
 
-A minting or closing run that meets 404 `NOT_FOUND` warns and goes on, under [A path the platform does not mount](#a-path-the-platform-does-not-mount). A refused statement stores nothing, and the rows on its key read `windowed` at most.
-
-`examples/CredentialCase.*.json` and `examples/rejected/CredentialCase.*.json` are test vectors for these rules. Each states what one statement sees once its run token's signature verifies, what the ledger holds, and what the platform must answer, and `scripts/validate.mjs` runs them. The refusals of a token's claims are vectors of `CredentialRunTokenClaims` in `examples/rejected/`. An implementation runs the same files.
+`examples/CredentialCase.*.json` and `examples/rejected/CredentialCase.*.json` are test vectors for these rules. Each states what one statement sees once its bearer and scope pass and its run token's signature verifies, what the ledger holds, and what the platform must answer. A vector that fails two checks expects the earlier one's code: [`examples/rejected/CredentialCase.TOOL_INPUT_INVALID.a-pull-request-token-with-a-spend-as-a-number.json`](examples/rejected/CredentialCase.TOOL_INPUT_INVALID.a-pull-request-token-with-a-spend-as-a-number.json) is refused for its input before its token, and [`examples/rejected/CredentialCase.RUN_TOKEN_INVALID.expired-for-a-key-held-elsewhere.json`](examples/rejected/CredentialCase.RUN_TOKEN_INVALID.expired-for-a-key-held-elsewhere.json) for its token before the store. `scripts/validate.mjs` runs them, and an implementation runs the same files.
 
 ### Threats to an attestation
 
-| Threat                     | What the attacker does                                                                                        | The rule that answers it                                                                                                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Forge from a pull request  | A pull request's job asks for an ID token with a credential audience and attests a key, a shared one included | Its token states `event_name` `pull_request` and `ref` `refs/pull/<n>/merge`, so it answers `CREDENTIAL_RUN_UNPROTECTED`. Changing the attesting workflow needs a push to the protected default branch |
-| Forge from a branch        | A writer starts a run of a branch's own workflow file by `push`, `workflow_dispatch` or `pull_request_target` | Only `workflow_run` passes, and its file is the default branch's. Every other event answers `CREDENTIAL_RUN_UNPROTECTED`, protected or not                                                             |
-| Unprotected default branch | Anyone who can push to the default branch changes the attesting workflow                                      | Its token states `ref_protected` `"false"`, so it answers `CREDENTIAL_RUN_UNPROTECTED`, and no row of the repository reads `exact`                                                                     |
-| Replay                     | A captured token is sent again, for another key, run, attempt or write                                        | The audience names all four, and the token expires 300 seconds after `iat`. A second use of the same statement changes nothing, and any other is refused                                               |
-| Raise the figure           | A captured spend token sends a larger figure                                                                  | A key holds one spend, and an attesting run writes one. A second figure answers `CREDENTIAL_SPEND_HELD`, and no ledger keeps the larger                                                                |
-| The gateway's admin key    | A holder of the gateway's admin key registers a key, or raises its budget                                     | The admin key gives no protected run's token, so it attests nothing here                                                                                                                               |
-| Re-run                     | A later attempt's rows spend on an earlier attempt's key                                                      | The attestation names its attempt, and a row reaches its attempt through its batch. Such rows read `windowed`                                                                                          |
+| Threat                     | What the attacker does                                                                                        | The rule that answers it                                                                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Forge from a pull request  | A pull request's job asks for an ID token with a credential audience and attests a key, a shared one included | Its token states `event_name` `pull_request` and `ref` `refs/pull/<n>/merge`, so it answers `RUN_TOKEN_INVALID`. Changing the attesting workflow needs a push to the protected default branch |
+| Forge from a branch        | A writer starts a run of a branch's own workflow file by `push`, `workflow_dispatch` or `pull_request_target` | Only `workflow_run` passes, and its file is the default branch's. Every other event answers `RUN_TOKEN_INVALID`, protected or not                                                             |
+| Unprotected default branch | Anyone who can push to the default branch changes the attesting workflow                                      | Its token states `ref_protected` `"false"`, so it answers `RUN_TOKEN_INVALID`, and no row of the repository reads `exact`                                                                     |
+| Replay                     | A captured token is sent again, for another key, run, attempt or write                                        | The audience names all four, and the token expires 300 seconds after `iat`. A repeat of the same statement changes nothing, and any other is refused                                          |
+| Raise the figure           | A captured spend token sends a larger figure                                                                  | A key holds one spend. A second figure answers `CREDENTIAL_SPEND_HELD`, and no ledger keeps the larger                                                                                        |
+| Spend from another run     | A run that did not attest the key states its spend                                                            | The key holds no attestation from that run, so it answers `CREDENTIAL_NOT_ATTESTED`. A spend never creates an attestation                                                                     |
+| The gateway's admin key    | A holder of the gateway's admin key registers a key, or raises its budget                                     | The admin key gives no protected run's token, so it attests nothing here                                                                                                                      |
+| Re-run                     | A later attempt's rows spend on an earlier attempt's key                                                      | The attestation names its attempt, and a row reaches its attempt through its batch. Such rows read `windowed`                                                                                 |
 
 ## What stays impossible
 
@@ -689,7 +693,7 @@ A request is refused before anything is stored.
 
 `MERGE_FACT_INVALID` answers `"A key is missing, unknown or of the wrong form."`, [`examples/MergeRefusal.MERGE_FACT_INVALID.wrong-form.json`](examples/MergeRefusal.MERGE_FACT_INVALID.wrong-form.json), for every one of its causes, a body that is too large, not UTF-8 or not a JSON object included.
 
-Each merge path answers one 400, with one sentence. `PUT` answers `"The merge id in the path is malformed, or Costroid-Installation-Id is missing or malformed, including when a Costroid-Run-Token is sent without it."`. `GET` answers `"The merge id in the path is malformed."`.
+Each merge path answers one 400, `TOOL_INPUT_INVALID`, with one sentence. `PUT` answers `"The merge id in the path is malformed, or Costroid-Installation-Id is missing or malformed, including when a Costroid-Run-Token is sent without it."`, [`examples/Error.merge-write-input.json`](examples/Error.merge-write-input.json). `GET` answers `"The merge id in the path is malformed."`, [`examples/Error.merge-read-input.json`](examples/Error.merge-read-input.json).
 
 ## The reconciliation result
 
@@ -828,14 +832,14 @@ A refused export answers 429 with `Retry-After` and an error code named after th
 ## Changes from 0.6
 
 - `GET /identity` states version `0.7` in `contract`. Rows are `focus-row/v0.6` with tags `tags/v0.5`, still FOCUS 1.4. A path the platform does not mount answers one 404 `NOT_FOUND`, and a sender warns and goes on, under [Versions](#versions).
-- New: `PUT /credentials/{key_id}` and `PUT /credentials/{key_id}/spend`, the scope `credentials:write` and their refusal codes, under [The credential attestation](#the-credential-attestation). Before this version, a key's attestation rested on an environment's protection rules, which GitHub's token does not state and no ledger can see, so no ledger could tell a reviewed environment from an open one.
+- New: `PUT /credentials/{key_id}` and `PUT /credentials/{key_id}/spend`, the scope `credentials:write`, one order of checks, and the refusal codes `CREDENTIAL_ATTESTING_RUN_USED`, `CREDENTIAL_ATTESTED_ELSEWHERE`, `CREDENTIAL_NOT_ATTESTED` and `CREDENTIAL_SPEND_HELD`, under [The credential attestation](#the-credential-attestation). Before this version, a key's attestation rested on an environment's protection rules, which GitHub's token does not state and no ledger can see, so no ledger could tell a reviewed environment from an open one.
 - New: [What a ledger grades](#what-a-ledger-grades). A row reads `exact` only under a `pull_request` run token, on a key a run of a protected branch, started by `workflow_run`, attested for the row's run and attempt, at the attested head.
 - The export path reads `event_name` and `ref`. A `pull_request` run token names its pull request, and a `token_verified` row that names another fails `ROW_IDENTITY_MISMATCH` with its own sentence. Version 0.6 held a row to its run and repository alone, so a holder of the integration token and of one run's token could file verified rows under any pull request of that repository. Under a token that names no pull request, the row's pull request is stored as stated, and the batch is not refused.
 - A batch belongs to one attempt. A later attempt's run token answers `EXPORT_BATCH_RUN_BOUND` on an earlier attempt's batch, because a grade reads the attempt. Costroid's batch id already names the attempt.
-- A row that states `costroid/origin` fails its batch `ROW_ORIGIN_REFUSED`. Such a row is a developer's own session, not a run's row.
+- A row that states `costroid/origin` fails its batch `ROW_ORIGIN_REFUSED`, ahead of every identity check. Such a row is a developer's own session, not a run's row.
 - Every claim a path reads beyond the five is a string, or the token is `RUN_TOKEN_INVALID`, under [The run token](#the-run-token). A `token_verified` merge fact also needs a `ref` that begins `refs/heads/`. The value `"true"` of `ref_protected` is now read from real tokens, recorded runs 45109326900 and 45109345722.
 - `PLAN_WRITES_REFUSED` and the 402 answers are not in this version, because the platform never answers them.
-- The refusals that had no example in the platform's words now have one: `MERGE_FACT_INVALID`, `MERGE_FACT_NOT_FOUND`, `RECONCILIATION_TOO_LARGE`, two of `RECONCILIATION_INVALID`, `QUOTA_RECONCILIATIONS_PER_DAY`, and the two `TOOL_INPUT_INVALID` answers of the reconciliation paths. `MERGE_FACT_NOT_FOUND` and `QUOTA_RECONCILIATIONS_PER_DAY` join their paths' lists of refusal codes. Each merge path states its one 400 sentence.
+- The refusals that had no example in the platform's words now have one: `MERGE_FACT_INVALID`, `MERGE_FACT_NOT_FOUND`, `RECONCILIATION_TOO_LARGE`, two of `RECONCILIATION_INVALID`, `QUOTA_RECONCILIATIONS_PER_DAY`, and the two `TOOL_INPUT_INVALID` answers of the reconciliation paths. `MERGE_FACT_NOT_FOUND` and `QUOTA_RECONCILIATIONS_PER_DAY` join their paths' lists of refusal codes. Every 400 of the merge, reconciliation and credential paths is `TOOL_INPUT_INVALID`, with one sentence for each path.
 - `Costroid-Quota-State` is the most urgent state across every quota, `reconciliations_per_day` included, as version 0.6's platform answers it.
-- `examples/CredentialCase.*.json` and `examples/RestatementCase.*.json` are new test vectors, which `scripts/validate.mjs` runs.
+- `examples/CredentialCase.*.json`, `examples/RestatementCase.*.json` and `examples/IngestCase.*.json` are new test vectors, which `scripts/validate.mjs` runs.
 - Nothing else changes. The binding rules, the merge fact's document and idempotence, the reconciliation row and every limit are as version 0.6 has them.

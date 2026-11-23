@@ -215,46 +215,69 @@ function credentialStatement({ key_id: key, body, claims }) {
   }
 }
 
-const sameStatement = (held, statement) =>
-  Object.keys(statement).every((key) =>
-    key === 'attested_by'
-      ? sameStrings(held.attested_by, statement.attested_by, ['run_id', 'run_attempt', 'ref'])
-      : held[key] === statement[key],
-  )
-
 const sameAttestingRun = (held, statement) =>
   held.repo === statement.repo &&
   sameStrings(held.attested_by, statement.attested_by, ['run_id', 'run_attempt'])
 
 function attestationAnswer(statement, { attestations }) {
-  if (attestations.some((held) => sameStatement(held, statement)))
+  const ofThisRun = attestations.filter((held) => sameAttestingRun(held, statement))
+  if (ofThisRun.some((held) => held.key_id === statement.key_id))
     return { refusal: null, effect: 'unchanged' }
-  if (attestations.some((held) => sameAttestingRun(held, statement)))
-    return refused('CREDENTIAL_ATTESTING_RUN_USED')
+  if (ofThisRun.length > 0) return refused('CREDENTIAL_ATTESTING_RUN_USED')
   if (attestations.some((held) => held.key_id === statement.key_id))
     return refused('CREDENTIAL_ATTESTED_ELSEWHERE')
   return { refusal: null, effect: 'stored' }
 }
 
 function spendAnswer(statement, { attestations, spends }) {
-  const attestedFor = ['key_id', 'repo', 'run_id', 'run_attempt']
-  if (!attestations.some((held) => sameStrings(held, statement, attestedFor)))
-    return refused('CREDENTIAL_NOT_ATTESTED')
-  if (spends.some((held) => sameStatement(held, statement)))
-    return { refusal: null, effect: 'unchanged' }
-  if (spends.some((held) => held.key_id === statement.key_id || sameAttestingRun(held, statement)))
-    return refused('CREDENTIAL_SPEND_HELD')
-  return { refusal: null, effect: 'stored' }
+  const attested = attestations.some(
+    (held) => held.key_id === statement.key_id && sameAttestingRun(held, statement),
+  )
+  if (!attested) return refused('CREDENTIAL_NOT_ATTESTED')
+  const held = spends.find((spend) => spend.key_id === statement.key_id)
+  if (held === undefined) return { refusal: null, effect: 'stored' }
+  return held.spend === statement.spend
+    ? { refusal: null, effect: 'unchanged' }
+    : refused('CREDENTIAL_SPEND_HELD')
 }
 
-function credentialAnswer(vector) {
-  const { claims } = vector
-  if (claims.aud !== credentialAudience(vector) || outsideWindow(claims, unixSeconds(vector.at)))
+function credentialAnswer(vector, schemaNamed) {
+  const { claims, body } = vector
+  const bodySchema =
+    vector.write === 'attestation' ? 'CredentialAttestationBody' : 'CredentialSpendBody'
+  if (!schemaNamed('KeyId')(vector.key_id) || !schemaNamed(bodySchema)(body))
+    return refused('TOOL_INPUT_INVALID')
+  if (
+    !schemaNamed('CredentialRunTokenClaims')(claims) ||
+    claims.aud !== credentialAudience(vector) ||
+    outsideWindow(claims, unixSeconds(vector.at))
+  )
     return refused('RUN_TOKEN_INVALID')
   const statement = credentialStatement(vector)
   return vector.write === 'attestation'
     ? attestationAnswer(statement, vector.held)
     : spendAnswer(statement, vector.held)
+}
+
+function pullRequestOf(run) {
+  if (run.event_name !== 'pull_request') return undefined
+  return /^refs\/pull\/([1-9][0-9]*)\/merge$/.exec(run.ref)?.[1]
+}
+
+function ingestAnswer({ run, rows }) {
+  if (rows.some((tags) => 'costroid/origin' in tags)) return refused('ROW_ORIGIN_REFUSED')
+  const verified = rows.filter((tags) => tags['costroid/run_identity'] === 'token_verified')
+  if (verified.length > 0 && run === null) return refused('RUN_TOKEN_MISSING')
+  if (run === null) return { refusal: null, effect: 'ingested' }
+  const repo = `github.com/${run.repository}`.toLowerCase()
+  const pullRequest = pullRequestOf(run)
+  const mismatch = verified.some(
+    (tags) =>
+      tags['costroid/workflow_run_id'] !== run.run_id ||
+      tags['costroid/repo'] !== repo ||
+      (pullRequest !== undefined && tags['costroid/pr'] !== pullRequest),
+  )
+  return mismatch ? refused('ROW_IDENTITY_MISMATCH') : { refusal: null, effect: 'ingested' }
 }
 
 function restatementAnswer({ held, run }) {
@@ -272,10 +295,11 @@ const CASE_RULES = new Map([
   ['BindingCase', bindingAnswer],
   ['CredentialCase', credentialAnswer],
   ['RestatementCase', restatementAnswer],
+  ['IngestCase', ingestAnswer],
 ])
 
-function caseProblems(rule, vector) {
-  const answer = rule(vector)
+function caseProblems(rule, vector, schemaNamed) {
+  const answer = rule(vector, schemaNamed)
   if (answer.refusal !== vector.refusal || answer.effect !== vector.effect)
     throw new Error(
       `the rules answer ${answer.refusal ?? answer.effect}, the example states ${vector.refusal ?? vector.effect}`,
@@ -289,7 +313,7 @@ const describeErrors = (errors) =>
     .map((error) => `${error.instancePath || '/'} ${error.message}`)
     .join('; ')
 
-function problemsWith(validate, path, contract, requestIds) {
+function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const problems = []
   const rule = CASE_RULES.get(basename(path).split('.')[0])
   for (const [index, instance] of instancesOf(path).entries()) {
@@ -299,12 +323,14 @@ function problemsWith(validate, path, contract, requestIds) {
         ...focusRowProblems(instance, requestIds).map((problem) => `item ${index + 1}: ${problem}`),
       )
     else if (rule !== undefined)
-      problems.push(...caseProblems(rule, instance).map((code) => `item ${index + 1}: ${code}`))
+      problems.push(
+        ...caseProblems(rule, instance, schemaNamed).map((code) => `item ${index + 1}: ${code}`),
+      )
   }
   return problems
 }
 
-function checkExamples(directory, validatorFor) {
+function checkExamples(directory, validatorFor, schemaNamed) {
   const contract = basename(dirname(directory))
   const requestIds =
     contract === 'focus-row' ? readJson(join(directory, 'examples-request-ids.json')) : undefined
@@ -312,7 +338,7 @@ function checkExamples(directory, validatorFor) {
   if (accepted.length === 0) report(directory, 'no examples')
   for (const path of accepted) {
     try {
-      const problems = problemsWith(validatorFor(path), path, contract, requestIds)
+      const problems = problemsWith(validatorFor(path), path, contract, requestIds, schemaNamed)
       if (problems.length > 0) report(path, problems.join(' | '))
       else pass(path, 'accepted')
     } catch (error) {
@@ -321,7 +347,7 @@ function checkExamples(directory, validatorFor) {
   }
   for (const path of exampleFiles(join(directory, 'examples', 'rejected'))) {
     try {
-      const problems = problemsWith(validatorFor(path), path, contract, requestIds)
+      const problems = problemsWith(validatorFor(path), path, contract, requestIds, schemaNamed)
       if (problems.length === 0) report(path, 'a rejected example was accepted')
       else pass(path, `rejected: ${problems[0]}`)
     } catch (error) {
@@ -414,12 +440,14 @@ function checkContract(directory) {
     for (const name of Object.keys(document.components.schemas))
       ajv.getSchema(`${id}#/components/schemas/${name}`)
     pass(openApiPath, `${Object.keys(document.components.schemas).length} schemas compiled`)
-    checkExamples(directory, (path) => {
+    const schemaNamed = (component) => ajv.getSchema(`${id}#/components/schemas/${component}`)
+    const validatorFor = (path) => {
       const component = basename(path).split('.')[0]
-      const validate = ajv.getSchema(`${id}#/components/schemas/${component}`)
+      const validate = schemaNamed(component)
       if (validate === undefined) throw new Error(`no component schema named ${component}`)
       return validate
-    })
+    }
+    checkExamples(directory, validatorFor, schemaNamed)
     checkRefusalCoverage(directory, document)
   } else {
     const id = schemaFiles.get(directory)
