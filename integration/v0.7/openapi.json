@@ -2363,7 +2363,7 @@
         }
       },
       "IngestCase": {
-        "description": "A test vector, never a wire shape: the run token a batch came with, the Tags of its rows, and the failure the batch must end with, or null when it ingests. The checks run in order, and the first failure answers: a row that states costroid/origin, ROW_ORIGIN_REFUSED; a token_verified row without a run token, RUN_TOKEN_MISSING; then the identity check, which judges first a Tags cell that names one costroid/ key twice, UNPARSEABLE_FILE, and then a token_verified row whose run, repository or pull request is not the run token's, ROW_IDENTITY_MISMATCH. An implementation runs these files.",
+        "description": "A test vector, never a wire shape: the run token a batch came with, the Tags of its rows, and the failure the batch must end with, or null when it ingests. The checks run in order, and the first failure answers: a row that states costroid/origin, ROW_ORIGIN_REFUSED; a Tags cell that names one costroid/ key twice, UNPARSEABLE_FILE; a token_verified row in a batch without a run token, RUN_TOKEN_MISSING; a token_verified row whose run, repository or pull request is not the run token's, ROW_IDENTITY_MISMATCH; then the cost check and the profile check, as in version 0.6. An implementation runs these files.",
         "type": "object",
         "additionalProperties": false,
         "required": ["run", "rows", "refusal", "effect"],
@@ -2385,8 +2385,8 @@
           "refusal": {
             "enum": [
               "ROW_ORIGIN_REFUSED",
-              "RUN_TOKEN_MISSING",
               "UNPARSEABLE_FILE",
+              "RUN_TOKEN_MISSING",
               "ROW_IDENTITY_MISMATCH",
               null
             ]

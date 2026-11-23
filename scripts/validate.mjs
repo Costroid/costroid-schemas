@@ -307,8 +307,8 @@ function ingestAnswer({ run, rows }) {
   const tags = cells.map((cell) => JSON.parse(cell))
   if (tags.some((row) => 'costroid/origin' in row)) return refused('ROW_ORIGIN_REFUSED')
   const verified = tags.filter((row) => row['costroid/run_identity'] === 'token_verified')
-  if (verified.length > 0 && run === null) return refused('RUN_TOKEN_MISSING')
   if (cells.some(namesAKeptKeyTwice)) return refused('UNPARSEABLE_FILE')
+  if (verified.length > 0 && run === null) return refused('RUN_TOKEN_MISSING')
   if (run === null) return { refusal: null, effect: 'ingested' }
   const repo = `github.com/${run.repository}`.toLowerCase()
   const pullRequest = pullRequestOf(run)
