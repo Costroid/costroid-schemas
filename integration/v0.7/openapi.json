@@ -402,7 +402,22 @@
               }
             }
           },
-          "429": { "$ref": "#/components/responses/QuotaExhausted" }
+          "429": { "$ref": "#/components/responses/QuotaExhausted" },
+          "503": {
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
+            "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExportRefusal" },
+                "examples": {
+                  "INSTALLATION_PROOF_KEYS_UNAVAILABLE": {
+                    "summary": "GitHub's key set cannot be read",
+                    "externalValue": "examples/ExportRefusal.INSTALLATION_PROOF_KEYS_UNAVAILABLE.json"
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "get": {
@@ -621,6 +636,21 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
+            "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MergeRefusal" },
+                "examples": {
+                  "INSTALLATION_PROOF_KEYS_UNAVAILABLE": {
+                    "summary": "GitHub's key set cannot be read",
+                    "externalValue": "examples/MergeRefusal.INSTALLATION_PROOF_KEYS_UNAVAILABLE.json"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -804,7 +834,7 @@
             }
           },
           "503": {
-            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Nothing was judged.",
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
             "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } },
             "content": {
               "application/json": {
@@ -940,7 +970,7 @@
             }
           },
           "503": {
-            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Nothing was judged.",
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
             "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } },
             "content": {
               "application/json": {
@@ -1104,6 +1134,21 @@
                   "QUOTA_RECONCILIATIONS_PER_DAY": {
                     "summary": "The sentence the platform answers",
                     "externalValue": "examples/ReconciliationRefusal.QUOTA_RECONCILIATIONS_PER_DAY.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
+            "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReconciliationRefusal" },
+                "examples": {
+                  "INSTALLATION_PROOF_KEYS_UNAVAILABLE": {
+                    "summary": "GitHub's key set cannot be read",
+                    "externalValue": "examples/ReconciliationRefusal.INSTALLATION_PROOF_KEYS_UNAVAILABLE.json"
                   }
                 }
               }
@@ -1871,7 +1916,8 @@
           "EXPORT_BATCH_BUSY",
           "EXPORT_BATCH_RUN_BOUND",
           "FILE_TOO_LARGE",
-          "HASH_MISMATCH"
+          "HASH_MISMATCH",
+          "INSTALLATION_PROOF_KEYS_UNAVAILABLE"
         ]
       },
       "ExportRefusal": {
@@ -2081,7 +2127,8 @@
           "MERGE_FACT_CONFLICT",
           "MERGE_FACT_IDENTITY_MISMATCH",
           "MERGE_FACT_INVALID",
-          "MERGE_FACT_NOT_FOUND"
+          "MERGE_FACT_NOT_FOUND",
+          "INSTALLATION_PROOF_KEYS_UNAVAILABLE"
         ]
       },
       "MergeRefusal": {
@@ -2818,7 +2865,8 @@
           "RUN_TOKEN_OWNER_MISMATCH",
           "RECONCILIATION_INVALID",
           "RECONCILIATION_TOO_LARGE",
-          "QUOTA_RECONCILIATIONS_PER_DAY"
+          "QUOTA_RECONCILIATIONS_PER_DAY",
+          "INSTALLATION_PROOF_KEYS_UNAVAILABLE"
         ]
       },
       "ReconciliationRefusal": {

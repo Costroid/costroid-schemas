@@ -385,20 +385,21 @@ The platform drops every `Tags` key outside `costroid/` before storage, whatever
 
 A request is refused before anything is stored.
 
-| Code                        | Status | Meaning                                                                                                                     |
-| --------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `TOOL_INPUT_INVALID`        | 400    | The batch id in the path is malformed, or a header is missing or malformed                                                  |
-| `AUTH_TOKEN_INVALID`        | 401    | The token is absent, unknown, expired or revoked                                                                            |
-| `AUTH_TOKEN_SCOPE`          | 403    | The token lacks `rows:write`                                                                                                |
-| `RUN_TOKEN_INVALID`         | 403    | The run token fails verification, or its `event_name` or `ref` is absent or not a string                                    |
-| `RUN_TOKEN_OWNER_MISMATCH`  | 403    | The run token names another owner than the installation                                                                     |
-| `NOT_FOUND`                 | 404    | The platform does not mount this version                                                                                    |
-| `INSTALLATION_NOT_BOUND`    | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                               |
-| `EXPORT_BATCH_BUSY`         | 409    | Other bytes of this batch are ingesting                                                                                     |
-| `EXPORT_BATCH_RUN_BOUND`    | 409    | The batch's active rows hold `token_verified` rows, and the run token is absent or names another run, repository or attempt |
-| `FILE_TOO_LARGE`            | 413    | The body exceeds `max_batch_bytes`                                                                                          |
-| `HASH_MISMATCH`             | 422    | The body does not hash to `Costroid-Content-SHA256`                                                                         |
-| `QUOTA_` and a quota's name | 429    | The request would pass a quota, under [Quota signals](#quota-signals)                                                       |
+| Code                                  | Status | Meaning                                                                                                                     |
+| ------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `TOOL_INPUT_INVALID`                  | 400    | The batch id in the path is malformed, or a header is missing or malformed                                                  |
+| `AUTH_TOKEN_INVALID`                  | 401    | The token is absent, unknown, expired or revoked                                                                            |
+| `AUTH_TOKEN_SCOPE`                    | 403    | The token lacks `rows:write`                                                                                                |
+| `RUN_TOKEN_INVALID`                   | 403    | The run token fails verification, or its `event_name` or `ref` is absent or not a string                                    |
+| `RUN_TOKEN_OWNER_MISMATCH`            | 403    | The run token names another owner than the installation                                                                     |
+| `NOT_FOUND`                           | 404    | The platform does not mount this version                                                                                    |
+| `INSTALLATION_NOT_BOUND`              | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                               |
+| `EXPORT_BATCH_BUSY`                   | 409    | Other bytes of this batch are ingesting                                                                                     |
+| `EXPORT_BATCH_RUN_BOUND`              | 409    | The batch's active rows hold `token_verified` rows, and the run token is absent or names another run, repository or attempt |
+| `FILE_TOO_LARGE`                      | 413    | The body exceeds `max_batch_bytes`                                                                                          |
+| `HASH_MISMATCH`                       | 422    | The body does not hash to `Costroid-Content-SHA256`                                                                         |
+| `QUOTA_` and a quota's name           | 429    | The request would pass a quota, under [Quota signals](#quota-signals)                                                       |
+| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | GitHub's key set cannot be read. Retry inside the run token's window                                                        |
 
 `TOOL_INPUT_INVALID` and `AUTH_TOKEN_SCOPE` are answered as follows:
 
@@ -482,7 +483,7 @@ Both paths check a request in one order, and the first failure answers:
 6. The run token, in this order:
    1. No issuer of it is trusted: 403 `RUN_TOKEN_INVALID`.
    2. The installation is not a GitHub one: 403 `RUN_TOKEN_OWNER_MISMATCH`, by the installation's kind alone, with no token read.
-   3. GitHub's key set cannot be read: 503 `INSTALLATION_PROOF_KEYS_UNAVAILABLE`, with `Retry-After`, as the export path answers it. The same token can be sent again inside its window.
+   3. GitHub's key set cannot be read: 503 `INSTALLATION_PROOF_KEYS_UNAVAILABLE`, with a `Retry-After` of 60 seconds, as the export, merge and reconciliation paths answer it. The same token can be sent again inside its window.
    4. The token's form and its signature: 403 `RUN_TOKEN_INVALID`.
    5. Its claims' form, its issuer and its audience, which names the key, the run and the attempt: 403 `RUN_TOKEN_INVALID`.
    6. Its window: 403 `RUN_TOKEN_INVALID`.
@@ -739,18 +740,19 @@ A count of merged pull requests counts every stored fact whose `merged_at` falls
 
 A request is refused before anything is stored.
 
-| Code                           | Status | Meaning                                                                                                                                                                                        |
-| ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_TOKEN_INVALID`           | 401    | The token is absent, unknown, expired or revoked                                                                                                                                               |
-| `AUTH_TOKEN_SCOPE`             | 403    | The token lacks `merges:write`                                                                                                                                                                 |
-| `RUN_TOKEN_INVALID`            | 403    | The run token fails verification, or a claim this path reads is not a string                                                                                                                   |
-| `RUN_TOKEN_OWNER_MISMATCH`     | 403    | The run token names another owner than the installation                                                                                                                                        |
-| `MERGE_FACT_NOT_FOUND`         | 404    | This tenant holds no such `merge_id`, on `GET`                                                                                                                                                 |
-| `NOT_FOUND`                    | 404    | The platform does not mount this version                                                                                                                                                       |
-| `INSTALLATION_NOT_BOUND`       | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                                                                                                  |
-| `MERGE_FACT_CONFLICT`          | 409    | The merge id, or the pull request, holds a different document                                                                                                                                  |
-| `MERGE_FACT_IDENTITY_MISMATCH` | 422    | A verified run token names another repository than `repo`, compared in lower case                                                                                                              |
-| `MERGE_FACT_INVALID`           | 422    | A key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. `ref` is an unknown key, and a `repo` with an upper-case letter is of the wrong form |
+| Code                                  | Status | Meaning                                                                                                                                                                                        |
+| ------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_TOKEN_INVALID`                  | 401    | The token is absent, unknown, expired or revoked                                                                                                                                               |
+| `AUTH_TOKEN_SCOPE`                    | 403    | The token lacks `merges:write`                                                                                                                                                                 |
+| `RUN_TOKEN_INVALID`                   | 403    | The run token fails verification, or a claim this path reads is not a string                                                                                                                   |
+| `RUN_TOKEN_OWNER_MISMATCH`            | 403    | The run token names another owner than the installation                                                                                                                                        |
+| `MERGE_FACT_NOT_FOUND`                | 404    | This tenant holds no such `merge_id`, on `GET`                                                                                                                                                 |
+| `NOT_FOUND`                           | 404    | The platform does not mount this version                                                                                                                                                       |
+| `INSTALLATION_NOT_BOUND`              | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                                                                                                  |
+| `MERGE_FACT_CONFLICT`                 | 409    | The merge id, or the pull request, holds a different document                                                                                                                                  |
+| `MERGE_FACT_IDENTITY_MISMATCH`        | 422    | A verified run token names another repository than `repo`, compared in lower case                                                                                                              |
+| `MERGE_FACT_INVALID`                  | 422    | A key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. `ref` is an unknown key, and a `repo` with an upper-case letter is of the wrong form |
+| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | GitHub's key set cannot be read. Retry inside the run token's window                                                                                                                           |
 
 `MERGE_FACT_INVALID` answers `"A key is missing, unknown or of the wrong form."`, [`examples/MergeRefusal.MERGE_FACT_INVALID.wrong-form.json`](examples/MergeRefusal.MERGE_FACT_INVALID.wrong-form.json), for every one of its causes, a body that is too large, not UTF-8 or not a JSON object included.
 
@@ -854,19 +856,20 @@ A body past the first three answers 413 `RECONCILIATION_TOO_LARGE` and stores no
 
 A request is refused before anything is stored.
 
-| Code                            | Status | Meaning                                                                                                                       |
-| ------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `TOOL_INPUT_INVALID`            | 400    | A header is missing or malformed, including a Costroid-Run-Token sent without Costroid-Installation-Id                        |
-| `TOOL_INPUT_INVALID`            | 400    | A query parameter is missing or malformed, to is before from, or the range spans more than max_reconciliation_range_days days |
-| `AUTH_TOKEN_INVALID`            | 401    | The token is absent, unknown, expired or revoked                                                                              |
-| `AUTH_TOKEN_SCOPE`              | 403    | The token lacks `reconciliations:write`                                                                                       |
-| `RUN_TOKEN_INVALID`             | 403    | The run token fails verification                                                                                              |
-| `RUN_TOKEN_OWNER_MISMATCH`      | 403    | The run token names another owner than the installation                                                                       |
-| `NOT_FOUND`                     | 404    | The platform does not mount this version                                                                                      |
-| `INSTALLATION_NOT_BOUND`        | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                                 |
-| `RECONCILIATION_TOO_LARGE`      | 413    | The body is past a limit the platform states in `GET /quotas`                                                                 |
-| `RECONCILIATION_INVALID`        | 422    | A line is not a row of this version, or repeats the key of an earlier line. The answer names the line                         |
-| `QUOTA_RECONCILIATIONS_PER_DAY` | 429    | The body would pass `reconciliations_per_day`                                                                                 |
+| Code                                  | Status | Meaning                                                                                                                       |
+| ------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `TOOL_INPUT_INVALID`                  | 400    | A header is missing or malformed, including a Costroid-Run-Token sent without Costroid-Installation-Id                        |
+| `TOOL_INPUT_INVALID`                  | 400    | A query parameter is missing or malformed, to is before from, or the range spans more than max_reconciliation_range_days days |
+| `AUTH_TOKEN_INVALID`                  | 401    | The token is absent, unknown, expired or revoked                                                                              |
+| `AUTH_TOKEN_SCOPE`                    | 403    | The token lacks `reconciliations:write`                                                                                       |
+| `RUN_TOKEN_INVALID`                   | 403    | The run token fails verification                                                                                              |
+| `RUN_TOKEN_OWNER_MISMATCH`            | 403    | The run token names another owner than the installation                                                                       |
+| `NOT_FOUND`                           | 404    | The platform does not mount this version                                                                                      |
+| `INSTALLATION_NOT_BOUND`              | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                                 |
+| `RECONCILIATION_TOO_LARGE`            | 413    | The body is past a limit the platform states in `GET /quotas`                                                                 |
+| `RECONCILIATION_INVALID`              | 422    | A line is not a row of this version, or repeats the key of an earlier line. The answer names the line                         |
+| `QUOTA_RECONCILIATIONS_PER_DAY`       | 429    | The body would pass `reconciliations_per_day`                                                                                 |
+| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | GitHub's key set cannot be read. Retry inside the run token's window                                                          |
 
 The platform answers these sentences, and `examples/` holds each:
 
@@ -902,6 +905,7 @@ A refused export answers 429 with `Retry-After` and an error code named after th
 - A row that states `costroid/origin` fails its batch `ROW_ORIGIN_REFUSED`, ahead of `RUN_TOKEN_MISSING` and every identity check. Such a row is a developer's own session, not a run's row.
 - Every claim a path reads beyond the five is a string, or the token is `RUN_TOKEN_INVALID`, under [The run token](#the-run-token). A `token_verified` merge fact also needs a `ref` that begins `refs/heads/`. The value `"true"` of `ref_protected` is now read from real tokens, recorded runs 45109326900 and 45109345722.
 - `PLAN_WRITES_REFUSED` and the 402 answers are not in this version, because the platform never answers them.
+- The export, merge and reconciliation writes state the 503 `INSTALLATION_PROOF_KEYS_UNAVAILABLE`, with a `Retry-After` of 60 seconds, for a run token sent while GitHub's key set cannot be read. It is not new: a platform on version 0.6 answered it as well, where the text did not state it.
 - The refusals that had no example in the platform's words now have one: `MERGE_FACT_INVALID`, `MERGE_FACT_NOT_FOUND`, `RECONCILIATION_TOO_LARGE`, two of `RECONCILIATION_INVALID`, `QUOTA_RECONCILIATIONS_PER_DAY`, and the two `TOOL_INPUT_INVALID` answers of the reconciliation paths. `MERGE_FACT_NOT_FOUND` and `QUOTA_RECONCILIATIONS_PER_DAY` join their paths' lists of refusal codes. Every 400 of the merge, reconciliation and credential paths is `TOOL_INPUT_INVALID`, with one sentence for each path. The export path's 400 is described whole, and `GET /exports/{batch_id}` lists it. The export examples of `AUTH_TOKEN_SCOPE`, `ROW_COST_INCONSISTENT` and `EXCESS_NUMERIC_PRECISION` carry the platform's sentences, and `openapi.json` holds each.
 - `Costroid-Quota-State` is the most urgent state across every quota, `reconciliations_per_day` included, as version 0.6's platform answers it.
 - `examples/CredentialCase.*.json`, `examples/RestatementCase.*.json` and `examples/IngestCase.*.json` are new test vectors, which `scripts/validate.mjs` runs.
