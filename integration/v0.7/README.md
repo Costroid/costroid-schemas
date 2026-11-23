@@ -173,18 +173,18 @@ A comment link's installation id is a label for measurement. It is never a proof
 
 Every refusal is typed, and `openapi.json` carries an example of each. The platform checks the proof before it reads who holds the owner, so a refusal tells a caller with no valid proof nothing about the holder.
 
-| Code                                   | Status | Meaning                                                                      |
-| -------------------------------------- | ------ | ---------------------------------------------------------------------------- |
-| `INSTALLATION_PROOF_MISSING`           | 400    | The body holds no proof, or no compact JWS                                   |
-| `INSTALLATION_PROOF_ISSUER_UNTRUSTED`  | 403    | The issuer is not GitHub Actions, GitLab.com or Costroid's hosted service    |
-| `INSTALLATION_PROOF_SIGNATURE_INVALID` | 403    | Not RS256, an unknown key id, or a failed signature                          |
-| `INSTALLATION_PROOF_AUDIENCE_MISMATCH` | 403    | The audience is not this tenant's                                            |
-| `INSTALLATION_PROOF_EXPIRED`           | 403    | Outside the window, or issued before the installation's last change          |
-| `INSTALLATION_PROOF_CLAIMS_INVALID`    | 403    | A stable id is absent or is not a number                                     |
-| `INSTALLATION_PROOF_UNPROTECTED_RUN`   | 403    | The run could start without the owner's branch rules                         |
-| `INSTALLATION_PROOF_SUBJECT_MISMATCH`  | 403    | The proof names another installation than the path                           |
-| `INSTALLATION_BOUND_ELSEWHERE`         | 409    | The proof is valid, and another tenant holds the owner under the table above |
-| `INSTALLATION_PROOF_KEYS_UNAVAILABLE`  | 503    | The issuer's keys cannot be read. Retry the same proof inside its window     |
+| Code                                   | Status | Meaning                                                                                     |
+| -------------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
+| `INSTALLATION_PROOF_MISSING`           | 400    | The body holds no proof, or no compact JWS                                                  |
+| `INSTALLATION_PROOF_ISSUER_UNTRUSTED`  | 403    | The issuer is not GitHub Actions, GitLab.com or Costroid's hosted service                   |
+| `INSTALLATION_PROOF_SIGNATURE_INVALID` | 403    | Not RS256, an unknown key id, or a failed signature                                         |
+| `INSTALLATION_PROOF_AUDIENCE_MISMATCH` | 403    | The audience is not this tenant's                                                           |
+| `INSTALLATION_PROOF_EXPIRED`           | 403    | Outside the window, or issued before the installation's last change                         |
+| `INSTALLATION_PROOF_CLAIMS_INVALID`    | 403    | A stable id is absent or is not a number                                                    |
+| `INSTALLATION_PROOF_UNPROTECTED_RUN`   | 403    | The run could start without the owner's branch rules                                        |
+| `INSTALLATION_PROOF_SUBJECT_MISMATCH`  | 403    | The proof names another installation than the path                                          |
+| `INSTALLATION_BOUND_ELSEWHERE`         | 409    | The proof is valid, and another tenant holds the owner under a rule the proof does not beat |
+| `INSTALLATION_PROOF_KEYS_UNAVAILABLE`  | 503    | The issuer's keys cannot be read. Retry the same proof inside its window                    |
 
 `examples/BindingCase.*.json` and `examples/rejected/BindingCase.*.json` are test vectors for these rules. Each states what one request sees and what it must answer, and `scripts/validate.mjs` runs them. An implementation runs the same files.
 
@@ -287,12 +287,13 @@ The export path never takes a head from a run token. On a `pull_request` run the
 
 A repository's name is compared in lower case. GitHub can name a repository `Example/Widgets` in the run token's `repository`. A sender writes `costroid/repo` and a merge document's `repo` in lower case, the whole string with its host: `github.com/example/widgets`.
 
-The platform lower-cases the whole string it builds from the token, `github.com/` followed by `repository`, host included, before it compares. The comparison is made in four places:
+The platform lower-cases the whole string it builds from the token, `github.com/` followed by `repository`, host included, before it compares. The comparison is made in five places:
 
 - The row check: a `token_verified` row's `costroid/repo` against the run token, under [The run token](#the-run-token). A row that differs fails its batch `ROW_IDENTITY_MISMATCH`.
 - The merge check: a merge document's `repo` against the run token, under [Who sends it, and what the run token proves](#who-sends-it-and-what-the-run-token-proves). A document that differs answers `MERGE_FACT_IDENTITY_MISMATCH`.
 - The join of a merge fact to rows: the rows' `costroid/repo`, lower-cased whole, against the fact's `repo`, under [What it says](#what-it-says).
 - The join of an attested key to rows: the attestation's `repo`, built from the attesting run's token, against the repository of the rows' run token, under [What a ledger grades](#what-a-ledger-grades).
+- The restatement: the repository of the run token that sent a batch's active rows against the repository of the run token that restates it, under [A batch belongs to one attempt](#a-batch-belongs-to-one-attempt).
 
 What a sender wrote is not lower-cased for it. A `token_verified` row whose `costroid/repo` holds an upper-case letter never equals the lower-cased token, so its batch fails `ROW_IDENTITY_MISMATCH`. A merge document whose `repo` holds an upper-case letter answers `MERGE_FACT_INVALID`, because the form of `repo` admits none. Both are refused for one reason: two spellings of one repository would read as two repositories.
 
@@ -391,7 +392,7 @@ A request is refused before anything is stored.
 | `AUTH_TOKEN_SCOPE`          | 403    | The token lacks `rows:write`                                                                                                |
 | `RUN_TOKEN_INVALID`         | 403    | The run token fails verification, or its `event_name` or `ref` is absent or not a string                                    |
 | `RUN_TOKEN_OWNER_MISMATCH`  | 403    | The run token names another owner than the installation                                                                     |
-| `NOT_FOUND`                 | 404    | The platform does not mount this version, under [A path the platform does not mount](#a-path-the-platform-does-not-mount)   |
+| `NOT_FOUND`                 | 404    | The platform does not mount this version                                                                                    |
 | `INSTALLATION_NOT_BOUND`    | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                               |
 | `EXPORT_BATCH_BUSY`         | 409    | Other bytes of this batch are ingesting                                                                                     |
 | `EXPORT_BATCH_RUN_BOUND`    | 409    | The batch's active rows hold `token_verified` rows, and the run token is absent or names another run, repository or attempt |
@@ -417,7 +418,7 @@ A batch ingests whole or fails whole. A failed batch changes nothing, and `GET /
 | `ROW_ORIGIN_REFUSED`        | Holds a row that states `costroid/origin`                                                               |
 | `ROW_COST_INCONSISTENT`     | Holds a row whose `ListCost` or `ContractedCost` is not its unit price times `PricingQuantity`, exactly |
 | `ROW_PROFILE_STRICT`        | Holds a row that carries `x_CostroidMeasuredCost`, the strict profile                                   |
-| `UNPARSEABLE_FILE`          | Cannot be read as CSV                                                                                   |
+| `UNPARSEABLE_FILE`          | Cannot be read as CSV, or holds a `Tags` cell that names one `costroid/` key twice                      |
 | `MISSING_MANDATORY_COLUMNS` | Lacks a column FOCUS 1.4 requires                                                                       |
 | `INVALID_TIMESTAMP`         | Holds a timestamp that is not one                                                                       |
 | `NON_NUMERIC_COST`          | Holds a cost that is not a number                                                                       |
@@ -432,7 +433,7 @@ Two failures answer the platform's own sentences, and `openapi.json` holds each:
 
 `ROW_ORIGIN_REFUSED` answers `"1 row(s) state costroid/origin. A row from a developer's machine is not a run's row, and this path takes a run's rows alone."`, with the count of such rows.
 
-The row checks run in one order, and the first failure answers: a row that states `costroid/origin`, `ROW_ORIGIN_REFUSED`; a `token_verified` row in a batch without a run token, `RUN_TOKEN_MISSING`; a `token_verified` row whose run, repository or pull request is not the run token's, `ROW_IDENTITY_MISMATCH`. So a batch that holds a row stating `costroid/origin` and a row naming another pull request fails `ROW_ORIGIN_REFUSED`, and nothing of it is stored: [`examples/rejected/IngestCase.ROW_ORIGIN_REFUSED.origin-and-another-pull-request.json`](examples/rejected/IngestCase.ROW_ORIGIN_REFUSED.origin-and-another-pull-request.json). `examples/IngestCase.*.json` and `examples/rejected/IngestCase.*.json` are test vectors for this order, which `scripts/validate.mjs` runs.
+The row checks run in one order, and the first failure answers: a row that states `costroid/origin`, `ROW_ORIGIN_REFUSED`; a `token_verified` row in a batch without a run token, `RUN_TOKEN_MISSING`; then the identity check. The identity check judges first a `Tags` cell that names one `costroid/` key twice, `UNPARSEABLE_FILE`, with the sentence `"1 Tags cell(s) name one costroid/ key twice."` and the count of such cells, and then a `token_verified` row whose run, repository or pull request is not the run token's, `ROW_IDENTITY_MISMATCH`. So a batch that holds a row stating `costroid/origin` and a row naming another pull request fails `ROW_ORIGIN_REFUSED`, and nothing of it is stored: [`examples/rejected/IngestCase.ROW_ORIGIN_REFUSED.origin-and-another-pull-request.json`](examples/rejected/IngestCase.ROW_ORIGIN_REFUSED.origin-and-another-pull-request.json). So does a batch that holds a row stating `costroid/origin` and a cell that names a key twice: [`examples/rejected/IngestCase.ROW_ORIGIN_REFUSED.origin-and-a-key-named-twice.json`](examples/rejected/IngestCase.ROW_ORIGIN_REFUSED.origin-and-a-key-named-twice.json). `examples/IngestCase.*.json` and `examples/rejected/IngestCase.*.json` are test vectors for this order, which `scripts/validate.mjs` runs.
 
 A client treats a code it does not know as a failed batch.
 
@@ -472,12 +473,16 @@ Both paths check a request in one order, and the first failure answers:
 5. The installation's binding: the installation the request names must be bound to this tenant, or the answer is 409 `INSTALLATION_NOT_BOUND`, a revoked or displaced binding included. It is judged before the run token is looked at.
 6. The run token, in this order:
    1. No issuer of it is trusted: 403 `RUN_TOKEN_INVALID`.
-   2. Its `repository_owner_id` is not the owner of the bound installation, compared ahead of the signature: 403 `RUN_TOKEN_OWNER_MISMATCH`.
-   3. Its signature, its window, or its audience, which names the key, the run and the attempt: 403 `RUN_TOKEN_INVALID`.
-   4. A well-signed token that is not a protected `workflow_run` run's: an `event_name` other than `workflow_run`, a `ref` outside `refs/heads/`, or a `ref_protected` that is absent or anything but the string `"true"`: 403 `CREDENTIAL_RUN_UNPROTECTED`.
+   2. The installation is not a GitHub one: 403 `RUN_TOKEN_OWNER_MISMATCH`, by the installation's kind alone, with no token read.
+   3. GitHub's key set cannot be read: 503 `INSTALLATION_PROOF_KEYS_UNAVAILABLE`, with `Retry-After`, as the export path answers it. The same token can be sent again inside its window.
+   4. The token's form and its signature: 403 `RUN_TOKEN_INVALID`.
+   5. Its claims' form, its issuer and its audience, which names the key, the run and the attempt: 403 `RUN_TOKEN_INVALID`.
+   6. Its window: 403 `RUN_TOKEN_INVALID`.
+   7. Its `repository_owner_id` against the bound installation's owner: 403 `RUN_TOKEN_OWNER_MISMATCH`.
+   8. The credential paths' own claims: an `event_name` other than `workflow_run`, a `ref` outside `refs/heads/`, or a `ref_protected` that is absent or anything but the string `"true"`: 403 `CREDENTIAL_RUN_UNPROTECTED`.
 7. The store, which decides in one statement, so that two racing sends cannot both pass, and whose statement holds the binding once more. Its answers are under [The attestation](#the-attestation) and [The spend](#the-spend).
 
-Steps 5 and 6 keep a run token to a repository whose owner the tenant's installation binds. Without them, a protected run of any repository could attest a key into a tenant.
+Steps 5 and 6 keep a run token to a repository whose owner the tenant's installation binds. Without them, a protected run of any repository could attest a key into a tenant. The owner claim is compared after the signature, the window and the audience, because a check ahead of them would let an unsigned token learn which owner an installation is bound to.
 
 `CREDENTIAL_RUN_UNPROTECTED` is a code of its own because a sender can act on it: its run is not a protected `workflow_run` run, so no statement of it is ever taken. `RUN_TOKEN_INVALID` is checked first.
 
@@ -561,22 +566,24 @@ Each write is bound twice. Its audience names the key, the run, the attempt and 
 
 A request is refused before anything is stored. The codes are in the order of checks.
 
-| Code                            | Status | Meaning                                                                                                                   |
-| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_TOKEN_INVALID`            | 401    | The token is absent, unknown, expired or revoked                                                                          |
-| `AUTH_TOKEN_SCOPE`              | 403    | The token holds no scope of this version, judged before the input                                                         |
-| `TOOL_INPUT_INVALID`            | 400    | The key id in the path is malformed, a header is missing or malformed, or the body is not of this version's form          |
-| `AUTH_TOKEN_SCOPE`              | 403    | The token lacks `credentials:write`, judged after the input                                                               |
-| `INSTALLATION_NOT_BOUND`        | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                             |
-| `RUN_TOKEN_INVALID`             | 403    | No issuer of the run token is trusted                                                                                     |
-| `RUN_TOKEN_OWNER_MISMATCH`      | 403    | The run token names another owner than the installation                                                                   |
-| `RUN_TOKEN_INVALID`             | 403    | The run token fails its signature or its window, or its audience is not this write's                                      |
-| `CREDENTIAL_RUN_UNPROTECTED`    | 403    | The run token is well signed and is not a protected `workflow_run` run's                                                  |
-| `CREDENTIAL_ATTESTING_RUN_USED` | 409    | This attesting repository, run and attempt holds another key, or this key with another run, attempt or head               |
-| `CREDENTIAL_ATTESTED_ELSEWHERE` | 409    | The key is held by another attesting run. The first one stands                                                            |
-| `CREDENTIAL_NOT_ATTESTED`       | 409    | A spend for a key that holds no attestation for the run and attempt the spend names                                       |
-| `CREDENTIAL_SPEND_HELD`         | 409    | The key holds another decimal string                                                                                      |
-| `NOT_FOUND`                     | 404    | The platform does not mount this version, under [A path the platform does not mount](#a-path-the-platform-does-not-mount) |
+| Code                                  | Status | Meaning                                                                                                                        |
+| ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `AUTH_TOKEN_INVALID`                  | 401    | The token is absent, unknown, expired or revoked                                                                               |
+| `AUTH_TOKEN_SCOPE`                    | 403    | The token holds no scope of this version, judged before the input                                                              |
+| `TOOL_INPUT_INVALID`                  | 400    | The key id in the path is malformed, a header is missing or malformed, or the body is not of this version's form               |
+| `AUTH_TOKEN_SCOPE`                    | 403    | The token lacks `credentials:write`, judged after the input                                                                    |
+| `INSTALLATION_NOT_BOUND`              | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                                  |
+| `RUN_TOKEN_INVALID`                   | 403    | No issuer of the run token is trusted                                                                                          |
+| `RUN_TOKEN_OWNER_MISMATCH`            | 403    | The installation is not a GitHub one, judged by its kind before any token is read                                              |
+| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | GitHub's key set cannot be read. Retry inside the run token's window                                                           |
+| `RUN_TOKEN_INVALID`                   | 403    | The run token's form or signature fails, its claims' form, issuer or audience is not this write's, or it is outside its window |
+| `RUN_TOKEN_OWNER_MISMATCH`            | 403    | The run token names another owner than the installation                                                                        |
+| `CREDENTIAL_RUN_UNPROTECTED`          | 403    | The run token is well signed and is not a protected `workflow_run` run's                                                       |
+| `CREDENTIAL_ATTESTING_RUN_USED`       | 409    | This attesting repository, run and attempt holds another key, or this key with another run, attempt or head                    |
+| `CREDENTIAL_ATTESTED_ELSEWHERE`       | 409    | The key is held by another attesting run. The first one stands                                                                 |
+| `CREDENTIAL_NOT_ATTESTED`             | 409    | A spend for a key that holds no attestation for the run and attempt the spend names                                            |
+| `CREDENTIAL_SPEND_HELD`               | 409    | The key holds another decimal string                                                                                           |
+| `NOT_FOUND`                           | 404    | The platform does not mount this version                                                                                       |
 
 The platform answers these sentences, each with an example in `examples/`:
 
@@ -730,11 +737,11 @@ A request is refused before anything is stored.
 | `AUTH_TOKEN_SCOPE`             | 403    | The token lacks `merges:write`                                                                                                                                                                 |
 | `RUN_TOKEN_INVALID`            | 403    | The run token fails verification, or a claim this path reads is not a string                                                                                                                   |
 | `RUN_TOKEN_OWNER_MISMATCH`     | 403    | The run token names another owner than the installation                                                                                                                                        |
-| `MERGE_FACT_NOT_FOUND`         | 404    | On `GET`: this tenant holds no such `merge_id`                                                                                                                                                 |
-| `NOT_FOUND`                    | 404    | The platform does not mount this version, under [A path the platform does not mount](#a-path-the-platform-does-not-mount)                                                                      |
+| `MERGE_FACT_NOT_FOUND`         | 404    | This tenant holds no such `merge_id`, on `GET`                                                                                                                                                 |
+| `NOT_FOUND`                    | 404    | The platform does not mount this version                                                                                                                                                       |
 | `INSTALLATION_NOT_BOUND`       | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                                                                                                  |
-| `MERGE_FACT_CONFLICT`          | 409    | The merge id, or the pull request, holds a different document, under [The id and idempotence](#the-id-and-idempotence)                                                                         |
-| `MERGE_FACT_IDENTITY_MISMATCH` | 422    | A verified run token names another repository than `repo`, compared under [Letter case](#letter-case)                                                                                          |
+| `MERGE_FACT_CONFLICT`          | 409    | The merge id, or the pull request, holds a different document                                                                                                                                  |
+| `MERGE_FACT_IDENTITY_MISMATCH` | 422    | A verified run token names another repository than `repo`, compared in lower case                                                                                                              |
 | `MERGE_FACT_INVALID`           | 422    | A key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. `ref` is an unknown key, and a `repo` with an upper-case letter is of the wrong form |
 
 `MERGE_FACT_INVALID` answers `"A key is missing, unknown or of the wrong form."`, [`examples/MergeRefusal.MERGE_FACT_INVALID.wrong-form.json`](examples/MergeRefusal.MERGE_FACT_INVALID.wrong-form.json), for every one of its causes, a body that is too large, not UTF-8 or not a JSON object included.
@@ -839,18 +846,19 @@ A body past the first three answers 413 `RECONCILIATION_TOO_LARGE` and stores no
 
 A request is refused before anything is stored.
 
-| Code                            | Status | Meaning                                                                                                                   |
-| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `TOOL_INPUT_INVALID`            | 400    | A header is missing or malformed, or on `GET` a query parameter is                                                        |
-| `AUTH_TOKEN_INVALID`            | 401    | The token is absent, unknown, expired or revoked                                                                          |
-| `AUTH_TOKEN_SCOPE`              | 403    | The token lacks `reconciliations:write`                                                                                   |
-| `RUN_TOKEN_INVALID`             | 403    | The run token fails verification                                                                                          |
-| `RUN_TOKEN_OWNER_MISMATCH`      | 403    | The run token names another owner than the installation                                                                   |
-| `NOT_FOUND`                     | 404    | The platform does not mount this version, under [A path the platform does not mount](#a-path-the-platform-does-not-mount) |
-| `INSTALLATION_NOT_BOUND`        | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                             |
-| `RECONCILIATION_TOO_LARGE`      | 413    | The body is past a limit the platform states in `GET /quotas`                                                             |
-| `RECONCILIATION_INVALID`        | 422    | A line is not a row of this version, or repeats the key of an earlier line. The answer names the line                     |
-| `QUOTA_RECONCILIATIONS_PER_DAY` | 429    | The body would pass `reconciliations_per_day`, under [Quota signals](#quota-signals)                                      |
+| Code                            | Status | Meaning                                                                                                                       |
+| ------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `TOOL_INPUT_INVALID`            | 400    | A header is missing or malformed, including a Costroid-Run-Token sent without Costroid-Installation-Id                        |
+| `TOOL_INPUT_INVALID`            | 400    | A query parameter is missing or malformed, to is before from, or the range spans more than max_reconciliation_range_days days |
+| `AUTH_TOKEN_INVALID`            | 401    | The token is absent, unknown, expired or revoked                                                                              |
+| `AUTH_TOKEN_SCOPE`              | 403    | The token lacks `reconciliations:write`                                                                                       |
+| `RUN_TOKEN_INVALID`             | 403    | The run token fails verification                                                                                              |
+| `RUN_TOKEN_OWNER_MISMATCH`      | 403    | The run token names another owner than the installation                                                                       |
+| `NOT_FOUND`                     | 404    | The platform does not mount this version                                                                                      |
+| `INSTALLATION_NOT_BOUND`        | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                                 |
+| `RECONCILIATION_TOO_LARGE`      | 413    | The body is past a limit the platform states in `GET /quotas`                                                                 |
+| `RECONCILIATION_INVALID`        | 422    | A line is not a row of this version, or repeats the key of an earlier line. The answer names the line                         |
+| `QUOTA_RECONCILIATIONS_PER_DAY` | 429    | The body would pass `reconciliations_per_day`                                                                                 |
 
 The platform answers these sentences, and `examples/` holds each:
 
@@ -878,10 +886,11 @@ A refused export answers 429 with `Retry-After` and an error code named after th
 ## Changes from 0.6
 
 - `GET /identity` states version `0.7` in `contract`. Rows are `focus-row/v0.6` with tags `tags/v0.5`, still FOCUS 1.4. A path the platform does not mount answers one 404 `NOT_FOUND`, and a sender warns and goes on, under [Versions](#versions).
-- New: `PUT /credentials/{key_id}` and `PUT /credentials/{key_id}/spend`, the scope `credentials:write`, one order of checks in seven steps, and the refusal codes `CREDENTIAL_RUN_UNPROTECTED`, `CREDENTIAL_ATTESTING_RUN_USED`, `CREDENTIAL_ATTESTED_ELSEWHERE`, `CREDENTIAL_NOT_ATTESTED` and `CREDENTIAL_SPEND_HELD`, under [The credential attestation](#the-credential-attestation). Before this version, a key's attestation rested on an environment's protection rules, which GitHub's token does not state and no ledger can see, so no ledger could tell a reviewed environment from an open one.
+- New: `PUT /credentials/{key_id}` and `PUT /credentials/{key_id}/spend`, the scope `credentials:write`, one order of checks in seven steps, the 503 `INSTALLATION_PROOF_KEYS_UNAVAILABLE` when GitHub's key set cannot be read, and the refusal codes `CREDENTIAL_RUN_UNPROTECTED`, `CREDENTIAL_ATTESTING_RUN_USED`, `CREDENTIAL_ATTESTED_ELSEWHERE`, `CREDENTIAL_NOT_ATTESTED` and `CREDENTIAL_SPEND_HELD`, under [The credential attestation](#the-credential-attestation). Before this version, a key's attestation rested on an environment's protection rules, which GitHub's token does not state and no ledger can see, so no ledger could tell a reviewed environment from an open one.
 - New: [What a ledger grades](#what-a-ledger-grades). A row reads `exact` only under a `pull_request` run token, on a key a run of a protected branch, started by `workflow_run`, attested for the row's run and attempt, at the attested head.
 - The export path reads `event_name` and `ref`. A `pull_request` run token names its pull request, and a `token_verified` row that names another fails `ROW_IDENTITY_MISMATCH` with its own sentence. Version 0.6 held a row to its run and repository alone, so a holder of the integration token and of one run's token could file verified rows under any pull request of that repository. Under a token that names no pull request, the row's pull request is stored as stated, and the batch is not refused.
 - A batch belongs to one attempt. A later attempt's run token answers `EXPORT_BATCH_RUN_BOUND` on an earlier attempt's batch, because a grade reads the attempt. Costroid's batch id already names the attempt.
+- A restatement compares the repository of the two run tokens in lower case, the fifth place under [Letter case](#letter-case). Version 0.6 named no case for it.
 - A row that states `costroid/origin` fails its batch `ROW_ORIGIN_REFUSED`, ahead of `RUN_TOKEN_MISSING` and every identity check. Such a row is a developer's own session, not a run's row.
 - Every claim a path reads beyond the five is a string, or the token is `RUN_TOKEN_INVALID`, under [The run token](#the-run-token). A `token_verified` merge fact also needs a `ref` that begins `refs/heads/`. The value `"true"` of `ref_protected` is now read from real tokens, recorded runs 45109326900 and 45109345722.
 - `PLAN_WRITES_REFUSED` and the 402 answers are not in this version, because the platform never answers them.

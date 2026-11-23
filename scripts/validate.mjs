@@ -255,16 +255,21 @@ function credentialInputValid(vector, schemaNamed) {
   )
 }
 
+const GITHUB_INSTALLATION = /^github(-owner)?:/
+
 function runTokenRefusal(vector, schemaNamed) {
   const { claims, installation } = vector
   if (claims.iss !== GITHUB_ISSUER) return 'RUN_TOKEN_INVALID'
-  if (claims.repository_owner_id !== installation.owner_id) return 'RUN_TOKEN_OWNER_MISMATCH'
+  if (!GITHUB_INSTALLATION.test(installation.id)) return 'RUN_TOKEN_OWNER_MISMATCH'
+  if (!vector.keys_available) return 'INSTALLATION_PROOF_KEYS_UNAVAILABLE'
   if (
+    !vector.signature_verifies ||
     !schemaNamed('CredentialVerifiedClaims')(claims) ||
     claims.aud !== credentialAudience(vector) ||
     outsideWindow(claims, unixSeconds(vector.at))
   )
     return 'RUN_TOKEN_INVALID'
+  if (claims.repository_owner_id !== installation.owner_id) return 'RUN_TOKEN_OWNER_MISMATCH'
   if (!schemaNamed('ProtectedRunClaims')(claims)) return 'CREDENTIAL_RUN_UNPROTECTED'
   return null
 }
@@ -288,18 +293,30 @@ function pullRequestOf(run) {
   return /^refs\/pull\/([1-9][0-9]*)\/merge$/.exec(run.ref)?.[1]
 }
 
+const STATED_KEY = /"((?:[^"\\]|\\.)*)"\s*:/g
+
+function namesAKeptKeyTwice(cell) {
+  const kept = [...cell.matchAll(STATED_KEY)]
+    .map(([, key]) => key)
+    .filter((key) => key.startsWith('costroid/'))
+  return new Set(kept).size !== kept.length
+}
+
 function ingestAnswer({ run, rows }) {
-  if (rows.some((tags) => 'costroid/origin' in tags)) return refused('ROW_ORIGIN_REFUSED')
-  const verified = rows.filter((tags) => tags['costroid/run_identity'] === 'token_verified')
+  const cells = rows.map((row) => (typeof row === 'string' ? row : JSON.stringify(row)))
+  const tags = cells.map((cell) => JSON.parse(cell))
+  if (tags.some((row) => 'costroid/origin' in row)) return refused('ROW_ORIGIN_REFUSED')
+  const verified = tags.filter((row) => row['costroid/run_identity'] === 'token_verified')
   if (verified.length > 0 && run === null) return refused('RUN_TOKEN_MISSING')
+  if (cells.some(namesAKeptKeyTwice)) return refused('UNPARSEABLE_FILE')
   if (run === null) return { refusal: null, effect: 'ingested' }
   const repo = `github.com/${run.repository}`.toLowerCase()
   const pullRequest = pullRequestOf(run)
   const mismatch = verified.some(
-    (tags) =>
-      tags['costroid/workflow_run_id'] !== run.run_id ||
-      tags['costroid/repo'] !== repo ||
-      (pullRequest !== undefined && tags['costroid/pr'] !== pullRequest),
+    (row) =>
+      row['costroid/workflow_run_id'] !== run.run_id ||
+      row['costroid/repo'] !== repo ||
+      (pullRequest !== undefined && row['costroid/pr'] !== pullRequest),
   )
   return mismatch ? refused('ROW_IDENTITY_MISMATCH') : { refusal: null, effect: 'ingested' }
 }
@@ -430,6 +447,41 @@ function checkRefusalCoverage(directory, document) {
   }
 }
 
+const README_CODE_ROW = /^\| `([A-Z][A-Z0-9_]*)` +\| [1-5][0-9]{2} +\| (.+?) +\|$/
+const FIRST_VERSION_WORDED_ONCE = [0, 7]
+
+function wordsEachCodeOnce(version) {
+  const [major, minor] = version.split('.').map(Number)
+  const [firstMajor, firstMinor] = FIRST_VERSION_WORDED_ONCE
+  return major > firstMajor || (major === firstMajor && minor >= firstMinor)
+}
+
+function descriptionsOf(node) {
+  if (typeof node !== 'object' || node === null) return []
+  return Object.entries(node).flatMap(([key, value]) =>
+    key === 'description' && typeof value === 'string' ? [value] : descriptionsOf(value),
+  )
+}
+
+const plainMeaning = (cell) => cell.replaceAll('`', '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1)
+
+function checkCodeWordings(directory, document) {
+  if (!wordsEachCodeOnce(document.info.version)) return
+  const readme = readFileSync(join(directory, 'README.md'), 'utf8')
+  const descriptions = descriptionsOf([document.paths, document.components.responses]).join('\n')
+  for (const line of readme.split('\n')) {
+    const row = README_CODE_ROW.exec(line)
+    if (row === null) continue
+    const [, code, cell] = row
+    const meaning = plainMeaning(cell)
+    const worded = [meaning, lowerFirst(meaning)].some((text) =>
+      descriptions.includes(`${code}: ${text}.`),
+    )
+    if (!worded) report(directory, `${code}: openapi.json does not word it as the README does`)
+  }
+}
+
 const directories = versionDirectories()
 if (directories.length === 0) {
   console.error('FAIL no contract directories')
@@ -473,6 +525,7 @@ function checkContract(directory) {
     }
     checkExamples(directory, validatorFor, schemaNamed)
     checkRefusalCoverage(directory, document)
+    checkCodeWordings(directory, document)
   } else {
     const id = schemaFiles.get(directory)
     if (id === undefined) throw new Error('no schema')

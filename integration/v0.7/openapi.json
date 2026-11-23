@@ -89,7 +89,7 @@
             }
           },
           "400": {
-            "description": "INSTALLATION_PROOF_MISSING: the body holds no proof, or the proof is not a compact JWS.",
+            "description": "INSTALLATION_PROOF_MISSING: the body holds no proof, or no compact JWS.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/InstallationRefusal" },
@@ -104,7 +104,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": {
-            "description": "AUTH_TOKEN_SCOPE: the token lacks the scope this operation names. The other codes refuse the proof. INSTALLATION_PROOF_ISSUER_UNTRUSTED: its issuer is not a trusted one. INSTALLATION_PROOF_SIGNATURE_INVALID: its algorithm is not RS256, its key id is unknown or its signature fails. INSTALLATION_PROOF_AUDIENCE_MISMATCH: its audience is not this tenant's. INSTALLATION_PROOF_EXPIRED: it is past exp, more than 600 seconds past iat, or issued before the installation's last change. INSTALLATION_PROOF_CLAIMS_INVALID: a required stable id is absent or not a number. INSTALLATION_PROOF_UNPROTECTED_RUN: the run could start without passing the owner's protected branch. INSTALLATION_PROOF_SUBJECT_MISMATCH: it proves another installation than the path names.",
+            "description": "AUTH_TOKEN_SCOPE: the token lacks installations:write. The other codes refuse the proof. INSTALLATION_PROOF_ISSUER_UNTRUSTED: the issuer is not GitHub Actions, GitLab.com or Costroid's hosted service. INSTALLATION_PROOF_SIGNATURE_INVALID: not RS256, an unknown key id, or a failed signature. INSTALLATION_PROOF_AUDIENCE_MISMATCH: the audience is not this tenant's. INSTALLATION_PROOF_EXPIRED: outside the window, or issued before the installation's last change. The window ends at exp and at most 600 seconds after iat. INSTALLATION_PROOF_CLAIMS_INVALID: a stable id is absent or is not a number. INSTALLATION_PROOF_UNPROTECTED_RUN: the run could start without the owner's branch rules. INSTALLATION_PROOF_SUBJECT_MISMATCH: the proof names another installation than the path.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" },
@@ -143,7 +143,7 @@
           },
           "404": { "$ref": "#/components/responses/NotMounted" },
           "409": {
-            "description": "INSTALLATION_BOUND_ELSEWHERE: the proof is valid and another tenant holds this owner under a rule the proof does not beat.",
+            "description": "INSTALLATION_BOUND_ELSEWHERE: the proof is valid, and another tenant holds the owner under a rule the proof does not beat.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/InstallationRefusal" },
@@ -157,7 +157,7 @@
             }
           },
           "503": {
-            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: the issuer's key set cannot be read. Nothing was judged, and the same proof can be retried inside its window.",
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: the issuer's keys cannot be read. Retry the same proof inside its window. Nothing was judged.",
             "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } },
             "content": {
               "application/json": {
@@ -330,7 +330,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": {
-            "description": "AUTH_TOKEN_SCOPE: the token lacks the rows:write scope. RUN_TOKEN_INVALID: Costroid-Run-Token is present and is not a GitHub Actions ID token for this tenant's rows audience inside its window, or its signature fails, or its event_name or ref is absent or not a string. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id.",
+            "description": "AUTH_TOKEN_SCOPE: the token lacks rows:write. RUN_TOKEN_INVALID: the run token fails verification, or its event_name or ref is absent or not a string. RUN_TOKEN_OWNER_MISMATCH: the run token names another owner than the installation.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ExportRefusal" },
@@ -353,7 +353,7 @@
           },
           "404": { "$ref": "#/components/responses/NotMounted" },
           "409": {
-            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation, including one that was revoked or displaced. EXPORT_BATCH_BUSY: this batch_id has an ingest in flight, and these bytes differ from it. EXPORT_BATCH_RUN_BOUND: this batch's active rows hold token_verified rows, and the request carries no run token, or one of another run, repository or attempt. A later attempt sends a batch of its own.",
+            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation, including a revoked or displaced one. EXPORT_BATCH_BUSY: other bytes of this batch are ingesting. EXPORT_BATCH_RUN_BOUND: the batch's active rows hold token_verified rows, and the run token is absent or names another run, repository or attempt. A later attempt sends a batch of its own.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ExportRefusal" },
@@ -466,7 +466,7 @@
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "404": {
-            "description": "EXPORT_BATCH_NOT_FOUND: this tenant holds no such batch. NOT_FOUND: the platform does not mount this version, under README.md, section Versions.",
+            "description": "EXPORT_BATCH_NOT_FOUND: this tenant holds no such batch. NOT_FOUND: the platform does not mount this version.",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
             }
@@ -556,7 +556,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": {
-            "description": "AUTH_TOKEN_SCOPE: the token lacks the merges:write scope. RUN_TOKEN_INVALID: Costroid-Run-Token is present and is not a GitHub Actions ID token for this tenant's rows audience inside its window, or its signature fails, or a claim this path reads is not a string. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id.",
+            "description": "AUTH_TOKEN_SCOPE: the token lacks merges:write. RUN_TOKEN_INVALID: the run token fails verification, or a claim this path reads is not a string. RUN_TOKEN_OWNER_MISMATCH: the run token names another owner than the installation.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/MergeRefusal" },
@@ -579,7 +579,7 @@
           },
           "404": { "$ref": "#/components/responses/NotMounted" },
           "409": {
-            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation, including one that was revoked or displaced. MERGE_FACT_CONFLICT: this merge_id holds a different document, and the request is not a token_verified document over an unverified one; or another merge_id holds a fact for this repo and pull_request.",
+            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation, including a revoked or displaced one. MERGE_FACT_CONFLICT: the merge id, or the pull request, holds a different document. A token_verified document over an unverified one under the same merge_id is not a conflict: it replaces it.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/MergeRefusal" },
@@ -597,7 +597,7 @@
             }
           },
           "422": {
-            "description": "MERGE_FACT_INVALID: a key is missing, unknown or of the wrong form, including a ref key and a repo that holds an upper-case letter, and the body is too large, not UTF-8 or not a JSON object. MERGE_FACT_IDENTITY_MISMATCH: the run token verifies, and repo is not github.com/ followed by the token's repository, lower-cased whole. README.md, section Letter case, states the comparison.",
+            "description": "MERGE_FACT_INVALID: a key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. ref is an unknown key, and a repo with an upper-case letter is of the wrong form. MERGE_FACT_IDENTITY_MISMATCH: a verified run token names another repository than repo, compared in lower case. README.md, section Letter case, states the comparison.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/MergeRefusal" },
@@ -665,7 +665,7 @@
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "404": {
-            "description": "MERGE_FACT_NOT_FOUND: this tenant holds no such merge_id. NOT_FOUND: the platform does not mount this version, under README.md, section Versions.",
+            "description": "MERGE_FACT_NOT_FOUND: this tenant holds no such merge_id, on GET. NOT_FOUND: the platform does not mount this version.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" },
@@ -740,7 +740,7 @@
             }
           },
           "400": {
-            "description": "TOOL_INPUT_INVALID: the key id in the path is malformed, a header is missing or malformed, Costroid-Run-Token and Costroid-Installation-Id included, or the body is not UTF-8, not a JSON object, over 16384 bytes, holds an unknown key, or is otherwise not an attestation of this version. It answers \"The key id in the path is malformed, a header is missing or malformed, or the body is not an attestation of this version.\"",
+            "description": "TOOL_INPUT_INVALID: the key id in the path is malformed, a header is missing or malformed, or the body is not of this version's form. Costroid-Run-Token and Costroid-Installation-Id are both required, and a body that is not UTF-8, not a JSON object, over 16384 bytes, or that holds an unknown key is not of this form. It answers \"The key id in the path is malformed, a header is missing or malformed, or the body is not an attestation of this version.\"",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -755,7 +755,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": {
-            "description": "AUTH_TOKEN_SCOPE: the token holds no scope of this version, or lacks the credentials:write scope. RUN_TOKEN_INVALID: no issuer of Costroid-Run-Token is trusted, or it fails its signature or its window, or its audience is not this write's, naming this key and the body's run and attempt. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id, compared ahead of the signature. CREDENTIAL_RUN_UNPROTECTED: a well-signed run token whose event_name is not workflow_run, whose ref does not begin refs/heads/, or whose ref_protected is absent or not the string true.",
+            "description": "AUTH_TOKEN_SCOPE: the token holds no scope of this version, judged before the input. AUTH_TOKEN_SCOPE: the token lacks credentials:write, judged after the input. RUN_TOKEN_INVALID: no issuer of the run token is trusted. RUN_TOKEN_OWNER_MISMATCH: the installation is not a GitHub one, judged by its kind before any token is read. RUN_TOKEN_INVALID: the run token's form or signature fails, its claims' form, issuer or audience is not this write's, or it is outside its window. RUN_TOKEN_OWNER_MISMATCH: the run token names another owner than the installation. CREDENTIAL_RUN_UNPROTECTED: the run token is well signed and is not a protected workflow_run run's. The owner claim is compared after the signature, the window and the audience, because a check ahead of them would let an unsigned token learn which owner an installation is bound to.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -782,7 +782,7 @@
           },
           "404": { "$ref": "#/components/responses/NotMounted" },
           "409": {
-            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation in Costroid-Installation-Id, including one that was revoked or displaced. CREDENTIAL_ATTESTING_RUN_USED: this attesting repository, run and attempt holds another key, or this key with another head. CREDENTIAL_ATTESTED_ELSEWHERE: the key is held by another attesting run, and the first stands. Where both apply, the answer is CREDENTIAL_ATTESTING_RUN_USED. Nothing was stored.",
+            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation, including a revoked or displaced one. CREDENTIAL_ATTESTING_RUN_USED: this attesting repository, run and attempt holds another key, or this key with another run, attempt or head. CREDENTIAL_ATTESTED_ELSEWHERE: the key is held by another attesting run. The first one stands. Where both apply, the answer is CREDENTIAL_ATTESTING_RUN_USED. Nothing was stored.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -798,6 +798,21 @@
                   "CREDENTIAL_ATTESTED_ELSEWHERE": {
                     "summary": "Another attesting run holds the key",
                     "externalValue": "examples/CredentialRefusal.CREDENTIAL_ATTESTED_ELSEWHERE.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Nothing was judged.",
+            "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
+                "examples": {
+                  "INSTALLATION_PROOF_KEYS_UNAVAILABLE": {
+                    "summary": "GitHub's key set cannot be read",
+                    "externalValue": "examples/CredentialRefusal.INSTALLATION_PROOF_KEYS_UNAVAILABLE.json"
                   }
                 }
               }
@@ -861,7 +876,7 @@
             }
           },
           "400": {
-            "description": "TOOL_INPUT_INVALID: the key id in the path is malformed, a header is missing or malformed, Costroid-Run-Token and Costroid-Installation-Id included, or the body is not UTF-8, not a JSON object, over 16384 bytes, holds an unknown key, or is otherwise not a spend of this version. It answers \"The key id in the path is malformed, a header is missing or malformed, or the body is not a spend of this version.\"",
+            "description": "TOOL_INPUT_INVALID: the key id in the path is malformed, a header is missing or malformed, or the body is not of this version's form. Costroid-Run-Token and Costroid-Installation-Id are both required, and a body that is not UTF-8, not a JSON object, over 16384 bytes, or that holds an unknown key is not of this form. It answers \"The key id in the path is malformed, a header is missing or malformed, or the body is not a spend of this version.\"",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -876,7 +891,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": {
-            "description": "AUTH_TOKEN_SCOPE: the token holds no scope of this version, or lacks the credentials:write scope. RUN_TOKEN_INVALID: no issuer of Costroid-Run-Token is trusted, or it fails its signature or its window, or its audience is not this write's, naming this key and the body's run and attempt. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id, compared ahead of the signature. CREDENTIAL_RUN_UNPROTECTED: a well-signed run token whose event_name is not workflow_run, whose ref does not begin refs/heads/, or whose ref_protected is absent or not the string true.",
+            "description": "AUTH_TOKEN_SCOPE: the token holds no scope of this version, judged before the input. AUTH_TOKEN_SCOPE: the token lacks credentials:write, judged after the input. RUN_TOKEN_INVALID: no issuer of the run token is trusted. RUN_TOKEN_OWNER_MISMATCH: the installation is not a GitHub one, judged by its kind before any token is read. RUN_TOKEN_INVALID: the run token's form or signature fails, its claims' form, issuer or audience is not this write's, or it is outside its window. RUN_TOKEN_OWNER_MISMATCH: the run token names another owner than the installation. CREDENTIAL_RUN_UNPROTECTED: the run token is well signed and is not a protected workflow_run run's. The owner claim is compared after the signature, the window and the audience, because a check ahead of them would let an unsigned token learn which owner an installation is bound to.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -903,7 +918,7 @@
           },
           "404": { "$ref": "#/components/responses/NotMounted" },
           "409": {
-            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation in Costroid-Installation-Id, including one that was revoked or displaced. CREDENTIAL_NOT_ATTESTED: the key holds no attestation for the repository, run and attempt the spend names. CREDENTIAL_SPEND_HELD: the key holds another decimal string. CREDENTIAL_NOT_ATTESTED is decided first. Nothing was stored.",
+            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation, including a revoked or displaced one. CREDENTIAL_NOT_ATTESTED: a spend for a key that holds no attestation for the run and attempt the spend names. CREDENTIAL_SPEND_HELD: the key holds another decimal string. CREDENTIAL_NOT_ATTESTED is decided first. Nothing was stored.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
@@ -919,6 +934,21 @@
                   "CREDENTIAL_SPEND_HELD": {
                     "summary": "The key holds a spend already",
                     "externalValue": "examples/CredentialRefusal.CREDENTIAL_SPEND_HELD.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Nothing was judged.",
+            "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CredentialRefusal" },
+                "examples": {
+                  "INSTALLATION_PROOF_KEYS_UNAVAILABLE": {
+                    "summary": "GitHub's key set cannot be read",
+                    "externalValue": "examples/CredentialRefusal.INSTALLATION_PROOF_KEYS_UNAVAILABLE.json"
                   }
                 }
               }
@@ -985,7 +1015,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": {
-            "description": "AUTH_TOKEN_SCOPE: the token lacks the reconciliations:write scope. RUN_TOKEN_INVALID: Costroid-Run-Token is present and is not a GitHub Actions ID token for this tenant's rows audience inside its window, or its signature fails. RUN_TOKEN_OWNER_MISMATCH: the run token's repository_owner_id is not the owner of the installation in Costroid-Installation-Id.",
+            "description": "AUTH_TOKEN_SCOPE: the token lacks reconciliations:write. RUN_TOKEN_INVALID: the run token fails verification. RUN_TOKEN_OWNER_MISMATCH: the run token names another owner than the installation.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ReconciliationRefusal" },
@@ -1008,7 +1038,7 @@
           },
           "404": { "$ref": "#/components/responses/NotMounted" },
           "409": {
-            "description": "INSTALLATION_NOT_BOUND: Costroid-Installation-Id names an installation this tenant holds no active binding of, including one that was revoked or displaced.",
+            "description": "INSTALLATION_NOT_BOUND: this tenant holds no active binding of the installation, including a revoked or displaced one.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ReconciliationRefusal" },
@@ -1022,7 +1052,7 @@
             }
           },
           "413": {
-            "description": "RECONCILIATION_TOO_LARGE: the body is past max_reconciliation_bytes or max_reconciliation_lines, or a line is past max_reconciliation_line_bytes. Nothing was stored.",
+            "description": "RECONCILIATION_TOO_LARGE: the body is past a limit the platform states in GET /quotas. The limits are max_reconciliation_bytes and max_reconciliation_lines for the body, and max_reconciliation_line_bytes for a line. Nothing was stored.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ReconciliationRefusal" },
@@ -1040,7 +1070,7 @@
             }
           },
           "422": {
-            "description": "RECONCILIATION_INVALID: a line is not a ReconciliationRow of this version, or repeats the key of an earlier line. The answer names the first such line in error.line. Nothing was stored.",
+            "description": "RECONCILIATION_INVALID: a line is not a row of this version, or repeats the key of an earlier line. The answer names the line. It names the first such line in error.line. Nothing was stored.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ReconciliationRefusal" },
@@ -1297,7 +1327,7 @@
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
       },
       "NotMounted": {
-        "description": "NOT_FOUND: the platform does not speak this version, or its integration paths are shut. The answer is the same for every path under /api/integration/ and every method, and its body is always examples/Error.not-mounted.json. A sender warns and goes on, and never fails a check on this answer. README.md, section Versions, states the rule.",
+        "description": "NOT_FOUND: the platform does not mount this version. It does not speak the version, or its integration paths are shut. The answer is the same for every path under /api/integration/ and every method, and its body is always examples/Error.not-mounted.json. A sender warns and goes on, and never fails a check on this answer. README.md, section Versions, states the rule.",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" },
@@ -2078,7 +2108,7 @@
         "pattern": "^https://app\\.costroid\\.com/tenants/[A-Za-z0-9_-]{1,64}/credentials/[0-9a-f]{64}/[1-9][0-9]{0,19}/[1-9][0-9]{0,19}(/spend)?$"
       },
       "CredentialVerifiedClaims": {
-        "description": "The claims a credential path verifies before it asks whether the run is protected: the issuer, the audience, the window and the five claims of RunTokenClaims, under a credential audience. A token whose issuer is not GitHub Actions, or that fails its signature, its window or its audience, answers RUN_TOKEN_INVALID. Its repository_owner_id is compared with the bound installation's owner after the issuer and ahead of the signature, and another owner answers RUN_TOKEN_OWNER_MISMATCH.",
+        "description": "The claims a credential path verifies before it asks whether the run is protected: the issuer, the audience, the window and the five claims of RunTokenClaims, under a credential audience. A token whose issuer is not GitHub Actions, or that fails its signature, its window or its audience, answers RUN_TOKEN_INVALID. Its repository_owner_id is compared with the bound installation's owner after the signature, the window and the audience, and another owner answers RUN_TOKEN_OWNER_MISMATCH: a check ahead of them would let an unsigned token learn which owner an installation is bound to.",
         "type": "object",
         "required": [
           "iss",
@@ -2222,13 +2252,14 @@
         }
       },
       "CredentialRefusalCode": {
-        "description": "Every refusal of PUT /credentials/{key_id} and PUT /credentials/{key_id}/spend but the bearer's own, in the order the platform checks them: a token with no scope of this version, the input, the scope the path needs, the installation's binding, the run token's issuer, its owner, its signature, window and audience, whether its run is protected, then the store. Each stores nothing.",
+        "description": "Every refusal of PUT /credentials/{key_id} and PUT /credentials/{key_id}/spend but the bearer's own, in the order the platform checks them: a token with no scope of this version, the input, the scope the path needs, the installation's binding, the run token's issuer, the installation's kind, GitHub's key set, the token's form and signature, its claims' form, issuer and audience, its window, its owner, whether its run is protected, then the store. Each stores nothing.",
         "enum": [
           "AUTH_TOKEN_SCOPE",
           "TOOL_INPUT_INVALID",
           "INSTALLATION_NOT_BOUND",
           "RUN_TOKEN_INVALID",
           "RUN_TOKEN_OWNER_MISMATCH",
+          "INSTALLATION_PROOF_KEYS_UNAVAILABLE",
           "CREDENTIAL_RUN_UNPROTECTED",
           "CREDENTIAL_ATTESTING_RUN_USED",
           "CREDENTIAL_ATTESTED_ELSEWHERE",
@@ -2250,7 +2281,7 @@
         }
       },
       "CredentialCase": {
-        "description": "A test vector, never a wire shape: what one PUT /credentials/{key_id} or PUT /credentials/{key_id}/spend sees once its bearer token is valid and its run token's signature verifies, and what it must answer. The checks run in the order of README.md, section The order of checks, and the first failure answers. scopes, key_id, body and claims are as sent, so a vector can fail more than one check. held lists the attestations and spends this tenant holds. An implementation runs these files.",
+        "description": "A test vector, never a wire shape: what one PUT /credentials/{key_id} or PUT /credentials/{key_id}/spend sees once its bearer token is valid, and what it must answer. The checks run in the order of README.md, section The order of checks, and the first failure answers. scopes, key_id, body and claims are as sent, so a vector can fail more than one check. held lists the attestations and spends this tenant holds. An implementation runs these files.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -2258,6 +2289,8 @@
           "at",
           "scopes",
           "installation",
+          "keys_available",
+          "signature_verifies",
           "write",
           "key_id",
           "body",
@@ -2284,6 +2317,14 @@
               "owner_id": { "$ref": "#/components/schemas/NumericId" },
               "bound": { "type": "boolean" }
             }
+          },
+          "keys_available": {
+            "description": "Whether GitHub's key set can be read.",
+            "type": "boolean"
+          },
+          "signature_verifies": {
+            "description": "Whether the run token is a compact JWS whose RS256 signature verifies against GitHub's key set.",
+            "type": "boolean"
           },
           "write": {
             "description": "attestation is PUT /credentials/{key_id}, spend is PUT /credentials/{key_id}/spend.",
@@ -2322,7 +2363,7 @@
         }
       },
       "IngestCase": {
-        "description": "A test vector, never a wire shape: the run token a batch came with, the Tags of its rows, and the failure the batch must end with, or null when it ingests. The checks run in order, and the first failure answers: a row that states costroid/origin, ROW_ORIGIN_REFUSED; a token_verified row without a run token, RUN_TOKEN_MISSING; a token_verified row whose run, repository or pull request is not the run token's, ROW_IDENTITY_MISMATCH. An implementation runs these files.",
+        "description": "A test vector, never a wire shape: the run token a batch came with, the Tags of its rows, and the failure the batch must end with, or null when it ingests. The checks run in order, and the first failure answers: a row that states costroid/origin, ROW_ORIGIN_REFUSED; a token_verified row without a run token, RUN_TOKEN_MISSING; then the identity check, which judges first a Tags cell that names one costroid/ key twice, UNPARSEABLE_FILE, and then a token_verified row whose run, repository or pull request is not the run token's, ROW_IDENTITY_MISMATCH. An implementation runs these files.",
         "type": "object",
         "additionalProperties": false,
         "required": ["run", "rows", "refusal", "effect"],
@@ -2331,12 +2372,24 @@
             "oneOf": [{ "$ref": "#/components/schemas/ExportRunTokenClaims" }, { "type": "null" }]
           },
           "rows": {
+            "description": "Each row's Tags: the parsed object, or the cell's text where the cell names a key twice, which a parsed object cannot show.",
             "type": "array",
             "minItems": 1,
-            "items": { "$ref": "#/components/schemas/TagSet" }
+            "items": {
+              "oneOf": [
+                { "$ref": "#/components/schemas/TagSet" },
+                { "type": "string", "minLength": 2, "maxLength": 8192 }
+              ]
+            }
           },
           "refusal": {
-            "enum": ["ROW_ORIGIN_REFUSED", "RUN_TOKEN_MISSING", "ROW_IDENTITY_MISMATCH", null]
+            "enum": [
+              "ROW_ORIGIN_REFUSED",
+              "RUN_TOKEN_MISSING",
+              "UNPARSEABLE_FILE",
+              "ROW_IDENTITY_MISMATCH",
+              null
+            ]
           },
           "effect": { "enum": ["ingested", null] }
         }
