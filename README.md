@@ -4,6 +4,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 
 | Contract                                         | What it fixes                                                                                                                |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| [`tags/v0.6`](tags/v0.6/README.md)               | The same tags, plus the value of `costroid/origin` that marks a recorded run's rows, which nothing sends or stores.          |
 | [`tags/v0.5`](tags/v0.5/README.md)               | The same tags, plus where a session ran when it ran outside a CI run, and `costroid/repo` in lower case.                     |
 | [`tags/v0.4`](tags/v0.4/README.md)               | The same tags, plus the repository's visibility as the CI system states it.                                                  |
 | [`tags/v0.3`](tags/v0.3/README.md)               | The same tags, plus a work item, an experiment's arm and a team that a caller names.                                         |
