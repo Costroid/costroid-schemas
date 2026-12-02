@@ -10,6 +10,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`tags/v0.3`](tags/v0.3/README.md)               | The same tags, plus a work item, an experiment's arm and a team that a caller names.                                         |
 | [`tags/v0.2`](tags/v0.2/README.md)               | The tags that join a FOCUS row to a pull request, and the mapping to OpenTelemetry.                                          |
 | [`tags/v0.1`](tags/v0.1/README.md)               | The same tags, before the assumed cache lifetime.                                                                            |
+| [`focus-row/v0.7`](focus-row/v0.7/README.md)     | One row per model request per token class: as v0.6, plus the tag value that marks a recorded run's rows.                     |
 | [`focus-row/v0.6`](focus-row/v0.6/README.md)     | One row per model request per token class: as v0.5, plus the tag that marks a row from a developer's machine.                |
 | [`focus-row/v0.5`](focus-row/v0.5/README.md)     | One row per model request per token class, in FOCUS 1.4, with a strict profile for readers that merge it with provider data. |
 | [`focus-row/v0.4`](focus-row/v0.4/README.md)     | The same row, before the repository's visibility.                                                                            |
@@ -26,6 +27,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.12`](result/v0.12/README.md)         | One object per Costroid report: as v0.11, plus the repository's own policy pack and its results.                             |
 | [`result/v0.13`](result/v0.13/README.md)         | One object per Costroid report: as v0.12, plus the developer-machine sessions a receipt states, apart from the figures.      |
 | [`result/v0.14`](result/v0.14/README.md)         | One object per Costroid report: as v0.13, plus a rule demoted by its override rate, read from a ledger.                      |
+| [`result/v0.15`](result/v0.15/README.md)         | One object per Costroid report: as v0.14, plus whether the rows are a recorded run shipped with the program.                 |
 | [`result/v0.6`](result/v0.6/README.md)           | The same object, before an agent's own figure and two run reasons.                                                           |
 | [`result/v0.5`](result/v0.5/README.md)           | The same object, before the rows' digests and the lifetime total.                                                            |
 | [`integration/v0.7`](integration/v0.7/README.md) | A gateway key attested by a protected run, its spend, and the pull request read from the run token.                          |
