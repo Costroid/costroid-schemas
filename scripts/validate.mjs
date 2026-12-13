@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/** The CSV columns that hold serialized JSON. */
+const JSON_COLUMNS = new Set(['Tags', 'RequesterDetails', 'SkuPriceDetails'])
 const VERSION_DIRECTORY = /^v\d+\.\d+$/
 const SCHEMA_BASE = 'https://raw.githubusercontent.com/Costroid/costroid-schemas/main/'
 const PROOF_AUDIENCE_BASE = 'https://app.costroid.com/tenants/'
@@ -81,7 +83,7 @@ function csvRows(text) {
       header.map((column, index) => {
         const cell = record[index]
         if (cell === '') return [column, null]
-        return [column, column === 'Tags' ? JSON.parse(cell) : cell]
+        return [column, JSON_COLUMNS.has(column) ? JSON.parse(cell) : cell]
       }),
     )
   })
@@ -131,10 +133,45 @@ function rowIdProblem(row, requestIds) {
     : `x_CostroidRowId is not the SHA-256 of ${requestId}:${row.SkuMeter}`
 }
 
+const sha256 = (text) => createHash('sha256').update(text).digest('hex')
+
+// The request key, from focus-row/v0.8: the row id of the request's five-minute cache write.
+function requestKeyProblem(row, requestIds) {
+  if (row.x_CostroidRequestKey === undefined || row.x_CostroidRequestKey === null) return undefined
+  const requestId = requestIds[row.Tags['costroid/cost_source']]
+  return row.x_CostroidRequestKey === sha256(`${requestId}:cache_write_5m`)
+    ? undefined
+    : `x_CostroidRequestKey is not the SHA-256 of ${requestId}:cache_write_5m`
+}
+
+// The credential, from focus-row/v0.8: the one SubAccountId states, and none where SubAccountId is the session id.
+function credentialProblem(row) {
+  if (row.CredentialId === undefined) return undefined
+  const stated = row.SubAccountId === row.Tags['costroid/session_id'] ? null : row.SubAccountId
+  return row.CredentialId === stated
+    ? undefined
+    : 'CredentialId is not the credential SubAccountId states'
+}
+
+// The model a row is priced as, from focus-row/v0.8: the one its SkuId names, between its first and last slash.
+function modelProblem(row) {
+  const model = row.SkuPriceDetails?.ModelId
+  if (model === undefined || row.SkuId.split('/').length < 3) return undefined
+  const named = row.SkuId.slice(row.SkuId.indexOf('/') + 1, row.SkuId.lastIndexOf('/'))
+  return model === named
+    ? undefined
+    : `SkuPriceDetails.ModelId is not ${named}, the model SkuId names`
+}
+
 function focusRowProblems(row, requestIds) {
   const problems = []
-  const rowId = rowIdProblem(row, requestIds)
-  if (rowId !== undefined) problems.push(rowId)
+  for (const problem of [
+    rowIdProblem(row, requestIds),
+    requestKeyProblem(row, requestIds),
+    credentialProblem(row),
+    modelProblem(row),
+  ])
+    if (problem !== undefined) problems.push(problem)
   if (!productEquals(row.ListUnitPrice, row.PricingQuantity, row.ListCost))
     problems.push('ListCost is not ListUnitPrice times PricingQuantity')
   if (!productEquals(row.ContractedUnitPrice, row.PricingQuantity, row.ContractedCost))
