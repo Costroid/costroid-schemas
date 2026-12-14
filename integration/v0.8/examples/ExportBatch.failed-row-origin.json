@@ -9,6 +9,6 @@
   "dropped_tag_keys": null,
   "failure": {
     "code": "ROW_ORIGIN_REFUSED",
-    "message": "1 row(s) state costroid/origin. A row from a developer's machine is not a run's row, and this path takes a run's rows alone."
+    "message": "1 row(s) state costroid/origin. A row from a developer's machine or a recorded run is not this run's row, and this path takes a run's rows alone."
   }
 }

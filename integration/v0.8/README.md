@@ -355,7 +355,7 @@ The body holds rows in the row contract's [default profile](../../focus-row/v0.8
 
 ### A run's rows alone
 
-A row that states `costroid/origin` fails its batch `ROW_ORIGIN_REFUSED`, and the batch stores nothing. Such a row counts a developer's own session on their machine, or is a row of a recorded run shipped with the program, under [`tags/v0.6`](../../tags/v0.6/README.md#a-recorded-row). Neither is the sending run's own row, and this path takes a run's own rows alone. [`examples/rejected/FocusRow.ROW_ORIGIN_REFUSED.developer-machine.json`](examples/rejected/FocusRow.ROW_ORIGIN_REFUSED.developer-machine.json) and [`examples/rejected/FocusRow.ROW_ORIGIN_REFUSED.recording.json`](examples/rejected/FocusRow.ROW_ORIGIN_REFUSED.recording.json) are such rows, and [`examples/ExportBatch.failed-row-origin.json`](examples/ExportBatch.failed-row-origin.json) is the batch each fails. The failure's sentence names a row from a developer's machine, whatever the value, as in version 0.7.
+A row that states `costroid/origin` fails its batch `ROW_ORIGIN_REFUSED`, and the batch stores nothing. Such a row counts a developer's own session on their machine, or is a row of a recorded run shipped with the program, under [`tags/v0.6`](../../tags/v0.6/README.md#a-recorded-row). Neither is the sending run's own row, and this path takes a run's own rows alone. [`examples/rejected/FocusRow.ROW_ORIGIN_REFUSED.developer-machine.json`](examples/rejected/FocusRow.ROW_ORIGIN_REFUSED.developer-machine.json) and [`examples/rejected/FocusRow.ROW_ORIGIN_REFUSED.recording.json`](examples/rejected/FocusRow.ROW_ORIGIN_REFUSED.recording.json) are such rows, and [`examples/ExportBatch.failed-row-origin.json`](examples/ExportBatch.failed-row-origin.json) is the batch each fails. The failure's sentence in this version names both kinds of row. Version 0.7's sentence, which names a row from a developer's machine alone, stands for version 0.7.
 
 ### A row's charge period
 
@@ -464,7 +464,7 @@ A ledger that does not know FOCUS 1.5 refuses a body of this version whole, as `
 
 Two failures answer the platform's own sentences, and `openapi.json` holds each: `ROW_COST_INCONSISTENT` answers `"1 row(s) carry a ListCost or ContractedCost that is not its unit price times PricingQuantity."`, with the count of such rows, [`examples/ExportBatch.failed-row-cost-inconsistent.json`](examples/ExportBatch.failed-row-cost-inconsistent.json). `EXCESS_NUMERIC_PRECISION` on a CSV body answers `"FOCUS numeric columns are stored as DECIMAL(38,12), which holds 12 fractional digits exactly. These cells need more, and storing them would mean keeping a different number from the one this file states. Round them to 12 fractional digits yourself and upload again, so the rounding is yours rather than ours."`, [`examples/ExportBatch.failed.json`](examples/ExportBatch.failed.json).
 
-`ROW_ORIGIN_REFUSED` answers `"1 row(s) state costroid/origin. A row from a developer's machine is not a run's row, and this path takes a run's rows alone."`, with the count of such rows.
+`ROW_ORIGIN_REFUSED` answers `"1 row(s) state costroid/origin. A row from a developer's machine or a recorded run is not this run's row, and this path takes a run's rows alone."`, with the count of such rows.
 
 The row checks run in one order, and the first failure answers:
 
@@ -951,5 +951,5 @@ A refused export answers 429 with `Retry-After` and an error code named after th
 - A ledger records the version each statement came under, and answers a stored statement on each version's path in that version's shape, under [Statements stored under an earlier version](#statements-stored-under-an-earlier-version).
 - Step 2 of the credential paths' order of checks is reached only on an older version's path. Version 0.7's vector for it held a scope no version defines, which is no token: `rejected/CredentialCase.AUTH_TOKEN_SCOPE.no-scope-of-this-version.json` is gone.
 - The audience's length is read from a recorded run: GitHub held audiences of 142, 148 and 256 characters whole.
-- A row that states the `recording` value of `costroid/origin`, which `tags/v0.6` adds, fails its batch `ROW_ORIGIN_REFUSED`, as a row from a developer's machine does.
+- A row that states the `recording` value of `costroid/origin`, which `tags/v0.6` adds, fails its batch `ROW_ORIGIN_REFUSED`, as a row from a developer's machine does. The failure's sentence names both kinds of row.
 - Nothing else changes. The binding rules, the merge fact, the reconciliation row's other keys and every limit are as version 0.7 has them.
