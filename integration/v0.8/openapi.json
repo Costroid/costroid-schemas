@@ -1404,7 +1404,7 @@
         "$ref": "../../tags/v0.6/tags.schema.json"
       },
       "FocusRow": {
-        "description": "One record of an export body: a row of focus-row/v0.8 that does not state costroid/origin. A row from a developer's machine is not a run's row, and a batch that holds one fails ROW_ORIGIN_REFUSED.",
+        "description": "One record of an export body: a row of focus-row/v0.8 that does not state costroid/origin. A row from a developer's machine or a recorded run is not this run's row, and a batch that holds one fails ROW_ORIGIN_REFUSED.",
         "allOf": [{ "$ref": "../../focus-row/v0.8/row.schema.json" }],
         "type": "object",
         "properties": {
