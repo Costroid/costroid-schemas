@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/** The CSV columns that hold serialized JSON. */
+const JSON_COLUMNS = new Set(['Tags', 'RequesterDetails', 'SkuPriceDetails'])
 const VERSION_DIRECTORY = /^v\d+\.\d+$/
 const SCHEMA_BASE = 'https://raw.githubusercontent.com/Costroid/costroid-schemas/main/'
 const PROOF_AUDIENCE_BASE = 'https://app.costroid.com/tenants/'
@@ -81,7 +83,7 @@ function csvRows(text) {
       header.map((column, index) => {
         const cell = record[index]
         if (cell === '') return [column, null]
-        return [column, column === 'Tags' ? JSON.parse(cell) : cell]
+        return [column, JSON_COLUMNS.has(column) ? JSON.parse(cell) : cell]
       }),
     )
   })
@@ -131,10 +133,45 @@ function rowIdProblem(row, requestIds) {
     : `x_CostroidRowId is not the SHA-256 of ${requestId}:${row.SkuMeter}`
 }
 
+const sha256 = (text) => createHash('sha256').update(text).digest('hex')
+
+// The request key, from focus-row/v0.8: the row id of the request's five-minute cache write.
+function requestKeyProblem(row, requestIds) {
+  if (row.x_CostroidRequestKey === undefined || row.x_CostroidRequestKey === null) return undefined
+  const requestId = requestIds[row.Tags['costroid/cost_source']]
+  return row.x_CostroidRequestKey === sha256(`${requestId}:cache_write_5m`)
+    ? undefined
+    : `x_CostroidRequestKey is not the SHA-256 of ${requestId}:cache_write_5m`
+}
+
+// The credential, from focus-row/v0.8: the one SubAccountId states, and none where SubAccountId is the session id.
+function credentialProblem(row) {
+  if (row.CredentialId === undefined) return undefined
+  const stated = row.SubAccountId === row.Tags['costroid/session_id'] ? null : row.SubAccountId
+  return row.CredentialId === stated
+    ? undefined
+    : 'CredentialId is not the credential SubAccountId states'
+}
+
+// The model a row is priced as, from focus-row/v0.8: the one its SkuId names, between its first and last slash.
+function modelProblem(row) {
+  const model = row.SkuPriceDetails?.ModelId
+  if (model === undefined || row.SkuId.split('/').length < 3) return undefined
+  const named = row.SkuId.slice(row.SkuId.indexOf('/') + 1, row.SkuId.lastIndexOf('/'))
+  return model === named
+    ? undefined
+    : `SkuPriceDetails.ModelId is not ${named}, the model SkuId names`
+}
+
 function focusRowProblems(row, requestIds) {
   const problems = []
-  const rowId = rowIdProblem(row, requestIds)
-  if (rowId !== undefined) problems.push(rowId)
+  for (const problem of [
+    rowIdProblem(row, requestIds),
+    requestKeyProblem(row, requestIds),
+    credentialProblem(row),
+    modelProblem(row),
+  ])
+    if (problem !== undefined) problems.push(problem)
   if (!productEquals(row.ListUnitPrice, row.PricingQuantity, row.ListCost))
     problems.push('ListCost is not ListUnitPrice times PricingQuantity')
   if (!productEquals(row.ContractedUnitPrice, row.PricingQuantity, row.ContractedCost))
@@ -216,12 +253,18 @@ function credentialStatement({ key_id: key, body, claims }) {
   }
 }
 
-const sameAttestingRun = (held, statement) =>
-  held.repo === statement.repo &&
-  sameStrings(held.attested_by, statement.attested_by, ['run_id', 'run_attempt'])
+const FIRST_VERSION_ATTESTING_BY_RUN = [0, 8]
 
-function attestationAnswer(statement, { attestations }) {
-  const ofThisRun = attestations.filter((held) => sameAttestingRun(held, statement))
+// From integration/v0.8 an attesting run is its repository and run id, in any attempt.
+function sameAttestingRun(held, statement, version) {
+  const keys = atLeast(version, FIRST_VERSION_ATTESTING_BY_RUN)
+    ? ['run_id']
+    : ['run_id', 'run_attempt']
+  return held.repo === statement.repo && sameStrings(held.attested_by, statement.attested_by, keys)
+}
+
+function attestationAnswer(statement, { attestations }, version) {
+  const ofThisRun = attestations.filter((held) => sameAttestingRun(held, statement, version))
   const attestedFor = ['key_id', 'run_id', 'run_attempt', 'head_sha']
   if (ofThisRun.some((held) => sameStrings(held, statement, attestedFor)))
     return { refusal: null, effect: 'unchanged' }
@@ -275,7 +318,7 @@ function runTokenRefusal(vector, schemaNamed) {
   return null
 }
 
-function credentialAnswer(vector, schemaNamed) {
+function credentialAnswer(vector, schemaNamed, version) {
   const scope = schemaNamed('Scope')
   if (!vector.scopes.some((name) => scope(name))) return refused('AUTH_TOKEN_SCOPE')
   if (!credentialInputValid(vector, schemaNamed)) return refused('TOOL_INPUT_INVALID')
@@ -285,7 +328,7 @@ function credentialAnswer(vector, schemaNamed) {
   if (tokenRefusal !== null) return refused(tokenRefusal)
   const statement = credentialStatement(vector)
   return vector.write === 'attestation'
-    ? attestationAnswer(statement, vector.held)
+    ? attestationAnswer(statement, vector.held, version)
     : spendAnswer(statement, vector.held)
 }
 
@@ -322,7 +365,12 @@ function ingestAnswer({ run, rows }) {
   return mismatch ? refused('ROW_IDENTITY_MISMATCH') : { refusal: null, effect: 'ingested' }
 }
 
-function restatementAnswer({ held, run }) {
+// run_token_verifies, same_bytes and bytes_held_by are from integration/v0.8. Absent, they read as in v0.7.
+function restatementAnswer({ held, run, run_token_verifies, same_bytes, bytes_held_by }) {
+  if (run_token_verifies === false) return refused('RUN_TOKEN_INVALID')
+  if (same_bytes === true) return { refusal: null, effect: 'unchanged' }
+  if (bytes_held_by !== undefined && bytes_held_by !== null)
+    return refused('EXPORT_BATCH_HELD_ELSEWHERE')
   const sameRun =
     run !== null &&
     held.run !== null &&
@@ -333,15 +381,21 @@ function restatementAnswer({ held, run }) {
     : refused('EXPORT_BATCH_RUN_BOUND')
 }
 
+const exportAnswer = ({ bytes_held_by }) =>
+  bytes_held_by === null
+    ? { refusal: null, effect: 'added' }
+    : refused('EXPORT_BATCH_HELD_ELSEWHERE')
+
 const CASE_RULES = new Map([
   ['BindingCase', bindingAnswer],
   ['CredentialCase', credentialAnswer],
   ['RestatementCase', restatementAnswer],
+  ['ExportCase', exportAnswer],
   ['IngestCase', ingestAnswer],
 ])
 
-function caseProblems(rule, vector, schemaNamed) {
-  const answer = rule(vector, schemaNamed)
+function caseProblems(rule, vector, schemaNamed, version) {
+  const answer = rule(vector, schemaNamed, version)
   if (answer.refusal !== vector.refusal || answer.effect !== vector.effect)
     throw new Error(
       `the rules answer ${answer.refusal ?? answer.effect}, the example states ${vector.refusal ?? vector.effect}`,
@@ -354,6 +408,16 @@ const describeErrors = (errors) =>
     .slice(0, 3)
     .map((error) => `${error.instancePath || '/'} ${error.message}`)
     .join('; ')
+
+// The version of the contract a file belongs to, as major and minor, read from its path.
+function versionOf(path) {
+  const [, version] = relative(ROOT, path).split('/')
+  return version.slice(1).split('.').map(Number)
+}
+
+function atLeast([major, minor], [firstMajor, firstMinor]) {
+  return major > firstMajor || (major === firstMajor && minor >= firstMinor)
+}
 
 const FIRST_RESULT_WITH_DEMOTION = [0, 14]
 
@@ -387,7 +451,9 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
       )
     else if (rule !== undefined)
       problems.push(
-        ...caseProblems(rule, instance, schemaNamed).map((code) => `item ${index + 1}: ${code}`),
+        ...caseProblems(rule, instance, schemaNamed, versionOf(path)).map(
+          (code) => `item ${index + 1}: ${code}`,
+        ),
       )
   }
   return problems
