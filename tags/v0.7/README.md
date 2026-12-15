@@ -2,7 +2,7 @@
 
 These tags join a FOCUS row to the pull request that caused it. They sit in the FOCUS `Tags` column. The schema is [`tags.schema.json`](tags.schema.json).
 
-Version 0.7 is [version 0.6](../v0.6/README.md) plus two keys. `costroid/workload` is the workload a run is counted to, when someone names one, and maps to `focus.workload.id` of the FOCUS semantic conventions for OpenTelemetry. `costroid/uncached_unit_price` is the list price a cache row's tokens would have cost as uncached input, so a reader can work out what caching saved without a catalog of its own. [Changes from 0.6](#changes-from-06) lists what changed.
+Version 0.7 is [version 0.6](../v0.6/README.md) plus four keys. `costroid/workload` is the workload a run is counted to, when someone names one, and maps to `focus.workload.id` of the FOCUS semantic conventions for OpenTelemetry. `costroid/uncached_unit_price` is the list price a cache row's tokens would have cost as uncached input, so a reader can work out what caching saved without a catalog of its own. `costroid/estimate_quality` and `costroid/price_bundle` say how an infrastructure estimate was priced. [Changes from 0.6](#changes-from-06) lists what changed.
 
 All names and figures in `examples/` are synthetic.
 
@@ -43,6 +43,8 @@ Every value is a string. A tag with no value is omitted, never written as null o
 | `costroid/uncached_unit_price` | never                         | A price, [below](#costroiduncached_unit_price)                                                        |
 | `costroid/repo_visibility`   | never                           | Closed, below                                                                                         |
 | `costroid/origin`            | never                           | Closed, below                                                                                         |
+| `costroid/estimate_quality`  | rows priced from a price bundle | Closed, below. [Estimates priced from a price bundle](#estimates-priced-from-a-price-bundle)          |
+| `costroid/price_bundle`      | rows priced from a price bundle | The bundle and its manifest. [Estimates priced from a price bundle](#estimates-priced-from-a-price-bundle) |
 
 `costroid/cost_source` is open, because the ledger does not know what kind of cost a row carries. This version defines `agent_stream` (the wrapper read the agent's own result stream), `agent_session_file` (the wrapper read the session or rollout file the agent wrote), `otlp` (the OTLP endpoint) and `provider_report` (the provider's usage or cost report). An adapter names itself.
 
@@ -161,6 +163,31 @@ A reader that judges rows by a person's settings, or previews the report those r
 
 A report on a pull request never reads a recording as the run's rows. It refuses the file whole, as it refuses a file that holds a row from a developer's machine. A job could otherwise tag its own run's rows and have their figure read as no spend of the pull request.
 
+### `costroid/estimate_quality`
+
+How much of an infrastructure estimate's part the plan itself stated. A part takes the worst value that applies.
+
+| Value                 | The part                                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `complete`            | Every value it read came from the plan                                                                     |
+| `assumed_usage`       | A quantity or a choice came from the usage file, or from the mapping's stated fallback                     |
+| `defaulted_attribute` | A value the plan does not know until apply took the mapping's default, such as an unknown zone's region    |
+
+A part that cannot be priced has no row, so this tag has no value for it. The estimator names such a part and leaves it out of every figure.
+
+## Estimates priced from a price bundle
+
+`costroid infra estimate` prices each part of a plan from a price bundle that `costroid prices build` wrote. Its rows carry two tags, both or neither, and their `costroid/cost_basis` is `estimate`. The schema enforces all three.
+
+| Key                         | Value                                                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `costroid/estimate_quality` | Closed, [above](#costroidestimate_quality)                                                                                                                 |
+| `costroid/price_bundle`     | The bundle id, 16 hexadecimal characters, then `@sha256:` and the SHA-256 of the bundle's `manifest.json`, lower case, as in `3f9a1c0d5e7b2468@sha256:0b5c…` |
+
+The bundle id names the shards; the manifest's SHA-256 also covers when, from which price list versions and by whom the bundle was built. A reader with the bundle checks both before it trusts a figure. `examples/estimated-from-a-price-bundle.json` is such a row's tags.
+
+An estimate from another estimator, such as HCP Terraform's, carries neither tag.
+
 ## Tags a caller names
 
 No writer of rows sets these four tags on its own. The caller names each one for a run, and the run writes it on every row. `costroid run` and `costroid ingest-run` take them as `--tag work_item=ENG-142`, `--tag arm=b`, `--tag team=platform` and `--tag workload=payments-assist`. A repository can also name its workload once, as `workload` in its `costroid.yml`; a `--tag` for the run takes precedence.
@@ -199,7 +226,7 @@ The wrapper also sets `vcs.ref.base.revision` and `cicd.pipeline.task.run.id` on
 
 `costroid/cost_source`, `costroid/cost_basis`, the two grades, `costroid/run_identity`, `costroid/assumed_ttl` and `costroid/uncached_unit_price` have no OpenTelemetry attribute. They are facts about the ledger, not about the request. The token attributes in the `gen_ai` registry at the commit above state a cache write as one count, `gen_ai.usage.cache_write.input_tokens`, with no lifetime.
 
-`costroid/work_item`, `costroid/arm` and `costroid/team` have no attribute in this mapping.
+`costroid/work_item`, `costroid/arm` and `costroid/team` have no attribute in this mapping. Nor do `costroid/estimate_quality` and `costroid/price_bundle`: they are facts about how the ledger priced a row.
 
 ### FOCUS semantic conventions
 
@@ -220,8 +247,9 @@ This version maps `costroid/repo_visibility` and `costroid/origin` to no attribu
 
 - One key, `costroid/workload`: the workload the run is counted to, when the repository or the caller names one. Its value follows the rule of `costroid/arm` and `costroid/team`. No row is required to carry it.
 - One key, `costroid/uncached_unit_price`: the list price of uncached input for a cache row's request, from the row's own catalog release. No row is required to carry it.
+- Two keys for an infrastructure estimate priced from a price bundle: `costroid/estimate_quality`, closed to `complete`, `assumed_usage` and `defaulted_attribute`, and `costroid/price_bundle`, the bundle id and its manifest's SHA-256. A row carries both or neither, and its basis is then `estimate`.
 - The mapping to OpenTelemetry gains `focus.workload.id` and `focus.task.id`, from the FOCUS semantic conventions draft of 2026-12-10.
-- No other key changes its meaning. A row that carries neither new key is valid in 0.7 exactly when it is valid in 0.6, and reads the same.
+- No other key changes its meaning. A row that carries none of the new keys is valid in 0.7 exactly when it is valid in 0.6, and reads the same.
 
 ## A reader of 0.6
 
@@ -229,7 +257,7 @@ What a reader of version 0.6 does with a row of version 0.7:
 
 | Reader                                                  | What it does                                                                                                                                   |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| A validator of the 0.6 schema, on a row that names a workload or an uncached price | Refuses it: 0.6 rejects a key under `costroid/` that it does not define                                                                        |
+| A validator of the 0.6 schema, on a row that names a workload, an uncached price or a price bundle | Refuses it: 0.6 rejects a key under `costroid/` that it does not define                                                                        |
 | A validator of the 0.6 schema, on any other row         | Accepts it as before                                                                                                                           |
-| A row contract that names tag set 0.6                   | Refuses a row that names either key at its `Tags`, for the same reason                                                                         |
-| A ledger that keeps every key under `costroid/`         | Keeps both keys as sent. Read as unknown keys, they change no figure                                                                           |
+| A row contract that names tag set 0.6                   | Refuses a row that names any new key at its `Tags`, for the same reason                                                                        |
+| A ledger that keeps every key under `costroid/`         | Keeps the new keys as sent. Read as unknown keys, they change no figure                                                                        |
