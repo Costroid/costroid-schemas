@@ -283,6 +283,21 @@
       "then": { "properties": { "SubAccountId": { "type": "string" } } }
     },
     {
+      "description": "An uncached unit price sits on a cache read or cache write row alone: it prices that row's tokens as uncached input.",
+      "if": {
+        "properties": {
+          "Tags": { "type": "object", "required": ["costroid/uncached_unit_price"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "SkuMeter": {
+            "enum": ["cache_read", "cache_write_5m", "cache_write_1h", "cache_write_30m", "cache_write_12h"]
+          }
+        }
+      }
+    },
+    {
       "description": "An assumed lifetime is the lifetime of the row's own cache write class. No other class carries the tag.",
       "if": {
         "properties": {
