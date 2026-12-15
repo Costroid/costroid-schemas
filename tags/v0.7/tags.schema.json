@@ -82,7 +82,13 @@
       "pattern": "^[0-9]{1,26}(\\.[0-9]{1,12})?$"
     },
     "costroid/repo_visibility": { "$ref": "#/$defs/repoVisibility" },
-    "costroid/origin": { "$ref": "#/$defs/origin" }
+    "costroid/origin": { "$ref": "#/$defs/origin" },
+    "costroid/estimate_quality": { "$ref": "#/$defs/estimateQuality" },
+    "costroid/price_bundle": {
+      "description": "The price bundle an infrastructure estimate was priced from: the bundle id, 16 hexadecimal characters, then @sha256: and the SHA-256 of the bundle's manifest, lower case.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}@sha256:[0-9a-f]{64}$"
+    }
   },
   "required": [
     "costroid/cost_source",
@@ -115,7 +121,9 @@
           "costroid/workload",
           "costroid/uncached_unit_price",
           "costroid/repo_visibility",
-          "costroid/origin"
+          "costroid/origin",
+          "costroid/estimate_quality",
+          "costroid/price_bundle"
         ]
       },
       { "not": { "pattern": "^costroid/" } }
@@ -181,6 +189,19 @@
         "required": ["costroid/origin"]
       },
       "then": { "required": ["costroid/agent", "costroid/model"] }
+    },
+    {
+      "description": "An estimate priced from a price bundle names the bundle and its quality, both or neither, and its basis is estimate.",
+      "if": {
+        "anyOf": [
+          { "required": ["costroid/estimate_quality"] },
+          { "required": ["costroid/price_bundle"] }
+        ]
+      },
+      "then": {
+        "required": ["costroid/estimate_quality", "costroid/price_bundle"],
+        "properties": { "costroid/cost_basis": { "const": "estimate" } }
+      }
     }
   ],
   "$defs": {
@@ -211,6 +232,10 @@
     "origin": {
       "description": "What the row is when it is not a run's own row to send and store: a row counted on a developer's machine, or a row of a run that was recorded and is shipped with the program. Absent on a run's own row. This version maps it to no OpenTelemetry attribute.",
       "enum": ["developer_machine", "recording"]
+    },
+    "estimateQuality": {
+      "description": "How much of an infrastructure estimate's part the plan stated. complete: every value it read came from the plan. assumed_usage: a quantity or a choice came from the usage file or the mapping's fallback. defaulted_attribute: a value the plan did not know took the mapping's default. A part that cannot be priced has no row.",
+      "enum": ["complete", "assumed_usage", "defaulted_attribute"]
     },
     "label": {
       "description": "A value a caller names: the character allowlist every string from a pull request passes, at most 128 characters, and never a provider key.",

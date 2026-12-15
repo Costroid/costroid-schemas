@@ -1,6 +1,6 @@
 # Costroid FOCUS row, version 0.9
 
-Version 0.9 is [version 0.7](../v0.7/README.md) with the [tag set version 0.7](../../tags/v0.7/README.md), which adds `costroid/workload`, the workload a run is counted to when a repository or a caller names one, and `costroid/uncached_unit_price`, the list price of a cache row's tokens as uncached input. The rows still declare FOCUS 1.4, and the columns did not change. [Changes from 0.7](#changes-from-07) lists each change.
+Version 0.9 is [version 0.7](../v0.7/README.md) with the [tag set version 0.7](../../tags/v0.7/README.md), which adds `costroid/workload`, the workload a run is counted to when a repository or a caller names one, `costroid/uncached_unit_price`, the list price of a cache row's tokens as uncached input, and two tags that say how an infrastructure estimate was priced. The rows still declare FOCUS 1.4, and the columns did not change. [Changes from 0.7](#changes-from-07) lists each change.
 
 Version 0.9 follows version 0.7, not [version 0.8](../v0.8/README.md). Version 0.8 is the row on FOCUS 1.5. A row on FOCUS 1.5 that names tag set 0.7 is a later version.
 
@@ -176,7 +176,8 @@ Every example passes `scripts/validate.mjs`. This version's CSV header is versio
 
 - The `Tags` column holds the [tag set version 0.7](../../tags/v0.7/README.md). It adds `costroid/workload`, which a row carries only when a repository or a caller named a workload. `examples/request-row-named-workload.json` is such a row.
 - A `cache_read` or `cache_write_*` row can carry `costroid/uncached_unit_price`, and no other class can. `examples/request-row-uncached-unit-price.json` is such a row. [What caching saved](#what-caching-saved) says what it is for.
-- No column is added. No column of 0.7 changes its meaning. A row that states neither new key is valid in 0.9 exactly when it is valid in 0.7.
+- An infrastructure estimate priced from a price bundle carries `costroid/estimate_quality` and `costroid/price_bundle`, both or neither.
+- No column is added. No column of 0.7 changes its meaning. A row that states none of the new keys is valid in 0.9 exactly when it is valid in 0.7.
 
 ## A reader of 0.7
 
