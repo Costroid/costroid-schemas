@@ -116,12 +116,12 @@ An estimate in another currency is never converted and its amount is never compa
 
 ## The prompt cache
 
-`cache` says how well the prompt cache worked: one entry per agent, model, currency and cost basis whose rows hold input tokens. The two figures follow the Tokenomics Foundation's ["AI Tokenomics Prompt Cache Explainer"](https://www.tokeneconomics.com/cache-explainer/) (CC BY 4.0):
+`cache` says how well the prompt cache worked: one entry per agent, model, currency and cost basis whose rows hold input tokens. The two figures follow the Tokenomics Foundation's ["AI Tokenomics Prompt Cache Explainer"](https://www.tokeneconomics.com/cache-explainer/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)):
 
 - `hit_rate` is cache reads over all input tokens: `cache_read` over `cache_read`, every `cache_write_*` class and `input_uncached`, in tokens.
 - `cost_efficiency` is 1 minus `prompt_cost` over `uncached_equivalent`. `prompt_cost` is the `ListCost` of the input rows. `uncached_equivalent` is what the same tokens cost as uncached input: the `ListCost` of the `input_uncached` rows, and each cache row's `PricingQuantity` times the uncached price it states in `costroid/uncached_unit_price` of [`tags/v0.7`](../../tags/v0.7/README.md).
 
-Definition adapted from "AI Tokenomics Prompt Cache Explainer", Tokenomics Foundation, CC BY 4.0, https://www.tokeneconomics.com/cache-explainer/. Changed: the actual prompt cost is read at list prices for every basis, and each figure is one agent's on one model, in one currency and at one basis.
+Definition adapted from "AI Tokenomics Prompt Cache Explainer", Tokenomics Foundation, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), https://www.tokeneconomics.com/cache-explainer/. Changed: the actual prompt cost is read at list prices for every basis, and each figure covers one agent on one model, in one currency and at one basis.
 
 ```json
 {
@@ -146,20 +146,21 @@ Definition adapted from "AI Tokenomics Prompt Cache Explainer", Tokenomics Found
 }
 ```
 
-Both figures are decimal strings rounded to four places, half to even, never JSON numbers and never percentages. `hit_rate` is between `0.0000` and `1.0000`. `cost_efficiency` is at most `1.0000` and below zero when the cache writes cost more than the reads saved. `prompt_cost` and `uncached_equivalent` stand beside the efficiency so a reader can compute it again. Output, reasoning and `cached_input_reported` tokens are no input to a cache, and `tokens` holds the input classes alone.
+Both figures are decimal strings rounded to four places, half to even, never JSON numbers and never percentages. `hit_rate` is between `0.0000` and `1.0000`. `cost_efficiency` is at most `1.0000` and below zero when the cache writes cost more than the reads saved. A figure that rounds to zero is written `0.0000`, never `-0.0000`. `prompt_cost` and `uncached_equivalent` stand beside the efficiency so a reader can compute it again. Output, reasoning and `cached_input_reported` tokens are not input to a cache, and `tokens` holds the input classes alone.
 
 `state` says what the entry can state:
 
-| `state`           | `hit_rate` | `cost_efficiency` and `uncached_equivalent` | When                                                                                          |
-| ----------------- | ---------- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `figured`         | present    | present beside amounts that are shown       | Every cache row states its uncached price                                                     |
-| `unpriced`        | present    | absent                                      | A cache row states no uncached price, and `unpriced_rows` counts them, or that price is zero  |
-| `no_cache_prices` | absent     | absent                                      | The rows hold no cached token, and the catalog that priced them prices no cache for the model |
-| `no_input`        | absent     | absent                                      | The rows hold no input token                                                                  |
+| `state`           | `hit_rate` | `cost_efficiency` and `uncached_equivalent` | When                                                                                                                                               |
+| ----------------- | ---------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `figured`         | present    | present beside amounts that are shown       | Every cache row states its uncached price                                                                                                          |
+| `unpriced`        | present    | absent                                      | A cache row states no uncached price, and `unpriced_rows` counts them, or that price is zero                                                       |
+| `no_cache_prices` | absent     | absent                                      | The rows hold no cached token, and the catalog that priced them prices no cache for the model                                                      |
+| `no_input`        | absent     | absent                                      | The rows hold no input token                                                                                                                       |
+| `release_unread`  | absent     | absent                                      | The rows hold no cached token, and the report does not carry the catalog release that priced them, so it cannot tell whether the model has a cache |
 
-`no_cache_prices` is no hit rate of zero: the model had no cache to read. `assumed_ttl` names the lifetimes an adapter assigned to cache writes whose lifetime the agent did not state, from `costroid/assumed_ttl`, so the efficiency holds only if the provider billed that lifetime. `fallback_rows` counts the input rows priced at the catalog's fallback.
+`no_cache_prices` is no hit rate of zero: the model had no cache to read. `release_unread` says nothing about the cache either way, and `catalog_versions` names the release the report could not read. Neither state holds a `cache_read` or `cache_write_*` count. A `figured` entry of `0.0000` and `0.0000` is a true zero: the catalog prices a cache for the model, and the run read and wrote none, so its input cost what it would have cost uncached. `assumed_ttl` names the lifetimes an adapter assigned to cache writes whose lifetime the agent did not state, from `costroid/assumed_ttl`, so the efficiency holds only if the provider billed that lifetime. `fallback_rows` counts the input rows priced at the catalog's fallback.
 
-Entries are sorted by currency, then cost basis, then `prompt_cost` from the most. `cache` holds at most 20 entries, and `cache_omitted` counts the rest. Nothing is added across two entries, and `rows`, `figures`, `cap`, `lifetime` and `policy` read as in version 0.16.
+Entries are sorted by currency, then cost basis, then `prompt_cost` from the most. A copy that withholds amounts sorts them by currency, cost basis, agent and model, so neither its order nor which entries it leaves out tells which model cost more. `cache` holds at most 20 entries, and `cache_omitted` counts the rest. Nothing is added across two entries, and `rows`, `figures`, `cap`, `lifetime` and `policy` read as in version 0.16.
 
 ## The P95 limit
 
