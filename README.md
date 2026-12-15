@@ -11,6 +11,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`tags/v0.3`](tags/v0.3/README.md)               | The same tags, plus a work item, an experiment's arm and a team that a caller names.                                           |
 | [`tags/v0.2`](tags/v0.2/README.md)               | The tags that join a FOCUS row to a pull request, and the mapping to OpenTelemetry.                                            |
 | [`tags/v0.1`](tags/v0.1/README.md)               | The same tags, before the assumed cache lifetime.                                                                              |
+| [`focus-row/v0.9`](focus-row/v0.9/README.md)     | One row per model request per token class: as v0.7, on FOCUS 1.4, with the tag set that names a workload.                    |
 | [`focus-row/v0.8`](focus-row/v0.8/README.md)     | One row per model request per token class: as v0.7, in FOCUS 1.5, with the requester, the SKU price details and a request key. |
 | [`focus-row/v0.7`](focus-row/v0.7/README.md)     | One row per model request per token class: as v0.6, plus the tag value that marks a recorded run's rows.                       |
 | [`focus-row/v0.6`](focus-row/v0.6/README.md)     | One row per model request per token class: as v0.5, plus the tag that marks a row from a developer's machine.                  |
@@ -71,6 +72,8 @@ all examples match their schemas
 ## Versions
 
 A version is a directory, and the version number is in every path. A published version never changes in place: a change is a new directory, and the old one stays.
+
+Version numbers of one contract need not form one line. `focus-row/v0.8` is the row on FOCUS 1.5, and `focus-row/v0.9` is version 0.7 on FOCUS 1.4 with `tags/v0.7`. The next row on FOCUS 1.5 is `focus-row/v0.10`, and it names `tags/v0.7`.
 
 ## Licence
 
