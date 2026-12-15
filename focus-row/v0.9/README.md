@@ -1,6 +1,6 @@
 # Costroid FOCUS row, version 0.9
 
-Version 0.9 is [version 0.7](../v0.7/README.md) with the [tag set version 0.7](../../tags/v0.7/README.md), which adds `costroid/workload`: the workload a run is counted to, when a repository or a caller names one. The rows still declare FOCUS 1.4, and the columns did not change. [Changes from 0.7](#changes-from-07) lists each change.
+Version 0.9 is [version 0.7](../v0.7/README.md) with the [tag set version 0.7](../../tags/v0.7/README.md), which adds `costroid/workload`, the workload a run is counted to when a repository or a caller names one, and `costroid/uncached_unit_price`, the list price of a cache row's tokens as uncached input. The rows still declare FOCUS 1.4, and the columns did not change. [Changes from 0.7](#changes-from-07) lists each change.
 
 Version 0.9 follows version 0.7, not [version 0.8](../v0.8/README.md). Version 0.8 is the row on FOCUS 1.5. A row on FOCUS 1.5 that names tag set 0.7 is a later version.
 
@@ -91,6 +91,14 @@ The tag changes no figure. The tokens stay in the assigned class, at that class'
 
 The lifetime behind the Cursor and OpenCode rules is unverified. Neither source has a lifetime field.
 
+## What caching saved
+
+A `cache_read` or `cache_write_*` row can carry `costroid/uncached_unit_price`: the list price of uncached input for the same request, read from the catalog release in `x_CostroidCatalogVersion` with the query that priced the row. Its unit is the row's `PricingUnit`, `1000000 Tokens`, and its currency is the row's. The row's tokens cost `PricingQuantity` times that price as uncached input. `examples/request-row-uncached-unit-price.json` is a five-minute cache write at USD 3.75 per million tokens whose uncached input is USD 3 per million.
+
+The schema rejects the tag on any other class. An `input_uncached` row is already at the uncached price, and the other classes are not input.
+
+The tag changes no figure. With it, a reader can state the Tokenomics Foundation's two cache figures for a model's rows without a catalog: the cache hit rate, `cache_read` ÷ (`cache_read` + every `cache_write_*` + `input_uncached`) in tokens, and the cache cost efficiency, 1 − the `ListCost` of those rows ÷ what the same tokens cost at the uncached price. A cache row without the tag has no uncached price, and a reader states no efficiency for its model rather than guess one.
+
 ## Which cost column holds what
 
 `ListCost` always equals `ListUnitPrice` times `PricingQuantity`. `ContractedCost` always equals `ContractedUnitPrice` times `PricingQuantity`, and `ContractedUnitPrice` is `ListUnitPrice` until a contracted rate applies. `validate.mjs` checks both products exactly. The priced figure of a `measured` row is its `ContractedCost`.
@@ -167,7 +175,8 @@ Every example passes `scripts/validate.mjs`. This version's CSV header is versio
 ## Changes from 0.7
 
 - The `Tags` column holds the [tag set version 0.7](../../tags/v0.7/README.md). It adds `costroid/workload`, which a row carries only when a repository or a caller named a workload. `examples/request-row-named-workload.json` is such a row.
-- No column is added. No column of 0.7 changes its meaning. A row that does not state `costroid/workload` is valid in 0.9 exactly when it is valid in 0.7.
+- A `cache_read` or `cache_write_*` row can carry `costroid/uncached_unit_price`, and no other class can. `examples/request-row-uncached-unit-price.json` is such a row. [What caching saved](#what-caching-saved) says what it is for.
+- No column is added. No column of 0.7 changes its meaning. A row that states neither new key is valid in 0.9 exactly when it is valid in 0.7.
 
 ## A reader of 0.7
 
@@ -175,6 +184,6 @@ What a reader of version 0.7 does with a row of version 0.9:
 
 | Reader                                                     | What it does                                                                         |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| A validator of the 0.7 schema, on a row that names a workload | Refuses it at its `Tags`, because tag set 0.6 rejects a key under `costroid/` it does not define |
+| A validator of the 0.7 schema, on a row that names a workload or an uncached price | Refuses it at its `Tags`, because tag set 0.6 rejects a key under `costroid/` it does not define |
 | A validator of the 0.7 schema, on any other row            | Accepts it, and the row reads as it did                                              |
 | A reader of the CSV export                                 | Reads the same header, byte for byte                                                 |

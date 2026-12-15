@@ -76,6 +76,11 @@
       "description": "The workload the run is counted to, when the repository's costroid.yml or the caller names one. Without it the run's workload is its agent. Maps to focus.workload.id.",
       "$ref": "#/$defs/label"
     },
+    "costroid/uncached_unit_price": {
+      "description": "On a cache read or cache write row: the list price of the same model's uncached input, for the same service tier, region and context tier, from the catalog release that priced the row, in the row's PricingUnit and currency. Absent when the catalog priced no uncached input for that query. Has no OpenTelemetry attribute.",
+      "type": "string",
+      "pattern": "^[0-9]{1,26}(\\.[0-9]{1,12})?$"
+    },
     "costroid/repo_visibility": { "$ref": "#/$defs/repoVisibility" },
     "costroid/origin": { "$ref": "#/$defs/origin" }
   },
@@ -108,6 +113,7 @@
           "costroid/arm",
           "costroid/team",
           "costroid/workload",
+          "costroid/uncached_unit_price",
           "costroid/repo_visibility",
           "costroid/origin"
         ]

@@ -2,7 +2,7 @@
 
 These tags join a FOCUS row to the pull request that caused it. They sit in the FOCUS `Tags` column. The schema is [`tags.schema.json`](tags.schema.json).
 
-Version 0.7 is [version 0.6](../v0.6/README.md) plus one key, `costroid/workload`: the workload a run is counted to, when someone names one. It maps to `focus.workload.id` of the FOCUS semantic conventions for OpenTelemetry. [Changes from 0.6](#changes-from-06) lists what changed.
+Version 0.7 is [version 0.6](../v0.6/README.md) plus two keys. `costroid/workload` is the workload a run is counted to, when someone names one, and maps to `focus.workload.id` of the FOCUS semantic conventions for OpenTelemetry. `costroid/uncached_unit_price` is the list price a cache row's tokens would have cost as uncached input, so a reader can work out what caching saved without a catalog of its own. [Changes from 0.6](#changes-from-06) lists what changed.
 
 All names and figures in `examples/` are synthetic.
 
@@ -40,6 +40,7 @@ Every value is a string. A tag with no value is omitted, never written as null o
 | `costroid/arm`               | never                           | An experiment's arm. [Tags a caller names](#tags-a-caller-names)                                      |
 | `costroid/team`              | never                           | A team. [Tags a caller names](#tags-a-caller-names)                                                   |
 | `costroid/workload`          | never                           | A workload. [Tags a caller names](#tags-a-caller-names)                                               |
+| `costroid/uncached_unit_price` | never                         | A price, [below](#costroiduncached_unit_price)                                                        |
 | `costroid/repo_visibility`   | never                           | Closed, below                                                                                         |
 | `costroid/origin`            | never                           | Closed, below                                                                                         |
 
@@ -100,6 +101,14 @@ A cache write's source did not state its lifetime, and an adapter's rule assigne
 | `12h` | 12 hours          | `cache_write_12h` |
 
 This schema closes the values. [Row version 0.6](../../focus-row/v0.6/README.md#assumed-lifetimes) holds the value to the row's class and lists each source's rule.
+
+### `costroid/uncached_unit_price`
+
+The list price of uncached input for the request a cache row belongs to: the same model, service tier, region and context tier, from the catalog release that priced the row and on the same day. It is a decimal string in the row's `PricingUnit` and currency, so a cache row's tokens cost `PricingQuantity` times this price as uncached input. A writer looks the price up with the query that priced the row, with the class changed to `input_uncached`, and writes it on `cache_read` and `cache_write_*` rows alone. [Row version 0.9](../../focus-row/v0.9/README.md#what-caching-saved) holds the key to those classes.
+
+The tag is absent when the catalog priced no uncached input for that query, and on rows of a writer that does not state it. A reader then has no uncached price for the row and says so: it never reads the row's own price, or 0, in its place.
+
+A cost figure never reads the tag. It lets a reader state the Tokenomics Foundation's cache cost efficiency: 1 − the cost of the input as billed ÷ the cost of the same input uncached, both at list. `costroid/uncached_unit_price` has no OpenTelemetry attribute.
 
 ### `costroid/repo_visibility`
 
@@ -188,7 +197,7 @@ Stability is as stated in the OpenTelemetry registries retrieved on 2026-11-01: 
 
 The wrapper also sets `vcs.ref.base.revision` and `cicd.pipeline.task.run.id` on telemetry. They are join keys for telemetry and have no tag in this version.
 
-`costroid/cost_source`, `costroid/cost_basis`, the two grades, `costroid/run_identity` and `costroid/assumed_ttl` have no OpenTelemetry attribute. They are facts about the ledger, not about the request. The token attributes in the `gen_ai` registry at the commit above state a cache write as one count, `gen_ai.usage.cache_write.input_tokens`, with no lifetime.
+`costroid/cost_source`, `costroid/cost_basis`, the two grades, `costroid/run_identity`, `costroid/assumed_ttl` and `costroid/uncached_unit_price` have no OpenTelemetry attribute. They are facts about the ledger, not about the request. The token attributes in the `gen_ai` registry at the commit above state a cache write as one count, `gen_ai.usage.cache_write.input_tokens`, with no lifetime.
 
 `costroid/work_item`, `costroid/arm` and `costroid/team` have no attribute in this mapping.
 
@@ -210,8 +219,9 @@ This version maps `costroid/repo_visibility` and `costroid/origin` to no attribu
 ## Changes from 0.6
 
 - One key, `costroid/workload`: the workload the run is counted to, when the repository or the caller names one. Its value follows the rule of `costroid/arm` and `costroid/team`. No row is required to carry it.
+- One key, `costroid/uncached_unit_price`: the list price of uncached input for a cache row's request, from the row's own catalog release. No row is required to carry it.
 - The mapping to OpenTelemetry gains `focus.workload.id` and `focus.task.id`, from the FOCUS semantic conventions draft of 2026-12-10.
-- No other key changes its meaning. A row without `costroid/workload` is valid in 0.7 exactly when it is valid in 0.6, and reads the same.
+- No other key changes its meaning. A row that carries neither new key is valid in 0.7 exactly when it is valid in 0.6, and reads the same.
 
 ## A reader of 0.6
 
@@ -219,7 +229,7 @@ What a reader of version 0.6 does with a row of version 0.7:
 
 | Reader                                                  | What it does                                                                                                                                   |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| A validator of the 0.6 schema, on a row that names a workload | Refuses it: 0.6 rejects a key under `costroid/` that it does not define                                                                        |
+| A validator of the 0.6 schema, on a row that names a workload or an uncached price | Refuses it: 0.6 rejects a key under `costroid/` that it does not define                                                                        |
 | A validator of the 0.6 schema, on any other row         | Accepts it as before                                                                                                                           |
-| A row contract that names tag set 0.6                   | Refuses a row that names a workload at its `Tags`, for the same reason                                                                         |
-| A ledger that keeps every key under `costroid/`         | Keeps `costroid/workload` as sent. Read as an unknown key, it changes no figure                                                                |
+| A row contract that names tag set 0.6                   | Refuses a row that names either key at its `Tags`, for the same reason                                                                         |
+| A ledger that keeps every key under `costroid/`         | Keeps both keys as sent. Read as unknown keys, they change no figure                                                                           |
