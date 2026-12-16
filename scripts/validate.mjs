@@ -386,12 +386,37 @@ const exportAnswer = ({ bytes_held_by }) =>
     ? { refusal: null, effect: 'added' }
     : refused('EXPORT_BATCH_HELD_ELSEWHERE')
 
+// From integration/v0.9: a pull request holds one closure, a merge fact outranks it, and a later close or a higher grade
+// replaces it. README.md, section The closure, states the table these rules encode.
+const GRADE = { unverified: 0, token_verified: 1 }
+
+function closureAnswer({ held, pull_request_held_by: heldBy, request }) {
+  if (request.method === 'DELETE') {
+    if (held === null) return refused('CLOSURE_NOT_FOUND')
+    if (GRADE[request.run_identity] < GRADE[held.run_identity]) return refused('CLOSURE_HELD')
+    return { refusal: null, effect: 'withdrawn' }
+  }
+  if (heldBy === 'merge_fact') return refused('CLOSURE_MERGED')
+  if (heldBy === 'another_closure_id') return refused('CLOSURE_CONFLICT')
+  if (held === null) return { refusal: null, effect: 'stored' }
+  // Both instants are YYYY-MM-DDTHH:MM:SSZ, so their text sorts as time does.
+  if (request.closed_at === held.closed_at)
+    return {
+      refusal: null,
+      effect: GRADE[request.run_identity] > GRADE[held.run_identity] ? 'replaced' : 'unchanged',
+    }
+  if (request.closed_at > held.closed_at && GRADE[request.run_identity] >= GRADE[held.run_identity])
+    return { refusal: null, effect: 'replaced' }
+  return refused('CLOSURE_CONFLICT')
+}
+
 const CASE_RULES = new Map([
   ['BindingCase', bindingAnswer],
   ['CredentialCase', credentialAnswer],
   ['RestatementCase', restatementAnswer],
   ['ExportCase', exportAnswer],
   ['IngestCase', ingestAnswer],
+  ['ClosureCase', closureAnswer],
 ])
 
 function caseProblems(rule, vector, schemaNamed, version) {
@@ -437,9 +462,22 @@ function demotionProblems(result) {
     .map((entry) => `${entry.rule}: demoted.until is not after policy.evaluated_at`)
 }
 
+// From integration/v0.9: a sweep's from is before its to, and the two are at most 400 days apart.
+const SWEEP_SPAN_DAYS = 400
+
+function sweepProblems({ from, to }) {
+  const span = Date.parse(to) - Date.parse(from)
+  if (!(span > 0)) return ['from is not before to']
+  if (span > SWEEP_SPAN_DAYS * 86_400_000) return [`from and to are more than ${SWEEP_SPAN_DAYS} days apart`]
+  return []
+}
+
+const DOCUMENT_RULES = new Map([['SweepDocument', sweepProblems]])
+
 function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const problems = []
   const rule = CASE_RULES.get(basename(path).split('.')[0])
+  const documentRule = DOCUMENT_RULES.get(basename(path).split('.')[0])
   const demotion = holdsDemotion(path)
   for (const [index, instance] of instancesOf(path).entries()) {
     if (!validate(instance)) problems.push(`item ${index + 1}: ${describeErrors(validate.errors)}`)
@@ -449,6 +487,8 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
       problems.push(
         ...focusRowProblems(instance, requestIds).map((problem) => `item ${index + 1}: ${problem}`),
       )
+    else if (documentRule !== undefined)
+      problems.push(...documentRule(instance).map((problem) => `item ${index + 1}: ${problem}`))
     else if (rule !== undefined)
       problems.push(
         ...caseProblems(rule, instance, schemaNamed, versionOf(path)).map(

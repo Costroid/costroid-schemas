@@ -35,6 +35,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.16`](result/v0.16/README.md)         | One object per Costroid report: as v0.15, plus an infrastructure budget in the currency it states.                             |
 | [`result/v0.6`](result/v0.6/README.md)           | The same object, before an agent's own figure and two run reasons.                                                             |
 | [`result/v0.5`](result/v0.5/README.md)           | The same object, before the rows' digests and the lifetime total.                                                              |
+| [`integration/v0.9`](integration/v0.9/README.md) | A pull request closed without a merge, its withdrawal when reopened, and a sweep of every closure.                             |
 | [`integration/v0.8`](integration/v0.8/README.md) | Rows of focus-row/v0.8 in FOCUS 1.5, the refusal of bytes another batch holds, and an attesting run in any attempt.            |
 | [`integration/v0.7`](integration/v0.7/README.md) | A gateway key attested by a protected run, its spend, and the pull request read from the run token.                            |
 | [`integration/v0.6`](integration/v0.6/README.md) | A merge fact graded only from a protected branch and stored with that branch, and repository names compared in lower case.     |
