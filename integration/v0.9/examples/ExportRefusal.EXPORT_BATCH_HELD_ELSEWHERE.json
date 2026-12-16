@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "EXPORT_BATCH_HELD_ELSEWHERE",
+    "message": "These rows are held already, as batch 903114-16873409921-1. Send them again under that batch id."
+  }
+}
