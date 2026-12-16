@@ -853,6 +853,8 @@ The answer of a `PUT` that stores, of one that changes nothing, and of `GET` is 
 
 The sender is the job that sends merge facts, on a push to the default branch or on a schedule. It lists the repository's closed pull requests, newest change first, and sends a closure for each that has no merge. It lists the open ones the same way and withdraws a closure from each that holds one. It never runs on a pull request's own event, because that event runs the pull request's own workflow file. In releases after 1.0.0-alpha.48, Costroid's sender is `costroid merged`.
 
+A run on a schedule is graded by the same table as a run on a push. This contract does not yet cite a recorded schedule run's token, so it claims no more than that: the closures of a schedule run carry the grade its token earns.
+
 `Costroid-Installation-Id` and `Costroid-Run-Token` are sent as on a merge fact, with the same rows audience. The platform verifies the run token under [The run token](#the-run-token) and reads three more claims, each a string: `ref`, `ref_type` and `ref_protected`. It does not read `sha`, because no commit belongs to a close.
 
 | Check                                                                                                                            | Answer                                             |
