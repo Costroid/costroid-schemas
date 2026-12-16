@@ -75,7 +75,18 @@ When `state` is not `reported`, `figures` is empty, `rows` is `0` and `reason` i
 
 Each entry is the exact sum of `ListCost` over the estimate rows that share a currency, a source and a charge period. `source` is the rows' `costroid/cost_source`. `charge_period_start` and `charge_period_end` are the period the rows state, in UTC to the second, the end exclusive. `cost_basis` is always `estimate`. A row that states a cost source and names no agent at another basis is no estimate: the comment states it, and `estimates` does not. Entries are sorted by currency, then period and source. `estimates` holds at most 20 figures, and `estimates_omitted` counts the rest.
 
-An estimate the workflow named with `ingest-run --optional` that was not there is one entry after the figures, with its source and a reason from a closed list: `{"source": "infrastructure", "reason": "no_file"}`. `no_file` says the file was not there, because the step that writes it did not run or wrote nothing, as on a fork's pull request that gets no secret. The entry carries no amount, no currency and no period. An object holds at most one.
+An estimate the workflow named that was not there, or that could not be made, is one entry after the figures, with its source and a reason from a closed list: `{"source": "infrastructure", "reason": "no_file"}`. The reasons:
+
+- `no_file`: the file was not there, because the step that writes it did not run or wrote nothing, as on a fork's pull request that gets no secret.
+- `not_a_plan_file`: the plan the workflow names is neither terraform show -json output nor a saved plan file.
+- `plan_unreadable`: Costroid could not read the plan or its usage file, as the job log says.
+- `no_terraform`: the plan is a saved plan, and neither terraform nor tofu is on the runner's PATH to read it.
+- `show_failed`: terraform show -json could not read the saved plan, as the job log says.
+- `no_price_bundle`: the prices the workflow names hold no price bundle.
+- `prices_not_built`: the prices could not be built from AWS's price list, and the cache kept none.
+- `nothing_priced`: no resource of the plan is one Costroid prices yet, as the job log says.
+
+The entry carries no amount, no currency and no period. An object holds at most one.
 
 `rows`, `figures`, `cap`, `lifetime`, `policy` and every other field read the agent's rows alone, as in version 0.9. Costroid never adds an estimate to a figure, a cap, a pull request's total or a budget, never compares the two, and never adds one currency to another. A reader adds two estimates only when their currency and charge period match.
 
