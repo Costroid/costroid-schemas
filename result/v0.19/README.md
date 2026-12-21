@@ -39,7 +39,7 @@ Any job of the repository can post a check run named `costroid`, so a total read
 
 ## Copies that withhold
 
-`amounts` reads `shown` in the check run's object and in what both commands print. The comment's copy reads `withheld` on a public repository whose `costroid.yml` sets `comment.show_cost: false`, or when that setting cannot be read. A withheld copy carries no `list_cost`, no `tokens`, a null `cap`, a null `lifetime` and a null `agent_stated`. A receipt's figures in a withheld copy carry no `list_cost`. A demoted result keeps `demoted` in a withheld copy, because it holds counts and an instant, not an amount. A prompt-cache entry in a withheld copy keeps `hit_rate`, and carries no `tokens`, no `prompt_cost`, no `uncached_equivalent` and no `cost_efficiency`. An opportunity in a withheld copy keeps its `setting`, `value` and `change`, and the change carries no `list_cost_decrease`.
+`amounts` reads `shown` in the check run's object and in what both commands print. The comment's copy reads `withheld` on a public repository whose `costroid.yml` sets `comment.show_cost: false`, or when that setting cannot be read. A withheld copy carries no `list_cost`, no `tokens`, a null `cap`, a null `lifetime` and a null `agent_stated`. A receipt's figures in a withheld copy carry no `list_cost`. A demoted result keeps `demoted` in a withheld copy, because it holds counts and an instant, not an amount. A prompt-cache entry in a withheld copy keeps `hit_rate`, and carries no `tokens`, no `prompt_cost`, no `uncached_equivalent` and no `cost_efficiency`. An opportunity in a withheld copy keeps its `setting`, `value`, `value_until` and `change`, and the change carries no `list_cost_decrease`.
 
 ## The cap
 
@@ -109,6 +109,7 @@ A savings opportunity is a finding on Costroid Platform that someone in the orga
       "state": "offer",
       "setting": "engine_version",
       "value": "15",
+      "value_until": "2028-03-01T00:00:00Z",
       "change": {
         "currency": "USD",
         "charge_period_start": "2026-12-01T00:00:00Z",
@@ -139,6 +140,8 @@ Each entry is one resource and one opportunity. `state` says what the change doe
 | `offer` | The change leaves the part of the cost the pattern names, and giving `setting` the value `value` would end it               | present               | one of the two              |
 | `acts`  | The change ends that part, by a setting, a replacement or a deletion                                                        | absent                | absent                      |
 | `named` | The opportunity names the resource, and the release names no setting for it: it knows none, or the plan marks one sensitive | absent                | absent                      |
+
+`value_until` says until when the value keeps the cost away, exclusive: PostgreSQL 15 leaves standard support when February 2028 ends. It stands only beside the `value` of an offer, and is absent when the value has no end date.
 
 `change.list_cost_decrease` is what the resource would cost less with the one setting changed: its cost after the planned change, less its cost with the setting changed too. Both are priced from the bundle `price_bundle` names, at list price, over the same charge period. The figure is always above zero. It is Costroid's estimate of a change the plan does not make, so it is in no estimate and no total, and a reader never adds it to one. It is never the platform's figure: the platform's answer states no amount, and a verified saving is measured from the bill after the change is merged.
 
