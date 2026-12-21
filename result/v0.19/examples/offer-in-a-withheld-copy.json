@@ -73,6 +73,7 @@
         "state": "offer",
         "setting": "engine_version",
         "value": "15",
+        "value_until": "2028-03-01T00:00:00Z",
         "change": {
           "currency": "USD",
           "charge_period_start": "2026-12-01T00:00:00Z",

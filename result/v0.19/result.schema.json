@@ -2876,6 +2876,10 @@
           "description": "The value to give it.",
           "$ref": "#/$defs/name"
         },
+        "value_until": {
+          "description": "Until when the value keeps the cost away, exclusive: for a version, the moment after its last day of standard support. Absent when the value has no end date.",
+          "$ref": "#/$defs/instant"
+        },
         "change": {
           "$ref": "#/$defs/settingChange"
         },
@@ -2932,6 +2936,11 @@
             {
               "required": [
                 "value"
+              ]
+            },
+            {
+              "required": [
+                "value_until"
               ]
             },
             {
