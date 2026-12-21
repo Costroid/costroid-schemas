@@ -108,7 +108,7 @@ A savings opportunity is a finding on Costroid Platform that someone in the orga
       "pattern": "AWS RDS Extended Support",
       "state": "offer",
       "setting": "engine_version",
-      "value": "14",
+      "value": "15",
       "change": {
         "currency": "USD",
         "charge_period_start": "2026-12-01T00:00:00Z",
