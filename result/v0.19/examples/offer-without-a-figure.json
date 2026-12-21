@@ -101,7 +101,7 @@
         "pattern": "AWS RDS Extended Support",
         "state": "offer",
         "setting": "engine_version",
-        "value": "14",
+        "value": "15",
         "change_reason": "unsupported"
       }
     ],
