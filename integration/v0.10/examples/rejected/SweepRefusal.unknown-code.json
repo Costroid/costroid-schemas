@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "CLOSURE_CONFLICT",
+    "message": "Not a sweep refusal."
+  }
+}
