@@ -145,8 +145,9 @@ function requestKeyProblem(row, requestIds) {
 }
 
 // The credential, from focus-row/v0.8: the one SubAccountId states, and none where SubAccountId is the session id.
+// From focus-row/v0.11 a row that is not a model request's names no credential, which its schema holds.
 function credentialProblem(row) {
-  if (row.CredentialId === undefined) return undefined
+  if (row.CredentialId === undefined || row.ServiceCategory !== 'AI and Machine Learning') return undefined
   const stated = row.SubAccountId === row.Tags['costroid/session_id'] ? null : row.SubAccountId
   return row.CredentialId === stated
     ? undefined
