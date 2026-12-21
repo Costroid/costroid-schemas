@@ -11,6 +11,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`tags/v0.3`](tags/v0.3/README.md)               | The same tags, plus a work item, an experiment's arm and a team that a caller names.                                           |
 | [`tags/v0.2`](tags/v0.2/README.md)               | The tags that join a FOCUS row to a pull request, and the mapping to OpenTelemetry.                                            |
 | [`tags/v0.1`](tags/v0.1/README.md)               | The same tags, before the assumed cache lifetime.                                                                              |
+| [`focus-row/v0.10`](focus-row/v0.10/README.md)   | One row per model request per token class: as v0.9, with `PricingCategory` `Dynamic` on an infrastructure estimate priced from a price the provider varies. |
 | [`focus-row/v0.9`](focus-row/v0.9/README.md)     | One row per model request per token class: as v0.7, on FOCUS 1.4, with the tag set that names a workload and a cache row's uncached price. |
 | [`focus-row/v0.8`](focus-row/v0.8/README.md)     | One row per model request per token class: as v0.7, in FOCUS 1.5, with the requester, the SKU price details and a request key. |
 | [`focus-row/v0.7`](focus-row/v0.7/README.md)     | One row per model request per token class: as v0.6, plus the tag value that marks a recorded run's rows.                       |
