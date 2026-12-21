@@ -32,6 +32,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.13`](result/v0.13/README.md)         | One object per Costroid report: as v0.12, plus the developer-machine sessions a receipt states, apart from the figures.        |
 | [`result/v0.14`](result/v0.14/README.md)         | One object per Costroid report: as v0.13, plus a rule demoted by its override rate, read from a ledger.                        |
 | [`result/v0.15`](result/v0.15/README.md)         | One object per Costroid report: as v0.14, plus whether the rows are a recorded run shipped with the program.                   |
+| [`result/v0.18`](result/v0.18/README.md)         | One object per Costroid report: as v0.17, plus an estimate not available for want of a price key, and prices not built from any provider's list. |
 | [`result/v0.17`](result/v0.17/README.md)         | One object per Costroid report: as v0.16, plus how well the prompt cache worked on each model, with its hit rate and cost efficiency. |
 | [`result/v0.16`](result/v0.16/README.md)         | One object per Costroid report: as v0.15, plus an infrastructure budget in the currency it states.                             |
 | [`result/v0.6`](result/v0.6/README.md)           | The same object, before an agent's own figure and two run reasons.                                                             |
