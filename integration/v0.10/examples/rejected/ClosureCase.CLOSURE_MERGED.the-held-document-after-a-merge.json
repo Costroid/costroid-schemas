@@ -1,0 +1,15 @@
+{
+  "description": "The held closure sent again after the pull request merged",
+  "held": {
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "pull_request_held_by": "merge_fact",
+  "request": {
+    "method": "PUT",
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "refusal": "CLOSURE_MERGED",
+  "effect": null
+}
