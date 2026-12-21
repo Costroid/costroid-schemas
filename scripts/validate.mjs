@@ -473,7 +473,28 @@ function sweepProblems({ from, to }) {
   return []
 }
 
-const DOCUMENT_RULES = new Map([['SweepDocument', sweepProblems]])
+// From integration/v0.11: resource ids are compared with A to Z read as a to z, and no other letter folded.
+const foldAscii = (text) => text.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
+
+function billedResourceIdProblems({ resource_ids: ids }) {
+  const folded = ids.map(foldAscii)
+  const repeated = ids.find((id, index) => folded.indexOf(folded[index]) !== index)
+  return repeated === undefined ? [] : [`resource id ${repeated} appears twice`]
+}
+
+function opportunityMatchProblems({ matches }) {
+  const problems = matches.flatMap(billedResourceIdProblems)
+  const ids = matches.map((match) => match.opportunity_id)
+  if (ids.some((id, index) => index > 0 && !(ids[index - 1] < id)))
+    problems.push('matches are not each once in the byte order of opportunity_id')
+  return problems
+}
+
+const DOCUMENT_RULES = new Map([
+  ['SweepDocument', sweepProblems],
+  ['OpportunityMatchQuery', billedResourceIdProblems],
+  ['OpportunityMatchList', opportunityMatchProblems],
+])
 
 function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const problems = []

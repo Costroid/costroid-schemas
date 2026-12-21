@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "OPPORTUNITY_MATCH_INVALID",
+    "message": "A key is missing, unknown or of the wrong form, or a resource id appears twice."
+  }
+}

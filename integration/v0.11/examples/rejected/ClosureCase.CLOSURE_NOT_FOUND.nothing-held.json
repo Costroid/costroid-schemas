@@ -1,0 +1,11 @@
+{
+  "description": "A withdrawal of a closure id the tenant does not hold",
+  "held": null,
+  "pull_request_held_by": "nothing",
+  "request": {
+    "method": "DELETE",
+    "run_identity": "token_verified"
+  },
+  "refusal": "CLOSURE_NOT_FOUND",
+  "effect": null
+}
