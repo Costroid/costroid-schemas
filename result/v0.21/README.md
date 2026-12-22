@@ -211,7 +211,7 @@ The rule holds each entry of `estimates` for one whole calendar month in `limit_
 | `unverified_rows` | `unproven`                                 | Every entry is within the budget, and the rows are `unverified`                                                                           |
 | `within_limit`    | `pass`                                     | Every entry is within the budget, and the rows are `token_verified`                                                                       |
 
-An estimate in another currency is never converted and its amount is never compared with `limit_amount`, higher or lower. A refused figure is better than a wrong one, so beside such an estimate the rule cannot pass. An estimate of the resources that change is compared all the same. Over the budget by themselves, they put the month over it whatever the rest costs. Under it they prove nothing, so the rule says `changes_only` and never that the budget holds. An estimate of `part` of the resources is held the same way, and the rule then says `part_only`. Both are reasons of this rule alone. `no_estimate` and `other_period` are the reasons of this rule and of `infrastructure_increase` alone. An estimate is a row a workflow step wrote, so like the agent's rows it can show a change over its budget and never within it: on `unverified` rows the rule is `unproven` at best. The rule is never demoted, because no ledger records its failures.
+An estimate in another currency is never converted and its amount is never compared with `limit_amount`, higher or lower. A refused figure is better than a wrong one, so beside such an estimate the rule cannot pass. An estimate of the resources that change is compared all the same. Over the budget by themselves, they put the month over it whatever the rest costs. Under it they prove nothing, so the rule says `changes_only` and never that the budget holds. An estimate of `part` of the resources is held the same way, and the rule then says `part_only`. `changes_only` is a reason of this rule alone. `no_estimate`, `other_period` and `part_only` are the reasons of this rule and of `infrastructure_increase` alone. An estimate is a row a workflow step wrote, so like the agent's rows it can show a change over its budget and never within it: on `unverified` rows the rule is `unproven` at best. The rule is never demoted, because no ledger records its failures.
 
 ## The infrastructure increase
 
@@ -233,19 +233,20 @@ An estimate in another currency is never converted and its amount is never compa
 
 `unpriced_changes` counts what `increase_amount` leaves out: the parts the change adds that have no price, and the parts it changes that have a price on one side of the change only. A part with no price on either side is not counted, and neither is one charged only for its use. The count is absent when there is none, and a copy that withholds amounts keeps it. It never changes the outcome. The comment names the first of the parts, and the object names none.
 
-The rule compares each entry of `estimates` for one whole calendar month in `limit_currency`. Its reasons are a closed list of seven:
+The rule compares each entry of `estimates` for one whole calendar month in `limit_currency`. Its reasons are a closed list of eight:
 
-| `reason`          | `outcome`                                  | When                                                                                                                      |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `over_limit`      | `fail`, or `warn` with `held_by_warn_only` | The change adds more than `limit_amount` to an entry for a month in `limit_currency`, whatever else the estimates hold    |
-| `other_currency`  | `unproven`                                 | No increase is over, and an estimate is in another currency                                                               |
-| `other_period`    | `unproven`                                 | No increase is over, every estimate is in `limit_currency`, and one is for a period other than a calendar month           |
-| `no_estimate`     | `unproven`                                 | The rows hold no estimate                                                                                                 |
-| `no_prior_cost`   | `unproven`                                 | No increase is over, every estimate is for a month in `limit_currency`, and one does not state the cost before the change |
-| `unverified_rows` | `unproven`                                 | Every increase is within the limit, and the rows are `unverified`                                                         |
-| `within_limit`    | `pass`                                     | Every increase is within the limit, and the rows are `token_verified`                                                     |
+| `reason`          | `outcome`                                  | When                                                                                                                                                                 |
+| ----------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `over_limit`      | `fail`, or `warn` with `held_by_warn_only` | The change adds more than `limit_amount` to an entry for a month in `limit_currency`, whatever else the estimates hold                                               |
+| `other_currency`  | `unproven`                                 | No increase is over, and an estimate is in another currency                                                                                                          |
+| `other_period`    | `unproven`                                 | No increase is over, every estimate is in `limit_currency`, and one is for a period other than a calendar month                                                      |
+| `no_estimate`     | `unproven`                                 | The rows hold no estimate                                                                                                                                            |
+| `no_prior_cost`   | `unproven`                                 | No increase is over, every estimate is for a month in `limit_currency`, and one does not state the cost before the change                                            |
+| `part_only`       | `unproven`                                 | No increase is over, every estimate is for a month in `limit_currency` and states the cost before the change, and one [`covers`](#estimates) `part` of the resources |
+| `unverified_rows` | `unproven`                                 | Every increase is within the limit, and the rows are `unverified`                                                                                                    |
+| `within_limit`    | `pass`                                     | Every increase is within the limit, and the rows are `token_verified`                                                                                                |
 
-A `limit_amount` of `0` lets no change add cost. An estimate that covers only the resources that change is compared as any other, because the resources it leaves out add nothing. One that covers `part` of them is compared too, and what the resources it leaves out would add is not in `increase_amount`. The rule and `infrastructure_budget` are independent, and a verdict can hold both. This one too is never demoted, because no ledger records its failures.
+A `limit_amount` of `0` lets no change add cost. An estimate that covers only the resources that change is compared as any other, because the resources it leaves out add nothing. One that covers `part` of them is compared too, and `increase_amount` holds only what the change adds to that part. Over the limit, the rule says so. Under it, the resources left out can still add more, so the rule says `part_only` and never that the increase is within the limit. The rule and `infrastructure_budget` are independent, and a verdict can hold both. This one too is never demoted, because no ledger records its failures.
 
 ## A workflow that runs no agent
 
@@ -517,7 +518,7 @@ A reader never adds the figures of an object that states `"recording"` to a pull
 
 - An entry of `estimates` that is a figure admits `covers`, which is `changes` or `part`. It is absent from a figure that holds every resource.
 - An entry of `estimates` that was not available admits the reason `infrastructure_unchanged`, for a change set with no change.
-- `policy.results` admits the reasons `changes_only` and `part_only`, under `infrastructure_budget` alone and with the outcome `unproven`. Beside an estimate that states `covers`, that rule gives neither `within_limit` nor `unverified_rows`.
+- `policy.results` admits the reason `changes_only` under `infrastructure_budget` alone, and the reason `part_only` under that rule and `infrastructure_increase`, each with the outcome `unproven`. Beside an estimate that states `covers`, the budget gives neither `within_limit` nor `unverified_rows`. Beside one that covers `part`, neither does the increase.
 - A version 0.21 object holds at least one of the two: an estimate that states `covers`, or the reason `infrastructure_unchanged`. A report with neither writes 0.20 or earlier.
 - An `infrastructure_increase` result, the reason `no_agent` and the reason `plan_failed` are held only when the report has them.
 - No field of 0.20 changes its meaning.
