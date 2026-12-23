@@ -184,6 +184,39 @@ function focusRowProblems(row, requestIds) {
   return problems
 }
 
+const FIRST_ROW_WITH_CHANGE_AT_EACH_PRICE = [0, 15]
+const AMOUNT_PLACES = 12
+const RESOURCE = 'costroid/resource'
+const CHANGE = 'costroid/monthly_change'
+const PRICE_CHANGE = 'costroid/sku_monthly_change'
+
+function amountUnits(amount) {
+  const size = scaled(amount.replace('-', ''))
+  const units = size.digits * 10n ** BigInt(AMOUNT_PLACES - size.scale)
+  return amount.startsWith('-') ? -units : units
+}
+
+// From focus-row/v0.15: the rows of one file state each change at its price, and a resource's add up to its own.
+function changeAtEachPriceProblems(rows) {
+  const problems = []
+  const stating = rows.filter((row) => row.Tags[PRICE_CHANGE] !== undefined)
+  for (const row of stating)
+    if (amountUnits(row.Tags[PRICE_CHANGE]) > amountUnits(row.ListCost))
+      problems.push(`${row.SkuMeter} states a change above its ListCost`)
+  for (const row of stating.filter(({ Tags }) => Tags[CHANGE] !== undefined)) {
+    const ofResource = rows.filter(({ Tags }) => Tags[RESOURCE] === row.Tags[RESOURCE])
+    const sum = ofResource.reduce(
+      (total, { Tags }) => total + amountUnits(Tags[PRICE_CHANGE] ?? '0'),
+      0n,
+    )
+    if (sum !== amountUnits(row.Tags[CHANGE]))
+      problems.push(`the rows of ${row.Tags[RESOURCE]} do not add up to its ${CHANGE}`)
+  }
+  const ids = rows.map((row) => row.x_CostroidRowId)
+  if (new Set(ids).size !== ids.length) problems.push('two rows have one x_CostroidRowId')
+  return problems
+}
+
 const unixSeconds = (timestamp) => Date.parse(timestamp) / 1000
 
 function provenSubject(claims) {
@@ -752,6 +785,13 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
         ),
       )
   }
+  if (
+    problems.length === 0 &&
+    contract === 'focus-row' &&
+    extname(path) === '.jsonl' &&
+    atLeast(versionOf(path), FIRST_ROW_WITH_CHANGE_AT_EACH_PRICE)
+  )
+    problems.push(...changeAtEachPriceProblems(instancesOf(path)))
   return problems
 }
 

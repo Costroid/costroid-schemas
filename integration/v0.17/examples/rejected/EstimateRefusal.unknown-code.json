@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "SWEEP_CONFLICT",
+    "message": "Not an estimate refusal."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "installation_id": "gitlab-instance:gitlab.example.com",
+  "owner_id": "gitlab.example.com",
+  "claims": null,
+  "repo": "gitlab.example.com/example/platform/widgets",
+  "pull_request": 58,
+  "refusal": null,
+  "run_identity": "unverified"
+}
