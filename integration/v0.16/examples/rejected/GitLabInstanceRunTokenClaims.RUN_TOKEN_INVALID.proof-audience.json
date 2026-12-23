@@ -1,0 +1,20 @@
+{
+  "iss": "https://gitlab.example.com",
+  "aud": "https://app.costroid.com/tenants/org_01JEXAMPLE0001",
+  "iat": 1797949260,
+  "exp": 1797949560,
+  "jti": "example-5e21c0b8",
+  "sub": "project_path:example/platform/widgets:ref_type:branch:ref:main",
+  "namespace_id": "7",
+  "namespace_path": "example/platform",
+  "project_id": "42",
+  "project_path": "example/platform/widgets",
+  "pipeline_id": "2210034871",
+  "pipeline_source": "push",
+  "job_id": "11873340912",
+  "ref": "main",
+  "ref_type": "branch",
+  "ref_path": "refs/heads/main",
+  "ref_protected": "true",
+  "sha": "4c1d9b07e6a25f83b0c94d71ea3865f2097bd41e"
+}

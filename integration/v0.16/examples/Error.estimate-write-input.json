@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "TOOL_INPUT_INVALID",
+    "message": "The estimate id in the path is malformed, or Costroid-Installation-Id is missing or malformed, or Costroid-Run-Token is malformed."
+  }
+}

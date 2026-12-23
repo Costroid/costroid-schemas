@@ -525,14 +525,25 @@ const usageFitProblems = (vector) =>
     ? []
     : [`the rule answers ${!vector.fits}, the example states ${vector.fits}`]
 
-function usageReadingProblems({ readings, typical }) {
+// From integration/v0.16: a closed account lacks days of the month, and nobody says so before its last day with usage.
+const closedAccountProblems = (month, accounts = []) =>
+  accounts.flatMap(({ through, said_on: saidOn }) => {
+    const [year, number] = month.split('-').map(Number)
+    const lastDay = new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10)
+    const problems = []
+    if (through >= lastDay) problems.push(`an account billed through ${through} lacks no day of ${month}`)
+    if (saidOn < through) problems.push(`an account was said closed on ${saidOn}, before its last day`)
+    return problems
+  })
+
+function usageReadingProblems({ month, readings, typical, closed_accounts: closedAccounts }) {
   const repeated = (keys) => keys.some((key, index) => keys.indexOf(key) !== index)
   const problems = []
   if (repeated(readings.map((r) => JSON.stringify([foldAscii(r.resource_id), r.provider, r.sku_id]))))
     problems.push('a SKU of one resource is read twice')
   if (repeated(typical.map((t) => JSON.stringify([t.provider, t.sku_id, t.with_sku_ids]))))
     problems.push('an entry of typical is stated twice')
-  return problems
+  return [...problems, ...closedAccountProblems(month, closedAccounts)]
 }
 
 const reviewedOnGitLab = (claims) =>
@@ -653,6 +664,47 @@ function closureRunAnswer(vector, schemaNamed) {
   return proven ? { refusal: null, run_identity: 'token_verified', ref } : unverified
 }
 
+// From integration/v0.16: a statement of an estimate that priced nothing.
+function estimateProblems({ outcomes }) {
+  const projects = outcomes.map((entry) => entry.project)
+  return new Set(projects).size === projects.length ? [] : ['a project is named twice']
+}
+
+// The run token of a statement is read as an export's: GitHub's alone, for its repository and its pull request.
+function estimateRunAnswer(vector, schemaNamed) {
+  const { installation_id: installation, owner_id: owner, claims, repo, pull_request: pullRequest } = vector
+  const refused = (refusal) => ({ refusal, run_identity: null })
+  if (claims === null) return { refusal: null, run_identity: 'unverified' }
+  if (!GITHUB_INSTALLATION.test(installation)) return refused('RUN_TOKEN_OWNER_MISMATCH')
+  if (!schemaNamed('ExportRunTokenClaims')(claims)) return refused('RUN_TOKEN_INVALID')
+  if (claims.repository_owner_id !== owner) return refused('RUN_TOKEN_OWNER_MISMATCH')
+  const named = pullRequestOf(claims)
+  const isAnother =
+    `github.com/${claims.repository}`.toLowerCase() !== repo ||
+    (named !== undefined && named !== String(pullRequest))
+  return isAnother
+    ? refused('ESTIMATE_IDENTITY_MISMATCH')
+    : { refusal: null, run_identity: 'token_verified' }
+}
+
+// The commit whose estimate is the pull request's. Every instant is YYYY-MM-DDTHH:MM:SSZ, so its text sorts as time does.
+function estimateRead({ merged_at: mergedAt, rows, statements }) {
+  const counts = ({ received_at: receivedAt }) => mergedAt === null || receivedAt <= mergedAt
+  const lastBy = (entries, key) =>
+    entries.filter(counts).toSorted((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0)).at(-1)
+  const priced = lastBy(rows, 'received_at')
+  const stated = lastBy(statements, 'planned_at')
+  if (priced === undefined && stated === undefined) return null
+  const isStated = priced === undefined || (stated !== undefined && stated.planned_at > priced.received_at)
+  const { commit_sha: commit } = isStated ? stated : priced
+  return { commit_sha: commit, has_rows: rows.filter(counts).some((row) => row.commit_sha === commit) }
+}
+
+function estimateReadProblems(vector) {
+  const [read, stated] = [estimateRead(vector), vector.estimate].map((estimate) => JSON.stringify(estimate))
+  return read === stated ? [] : [`the rule reads ${read}, the example states ${stated}`]
+}
+
 const runProblems = (answered) => (vector, schemaNamed) =>
   Object.entries(answered(vector, schemaNamed))
     .filter(([key, value]) => vector[key] !== value)
@@ -667,6 +719,10 @@ const DOCUMENT_RULES = new Map([
   ['UsageReadingQuery', usageQueryProblems],
   ['UsageReadingList', usageReadingProblems],
   ['UsageFitCase', usageFitProblems],
+  ['EstimateDocument', estimateProblems],
+  ['Estimate', estimateProblems],
+  ['EstimateRunCase', runProblems(estimateRunAnswer)],
+  ['EstimateReadCase', estimateReadProblems],
 ])
 
 function problemsWith(validate, path, contract, requestIds, schemaNamed) {

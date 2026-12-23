@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "SWEEP_NOT_FOUND",
+    "message": "This tenant holds no such sweep_id."
+  }
+}

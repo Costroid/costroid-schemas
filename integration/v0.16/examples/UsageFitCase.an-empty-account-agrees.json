@@ -1,0 +1,8 @@
+{
+  "resource_ids": [
+    "example-logs",
+    "arn:aws:s3:::example-logs"
+  ],
+  "billed_id": "arn:aws:s3:eu-central-1:111122223333:example-logs",
+  "fits": true
+}
