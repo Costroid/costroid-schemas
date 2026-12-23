@@ -475,6 +475,12 @@ const webSearchProblems = (result) =>
     .filter((figure) => costsMore(figure.web_searches.list_cost, figure.list_cost))
     .map((figure) => `the web searches cost more than the ${figure.currency} figure that holds them`)
 
+// From result/v0.26: a failure that a report keeps from an earlier commit is not from its own.
+const FIRST_RESULT_WITH_EARLIER_COMMIT = [0, 26]
+
+const earlierCommitProblems = (result) =>
+  result.earlier?.failed_head_sha === result.head_sha ? ['earlier.failed_head_sha is head_sha'] : []
+
 // From integration/v0.9: a sweep's from is before its to, and the two are at most 400 days apart.
 const SWEEP_SPAN_DAYS = 400
 
@@ -734,13 +740,16 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const documentRule = DOCUMENT_RULES.get(basename(path).split('.')[0])
   const demotion = isResultFrom(path, FIRST_RESULT_WITH_DEMOTION)
   const searches = isResultFrom(path, FIRST_RESULT_WITH_WEB_SEARCHES)
+  const earlierCommit = isResultFrom(path, FIRST_RESULT_WITH_EARLIER_COMMIT)
   for (const [index, instance] of instancesOf(path).entries()) {
     if (!validate(instance)) problems.push(`item ${index + 1}: ${describeErrors(validate.errors)}`)
     else if (demotion)
       problems.push(
-        ...[...demotionProblems(instance), ...(searches ? webSearchProblems(instance) : [])].map(
-          (problem) => `item ${index + 1}: ${problem}`,
-        ),
+        ...[
+          ...demotionProblems(instance),
+          ...(searches ? webSearchProblems(instance) : []),
+          ...(earlierCommit ? earlierCommitProblems(instance) : []),
+        ].map((problem) => `item ${index + 1}: ${problem}`),
       )
     else if (contract === 'focus-row')
       problems.push(
