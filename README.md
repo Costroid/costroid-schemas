@@ -44,6 +44,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.16`](result/v0.16/README.md)         | One object per Costroid report: as v0.15, plus an infrastructure budget in the currency it states.                             |
 | [`result/v0.6`](result/v0.6/README.md)           | The same object, before an agent's own figure and two run reasons.                                                             |
 | [`result/v0.5`](result/v0.5/README.md)           | The same object, before the rows' digests and the lifetime total.                                                              |
+| [`integration/v0.14`](integration/v0.14/README.md) | A merge fact that a job on GitLab.com proves with its own ID token.                                                          |
 | [`integration/v0.13`](integration/v0.13/README.md) | How much of a price each resource used last month, read from the bill, and rows of focus-row/v0.13.                          |
 | [`integration/v0.12`](integration/v0.12/README.md) | Rows of focus-row/v0.12 with tags/v0.8: an estimate's row names its resource, its monthly change and its project.            |
 | [`integration/v0.11`](integration/v0.11/README.md) | The opportunities a merged pull request names, and the read that says which open opportunities name a resource.                |

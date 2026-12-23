@@ -523,7 +523,64 @@ function usageReadingProblems({ readings, typical }) {
   return problems
 }
 
+// From integration/v0.14: what a run token on a merge fact proves, from GitHub Actions or GitLab.com, once
+// its signature, window and audience verify.
+const MERGE_ISSUERS = new Map([
+  [
+    GITHUB_ISSUER,
+    {
+      schema: 'MergeRunTokenClaims',
+      host: 'github.com',
+      kinds: ['github', 'github-owner'],
+      owner: 'repository_owner_id',
+      repository: 'repository',
+      ref: 'ref',
+      reviewed: (claims) => claims.ref_protected === 'true',
+    },
+  ],
+  [
+    'https://gitlab.com',
+    {
+      schema: 'GitLabMergeRunTokenClaims',
+      host: 'gitlab.com',
+      kinds: ['gitlab-namespace'],
+      owner: 'namespace_id',
+      repository: 'project_path',
+      ref: 'ref_path',
+      reviewed: (claims) =>
+        [true, 'true'].includes(claims.ref_protected) && claims.pipeline_source === 'push',
+    },
+  ],
+])
+
+function mergeRunAnswer({ installation_id: installation, owner_id: owner, claims, document }, schemaNamed) {
+  const refused = (refusal) => ({ refusal, run_identity: null, ref: null })
+  const unverified = { refusal: null, run_identity: 'unverified', ref: null }
+  if (claims === null) return unverified
+  const issuer = MERGE_ISSUERS.get(claims.iss)
+  if (issuer === undefined || !schemaNamed(issuer.schema)(claims)) return refused('RUN_TOKEN_INVALID')
+  if (!issuer.kinds.includes(installation.split(':')[0]) || claims[issuer.owner] !== owner)
+    return refused('RUN_TOKEN_OWNER_MISMATCH')
+  if (`${issuer.host}/${claims[issuer.repository]}`.toLowerCase() !== document.repo)
+    return refused('MERGE_FACT_IDENTITY_MISMATCH')
+  const ref = claims[issuer.ref]
+  const proven =
+    claims.sha === document.merge_commit_sha &&
+    claims.ref_type === 'branch' &&
+    /^refs\/heads\/./.test(ref ?? '') &&
+    issuer.reviewed(claims)
+  return proven ? { refusal: null, run_identity: 'token_verified', ref } : unverified
+}
+
+function mergeRunProblems(vector, schemaNamed) {
+  const answer = mergeRunAnswer(vector, schemaNamed)
+  return Object.entries(answer)
+    .filter(([key, value]) => vector[key] !== value)
+    .map(([key, value]) => `the rules answer ${key} ${value}, the example states ${vector[key]}`)
+}
+
 const DOCUMENT_RULES = new Map([
+  ['MergeRunCase', mergeRunProblems],
   ['SweepDocument', sweepProblems],
   ['OpportunityMatchQuery', billedResourceIdProblems],
   ['OpportunityMatchList', opportunityMatchProblems],
@@ -546,7 +603,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
         ...focusRowProblems(instance, requestIds).map((problem) => `item ${index + 1}: ${problem}`),
       )
     else if (documentRule !== undefined)
-      problems.push(...documentRule(instance).map((problem) => `item ${index + 1}: ${problem}`))
+      problems.push(...documentRule(instance, schemaNamed).map((problem) => `item ${index + 1}: ${problem}`))
     else if (rule !== undefined)
       problems.push(
         ...caseProblems(rule, instance, schemaNamed, versionOf(path)).map(

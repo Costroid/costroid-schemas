@@ -1,0 +1,14 @@
+{
+  "installation_id": "gitlab-namespace:4410287",
+  "owner_id": "4410287",
+  "claims": null,
+  "document": {
+    "repo": "gitlab.com/example/platform/widgets",
+    "pull_request": 318,
+    "merged_at": "2026-12-22T14:20:31Z",
+    "merge_commit_sha": "4c1d9b07e6a25f83b0c94d71ea3865f2097bd41e"
+  },
+  "refusal": null,
+  "run_identity": "unverified",
+  "ref": null
+}
