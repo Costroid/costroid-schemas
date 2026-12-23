@@ -4,11 +4,11 @@ One object per Costroid report: the figures of one run per currency and basis, t
 
 `costroid run --json` and `costroid report --json` print it. The check run named `costroid` carries the same object in its output text, inside one fenced `json` block, and the pull request comment carries a copy. The object's `schema` field reads `costroid.result/0.21`.
 
-A report writes version 0.21 when an entry of its [`estimates`](#estimates) states [`covers`](#estimates), because it does not hold every resource, or was not available for the reason `infrastructure_unchanged`, or when the object holds [`cheaper_settings`](#cheaper-settings), and only then. Every other report writes what it wrote before: [`result/v0.20`](../v0.20/README.md) when its verdict holds an [`infrastructure_increase`](#the-infrastructure-increase) result, when its workflow states that it [runs no agent](#a-workflow-that-runs-no-agent), or when its estimate was not available for the reason `plan_failed`, [`result/v0.19`](../v0.19/README.md) when it holds `opportunities`, [`result/v0.18`](../v0.18/README.md) when its estimate was not available for the reason `price_key_not_set` or `prices_not_built`, [`result/v0.17`](../v0.17/README.md) when its rows hold an agent's input row, [`result/v0.16`](../v0.16/README.md) when its verdict holds an `infrastructure_budget` result, [`result/v0.15`](../v0.15/README.md) when its rows are a recording, [`result/v0.14`](../v0.14/README.md) when it holds a demoted rule, [`result/v0.13`](../v0.13/README.md) when it holds a receipt, [`result/v0.12`](../v0.12/README.md) when it holds a pack, [`result/v0.11`](../v0.11/README.md) when it holds a `run_p95` result, and otherwise [`result/v0.10`](../v0.10/README.md) when it states an estimate and [`result/v0.9`](../v0.9/README.md) when it does not. A version 0.21 object holds opportunities, a prompt-cache figure, an infrastructure budget, an infrastructure increase, the reason `no_agent`, a receipt, a pack, a `run_p95` result, a demoted rule or a recording's `rows_origin` only when the report does, and holds `estimates` and `estimates_omitted` together, and `cache` and `cache_omitted` together or not at all.
+A report writes version 0.21 when an entry of its [`estimates`](#estimates) states [`covers`](#estimates), because it does not hold every resource, or was not available for the reason `infrastructure_unchanged` or `no_project`, when an [opportunity](#opportunities) names its `project`, or when the object holds [`cheaper_settings`](#cheaper-settings), and only then. Every other report writes what it wrote before: [`result/v0.20`](../v0.20/README.md) when its verdict holds an [`infrastructure_increase`](#the-infrastructure-increase) result, when its workflow states that it [runs no agent](#a-workflow-that-runs-no-agent), or when its estimate was not available for the reason `plan_failed`, [`result/v0.19`](../v0.19/README.md) when it holds `opportunities`, [`result/v0.18`](../v0.18/README.md) when its estimate was not available for the reason `price_key_not_set` or `prices_not_built`, [`result/v0.17`](../v0.17/README.md) when its rows hold an agent's input row, [`result/v0.16`](../v0.16/README.md) when its verdict holds an `infrastructure_budget` result, [`result/v0.15`](../v0.15/README.md) when its rows are a recording, [`result/v0.14`](../v0.14/README.md) when it holds a demoted rule, [`result/v0.13`](../v0.13/README.md) when it holds a receipt, [`result/v0.12`](../v0.12/README.md) when it holds a pack, [`result/v0.11`](../v0.11/README.md) when it holds a `run_p95` result, and otherwise [`result/v0.10`](../v0.10/README.md) when it states an estimate and [`result/v0.9`](../v0.9/README.md) when it does not. A version 0.21 object holds opportunities, a prompt-cache figure, an infrastructure budget, an infrastructure increase, the reason `no_agent`, a receipt, a pack, a `run_p95` result, a demoted rule or a recording's `rows_origin` only when the report does, and holds `estimates` and `estimates_omitted` together, and `cache` and `cache_omitted` together or not at all.
 
 A check run carries a version 0.21 object, unless its rows are a recording, as in version 0.15.
 
-No release of Costroid writes version 0.21 yet, and every example is synthetic. In `changes-only.json` a workflow with no agent prices the change set of a CloudFormation stack, whose changed resources cost USD 83.364 a month, and `changes-only-in-a-withheld-copy.json` is the comment's copy of one that withholds amounts. In the other three with an estimate, an agent ran beside it. In `infrastructure-budget-over-on-the-changes.json` the budget is USD 80 and the changed resources alone are over it. In `infrastructure-budget-not-judged-on-the-changes.json` the budget is USD 200, and they do not show whether the whole stack is within it. In `infrastructure-increase-over-on-the-changes.json` the change adds more than its limit. In `infrastructure-unchanged.json` and `infrastructure-unchanged-beside-an-agent.json` the change set holds no change. In `cheaper-settings.json` a plan has two offers, and in `cheaper-settings-turned-off.json` the repository turned them off.
+No release of Costroid writes version 0.21 yet, and every example is synthetic. In `changes-only.json` a workflow with no agent prices the change set of a CloudFormation stack, whose changed resources cost USD 83.364 a month, and `changes-only-in-a-withheld-copy.json` is the comment's copy of one that withholds amounts. In the other three with an estimate, an agent ran beside it. In `infrastructure-budget-over-on-the-changes.json` the budget is USD 80 and the changed resources alone are over it. In `infrastructure-budget-not-judged-on-the-changes.json` the budget is USD 200, and they do not show whether the whole stack is within it. In `infrastructure-increase-over-on-the-changes.json` the change adds more than its limit. In `infrastructure-unchanged.json` and `infrastructure-unchanged-beside-an-agent.json` the change set holds no change. In `no-project.json` no project was planned at the commit. In `cheaper-settings-of-two-projects.json` and `opportunity-of-a-project.json` the entries name their projects. In `cheaper-settings.json` a plan has two offers, and in `cheaper-settings-turned-off.json` the repository turned them off.
 
 ## Figures are never summed across a currency or a basis
 
@@ -95,6 +95,7 @@ An estimate the workflow named that was not there, or that could not be made, is
 - `price_key_not_set`: the plan's Google Cloud resources need an API key to be priced, and the step had none, as on a fork's pull request that gets no secret.
 - `nothing_priced`: no resource of the plan is one Costroid prices yet, as the job log says.
 - `infrastructure_unchanged`: the change set holds no change, so the template changes nothing in the stack and there is nothing to price. Nothing failed.
+- `no_project`: no project of the pull request was planned at this commit, so there is nothing to price. Nothing failed. A report writes it so that the figures of an earlier commit do not stand as the newest.
 
 The entry carries no amount, no currency and no period. An object holds at most one.
 
@@ -176,7 +177,9 @@ When nothing was read, `opportunities` holds `not_read` and `resources` alone. `
 
 None of them changes the check's conclusion. The object never states the id the bill writes, because it can hold an account number. `address`, `name` and `pattern` come from the plan and the platform, so every character outside an allowlist is replaced by `?`.
 
-Entries are sorted by `address`, then `opportunity_id`, each by byte. `entries` holds at most 20, and `entries_omitted` counts the rest.
+`project` names the project whose plan holds the resource, when a workflow prices several and names them. Two projects can hold one address. It is absent when the estimate names none.
+
+Entries are sorted by `address`, then `opportunity_id` and `project`, each by byte. `entries` holds at most 20, and `entries_omitted` counts the rest.
 
 ## Cheaper settings
 
@@ -215,7 +218,7 @@ Some settings give at least what the planned one gives, for a lower list price: 
 }
 ```
 
-An entry is one block of the configuration, one rule and one set of values. The resources a `count` or a `for_each` makes of the block are one entry when the rule gives them the same values, and `instances` counts them.
+An entry is one block of the configuration, one rule and one set of values. The resources a `count` or a `for_each` makes of the block are one entry when the rule gives them the same values, and `instances` counts them. `project` names the project whose plan holds the block, as on an [opportunity](#opportunities).
 
 `settings` belong together. The first is the one the offer is about, and the others keep what the resource had: a `gp3` volume without `throughput` set has less than a large `gp2` volume. `path` is the name the setting has in the form the resource is written in. `from` is what the plan states now, and null when it states nothing.
 
@@ -572,9 +575,10 @@ A reader never adds the figures of an object that states `"recording"` to a pull
 ## Changes from 0.20
 
 - An entry of `estimates` that is a figure admits `covers`, which is `changes` or `part`. It is absent from a figure that holds every resource.
-- An entry of `estimates` that was not available admits the reason `infrastructure_unchanged`, for a change set with no change.
+- An entry of `estimates` that was not available admits the reason `infrastructure_unchanged`, for a change set with no change, and `no_project`, where no project was planned.
+- An entry of `opportunities` admits `project`.
 - `policy.results` admits the reason `changes_only` under `infrastructure_budget` alone, and the reason `part_only` under that rule and `infrastructure_increase`, each with the outcome `unproven`. Beside an estimate that states `covers`, the budget gives neither `within_limit` nor `unverified_rows`. Beside one that covers `part`, neither does the increase.
 - `cheaper_settings` is new, and optional.
-- A version 0.21 object holds at least one of the three: an estimate that states `covers`, the reason `infrastructure_unchanged`, or `cheaper_settings`. A report with none of them writes 0.20 or earlier.
+- A version 0.21 object holds at least one of the four: an estimate that states `covers`, the reason `infrastructure_unchanged` or `no_project`, an opportunity that names its `project`, or `cheaper_settings`. A report with none of them writes 0.20 or earlier.
 - An `infrastructure_increase` result, the reason `no_agent` and the reason `plan_failed` are held only when the report has them.
 - No field of 0.20 changes its meaning.
