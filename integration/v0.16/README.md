@@ -566,9 +566,9 @@ So the late statement of an earlier commit changes nothing once a later commit's
 
 ### The estimate id and idempotence
 
-From GitHub Actions the estimate id is `<repository_id>-<run_id>-<run_attempt>`, the form a batch id has. From GitLab it has the form of a [sweep](#the-sweep) id. The same document under the same `estimate_id` answers 200 and changes nothing, unless it is `token_verified` over an `unverified` one: it then replaces that one and answers 201. Another document under the same `estimate_id` answers 409 `ESTIMATE_CONFLICT`. "The same document" means equal values, not equal bytes.
+From GitHub Actions the estimate id is `<repository_id>-<run_id>-<run_attempt>`, the form a batch id has. From GitLab it has the form of a [sweep](#the-sweep) id. The same document under the same `estimate_id` answers 200 and changes nothing, unless it is `token_verified` over an `unverified` one: it then replaces that one, keeps its `received_at` and answers 201. Another document under the same `estimate_id` answers 409 `ESTIMATE_CONFLICT`. "The same document" means equal values, not equal bytes.
 
-A `PUT` and a `GET` answer with the stored statement, its `run_identity` and its `received_at`, the instant the platform received it: [`examples/Estimate.token-verified.json`](examples/Estimate.token-verified.json).
+A `PUT` and a `GET` answer with the stored statement, its `run_identity` and its `received_at`, the instant the platform first received it: [`examples/Estimate.token-verified.json`](examples/Estimate.token-verified.json).
 
 ### Who sends an estimate's statement
 
