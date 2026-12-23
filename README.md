@@ -39,6 +39,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.14`](result/v0.14/README.md)         | One object per Costroid report: as v0.13, plus a rule demoted by its override rate, read from a ledger.                        |
 | [`result/v0.15`](result/v0.15/README.md)         | One object per Costroid report: as v0.14, plus whether the rows are a recorded run shipped with the program.                   |
 | [`result/v0.23`](result/v0.23/README.md)         | One object per Costroid report: as v0.22, plus the charges by use that a free resource beside a planned one ends. |
+| [`result/v0.24`](result/v0.24/README.md)         | One object per Costroid report: as v0.23, plus the plans a run left out because the change reaches more than it makes. |
 | [`result/v0.22`](result/v0.22/README.md)         | One object per Costroid report: as v0.21, plus the web searches a figure holds and what they cost. |
 | [`result/v0.21`](result/v0.21/README.md)         | One object per Costroid report: as v0.20, plus an estimate that does not hold every resource, a change set with no change, a commit with no project to plan, and settings that cost less, each with its project. |
 | [`result/v0.20`](result/v0.20/README.md)         | One object per Costroid report: as v0.19, plus the limit on what a change adds to an estimate, and reports with no agent.      |
