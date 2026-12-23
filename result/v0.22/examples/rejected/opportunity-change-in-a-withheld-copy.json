@@ -1,0 +1,123 @@
+{
+  "schema": "costroid.result/0.22",
+  "conclusion": "neutral",
+  "state": "reported",
+  "agent_error": null,
+  "agent_skipped": null,
+  "head_sha": "9f2c6e1ab47d03f58c1e7726d0b4a93e5f618c2d",
+  "ci_run": null,
+  "rows_sha256": null,
+  "rows_file_sha256": null,
+  "amounts": "withheld",
+  "rows": 19,
+  "run_identity": "unverified",
+  "figures": [
+    {
+      "currency": "USD",
+      "cost_basis": "list_equivalent",
+      "attribution_grade": "unattributed",
+      "enforcement_grade": "agent-flag",
+      "rows": 19,
+      "fallback_rows": 0
+    }
+  ],
+  "figures_omitted": 0,
+  "cap": null,
+  "data": {
+    "agents": ["claude-code"],
+    "models": ["claude-haiku-5-5"],
+    "models_omitted": 0,
+    "catalog_versions": ["0.4.6"],
+    "fallback_models": [],
+    "fallback_models_omitted": 0,
+    "fallback_price_ids": [],
+    "fallback_price_ids_omitted": 0
+  },
+  "lifetime": null,
+  "agent_stated": null,
+  "recorded": null,
+  "cache": [
+    {
+      "agent": "claude-code",
+      "model": "claude-haiku-5-5",
+      "currency": "USD",
+      "cost_basis": "list_equivalent",
+      "state": "figured",
+      "catalog_versions": ["0.4.6"],
+      "hit_rate": "0.6624",
+      "assumed_ttl": [],
+      "fallback_rows": 0,
+      "unpriced_rows": 0
+    }
+  ],
+  "cache_omitted": 0,
+  "estimates": [
+    {
+      "source": "infrastructure",
+      "currency": "USD",
+      "charge_period_start": "2026-12-01T00:00:00Z",
+      "charge_period_end": "2027-01-01T00:00:00Z",
+      "cost_basis": "estimate",
+      "rows": 3,
+      "covers": "changes"
+    }
+  ],
+  "estimates_omitted": 0,
+  "opportunities": {
+    "read_at": "2026-12-21T20:40:11Z",
+    "entries": [
+      {
+        "address": "module.db.aws_db_instance.orders",
+        "opportunity_id": "3f6c2a8e-91d4-4b0f-a2e7-5c18d9b04e61",
+        "name": "AWS RDS Extended Support (USD)",
+        "pattern": "AWS RDS Extended Support",
+        "state": "offer",
+        "setting": "engine_version",
+        "value": "15",
+        "change": {
+          "currency": "USD",
+          "charge_period_start": "2026-12-01T00:00:00Z",
+          "charge_period_end": "2027-01-01T00:00:00Z",
+          "cost_basis": "estimate",
+          "quality": "complete",
+          "price_bundle": "4f1c09d27ab3e865@sha256:c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2",
+          "list_cost_decrease": "297.6"
+        }
+      }
+    ],
+    "entries_omitted": 0,
+    "plan_disagrees": 0,
+    "resources": {
+      "asked": 1,
+      "no_bill_id": 0,
+      "no_rule": 2,
+      "past_bound": 0,
+      "unchanged": 11
+    }
+  },
+  "policy": {
+    "conclusion": "neutral",
+    "trust": "unverified",
+    "pack_sha256": "5b185852cb25dad460c7b79fb1688e6dd06d52e656847913ed48110724616289",
+    "config_sha256": "23ffc23d33325c2069a27c071a7ab8ae69ff6689a285b79723763aab950a4d00",
+    "config_ref": "1111111111111111111111111111111111111111",
+    "config": "found",
+    "config_from_base": true,
+    "evaluated_at": "2026-11-12T09:00:00Z",
+    "warn_only": {
+      "active": false,
+      "reason": "ended",
+      "started": "2026-11-02T09:00:00Z",
+      "ends": "2026-11-09T09:00:00Z"
+    },
+    "results": [
+      {
+        "rule": "infrastructure_increase",
+        "outcome": "unproven",
+        "reason": "no_estimate",
+        "limit_currency": "USD"
+      }
+    ],
+    "joinable_rows": 0
+  }
+}

@@ -448,13 +448,8 @@ function atLeast([major, minor], [firstMajor, firstMinor]) {
 
 const FIRST_RESULT_WITH_DEMOTION = [0, 14]
 
-function holdsDemotion(path) {
-  const [contract, version] = relative(ROOT, path).split('/')
-  if (contract !== 'result') return false
-  const [major, minor] = version.slice(1).split('.').map(Number)
-  const [firstMajor, firstMinor] = FIRST_RESULT_WITH_DEMOTION
-  return major > firstMajor || (major === firstMajor && minor >= firstMinor)
-}
+const isResultFrom = (path, first) =>
+  relative(ROOT, path).startsWith('result/') && atLeast(versionOf(path), first)
 
 // The schema has already held both instants to YYYY-MM-DDTHH:MM:SSZ, so their text sorts as time does.
 function demotionProblems(result) {
@@ -463,6 +458,22 @@ function demotionProblems(result) {
     .filter((entry) => entry.demoted !== undefined && !(entry.demoted.until > evaluated))
     .map((entry) => `${entry.rule}: demoted.until is not after policy.evaluated_at`)
 }
+
+// From result/v0.22: a figure's searches are a part of its list_cost, so they never cost more than it.
+const FIRST_RESULT_WITH_WEB_SEARCHES = [0, 22]
+
+function costsMore(left, right) {
+  const a = scaled(left)
+  const b = scaled(right)
+  const scale = Math.max(a.scale, b.scale)
+  return a.digits * 10n ** BigInt(scale - a.scale) > b.digits * 10n ** BigInt(scale - b.scale)
+}
+
+const webSearchProblems = (result) =>
+  result.figures
+    .filter((figure) => figure.web_searches !== undefined)
+    .filter((figure) => costsMore(figure.web_searches.list_cost, figure.list_cost))
+    .map((figure) => `the web searches cost more than the ${figure.currency} figure that holds them`)
 
 // From integration/v0.9: a sweep's from is before its to, and the two are at most 400 days apart.
 const SWEEP_SPAN_DAYS = 400
@@ -662,11 +673,16 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const problems = []
   const rule = CASE_RULES.get(basename(path).split('.')[0])
   const documentRule = DOCUMENT_RULES.get(basename(path).split('.')[0])
-  const demotion = holdsDemotion(path)
+  const demotion = isResultFrom(path, FIRST_RESULT_WITH_DEMOTION)
+  const searches = isResultFrom(path, FIRST_RESULT_WITH_WEB_SEARCHES)
   for (const [index, instance] of instancesOf(path).entries()) {
     if (!validate(instance)) problems.push(`item ${index + 1}: ${describeErrors(validate.errors)}`)
     else if (demotion)
-      problems.push(...demotionProblems(instance).map((problem) => `item ${index + 1}: ${problem}`))
+      problems.push(
+        ...[...demotionProblems(instance), ...(searches ? webSearchProblems(instance) : [])].map(
+          (problem) => `item ${index + 1}: ${problem}`,
+        ),
+      )
     else if (contract === 'focus-row')
       problems.push(
         ...focusRowProblems(instance, requestIds).map((problem) => `item ${index + 1}: ${problem}`),
