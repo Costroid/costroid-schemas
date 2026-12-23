@@ -1,0 +1,32 @@
+{
+  "read_at": "2026-12-23T04:10:07Z",
+  "month": "2026-11",
+  "month_status": "final",
+  "readings": [
+    {
+      "resource_id": "nat-0123456789abcdef0",
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00001",
+      "quantity": "-1",
+      "unit": "Hrs",
+      "first_day": "2026-10-01"
+    },
+    {
+      "resource_id": "nat-0123456789abcdef0",
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00002",
+      "quantity": "812.4",
+      "unit": "GB",
+      "first_day": "2026-10-01"
+    }
+  ],
+  "typical": [
+    {
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00002",
+      "quantity": "640",
+      "unit": "GB",
+      "resources": 4
+    }
+  ]
+}

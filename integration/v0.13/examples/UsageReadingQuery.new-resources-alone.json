@@ -1,0 +1,9 @@
+{
+  "resources": [],
+  "typical": [
+    {
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00002"
+    }
+  ]
+}

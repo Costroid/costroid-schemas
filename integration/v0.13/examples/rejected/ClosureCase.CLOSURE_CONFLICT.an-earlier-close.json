@@ -1,0 +1,15 @@
+{
+  "description": "An earlier closed_at than the held one",
+  "held": {
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "pull_request_held_by": "nothing",
+  "request": {
+    "method": "PUT",
+    "closed_at": "2026-12-01T10:00:00Z",
+    "run_identity": "token_verified"
+  },
+  "refusal": "CLOSURE_CONFLICT",
+  "effect": null
+}

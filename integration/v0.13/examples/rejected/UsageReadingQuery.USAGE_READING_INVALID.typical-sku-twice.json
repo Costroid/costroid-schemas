@@ -1,0 +1,25 @@
+{
+  "resources": [
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-0123456789abcdef0",
+        "arn:aws:ec2:eu-central-1:111122223333:natgateway/nat-0123456789abcdef0"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001",
+        "EXAMPLE0SKU00002"
+      ]
+    }
+  ],
+  "typical": [
+    {
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00002"
+    },
+    {
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00002"
+    }
+  ]
+}

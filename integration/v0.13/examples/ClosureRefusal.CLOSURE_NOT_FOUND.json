@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "CLOSURE_NOT_FOUND",
+    "message": "This tenant holds no such closure_id."
+  }
+}

@@ -490,10 +490,26 @@ function opportunityMatchProblems({ matches }) {
   return problems
 }
 
+// From integration/v0.13: an id names one resource of a query, and an answer states a SKU of a resource once.
+const usageQueryProblems = ({ resources }) =>
+  billedResourceIdProblems({ resource_ids: resources.flatMap((resource) => resource.resource_ids) })
+
+function usageReadingProblems({ readings, typical }) {
+  const repeated = (keys) => keys.some((key, index) => keys.indexOf(key) !== index)
+  const problems = []
+  if (repeated(readings.map((r) => JSON.stringify([foldAscii(r.resource_id), r.provider, r.sku_id]))))
+    problems.push('a SKU of one resource is read twice')
+  if (repeated(typical.map((t) => JSON.stringify([t.provider, t.sku_id]))))
+    problems.push('a typical SKU is stated twice')
+  return problems
+}
+
 const DOCUMENT_RULES = new Map([
   ['SweepDocument', sweepProblems],
   ['OpportunityMatchQuery', billedResourceIdProblems],
   ['OpportunityMatchList', opportunityMatchProblems],
+  ['UsageReadingQuery', usageQueryProblems],
+  ['UsageReadingList', usageReadingProblems],
 ])
 
 function problemsWith(validate, path, contract, requestIds, schemaNamed) {
