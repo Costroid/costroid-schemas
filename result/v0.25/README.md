@@ -677,6 +677,7 @@ A reader never adds the figures of an object that states `"recording"` to a pull
 
 - An opportunity's `setting` is the name the setting has in the form the resource is written in. It was held to the form of an attribute of Terraform.
 - An opportunity and a cheaper setting can name the `construct` that makes their resource.
+- An opportunity's `change` can be of the quality `defaulted_attribute`, as a cheaper setting's could already. Such an offer had no figure.
 - `earlier` names the check runs on the same commit that a report takes a failure or the estimates from.
 - A version 0.25 object holds one of these, and the reason `past_most` only when the report states it. Any other report writes 0.24 or earlier.
 - No other field of 0.24 changes its meaning.
