@@ -25,6 +25,9 @@
     {
       "provider": "aws",
       "sku_id": "EXAMPLE0SKU00002",
+      "with_sku_ids": [
+        "EXAMPLE0SKU00001"
+      ],
       "quantity": "640",
       "unit": "GB",
       "resources": 4

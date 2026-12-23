@@ -3869,17 +3869,29 @@
           }
         }
       },
+      "BilledSkuIds": {
+        "description": "SKUs a resource holds beside the one that is counted, so that the resources compared are of one kind. A resource that the month's bill holds at any of them counts. Empty when the SKU alone says what kind of resource it is.",
+        "type": "array",
+        "maxItems": 16,
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/components/schemas/BilledSkuId"
+        }
+      },
       "UsageReadingSku": {
-        "description": "One SKU of one provider.",
+        "description": "One SKU to answer the middle quantity of, and the resources to count.",
         "type": "object",
         "additionalProperties": false,
-        "required": ["provider", "sku_id"],
+        "required": ["provider", "sku_id", "with_sku_ids"],
         "properties": {
           "provider": {
             "$ref": "#/components/schemas/BilledProvider"
           },
           "sku_id": {
             "$ref": "#/components/schemas/BilledSkuId"
+          },
+          "with_sku_ids": {
+            "$ref": "#/components/schemas/BilledSkuIds"
           }
         }
       },
@@ -3962,13 +3974,16 @@
         "description": "The middle quantity of one SKU over the resources that the bill holds for the whole month.",
         "type": "object",
         "additionalProperties": false,
-        "required": ["provider", "sku_id", "quantity", "unit", "resources"],
+        "required": ["provider", "sku_id", "with_sku_ids", "quantity", "unit", "resources"],
         "properties": {
           "provider": {
             "$ref": "#/components/schemas/BilledProvider"
           },
           "sku_id": {
             "$ref": "#/components/schemas/BilledSkuId"
+          },
+          "with_sku_ids": {
+            "$ref": "#/components/schemas/BilledSkuIds"
           },
           "quantity": {
             "$ref": "#/components/schemas/NonNegativeDecimal"

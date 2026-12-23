@@ -1064,7 +1064,13 @@ The body names resources and SKUs, [`examples/UsageReadingQuery.json`](examples/
       "sku_ids": ["EXAMPLE0SKU00001", "EXAMPLE0SKU00002"]
     }
   ],
-  "typical": [{ "provider": "aws", "sku_id": "EXAMPLE0SKU00002" }]
+  "typical": [
+    {
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00002",
+      "with_sku_ids": ["EXAMPLE0SKU00001"]
+    }
+  ]
 }
 ```
 
@@ -1097,6 +1103,7 @@ The answer is 200, [`examples/UsageReadingList.json`](examples/UsageReadingList.
     {
       "provider": "aws",
       "sku_id": "EXAMPLE0SKU00002",
+      "with_sku_ids": ["EXAMPLE0SKU00001"],
       "quantity": "640",
       "unit": "GB",
       "resources": 4
@@ -1107,10 +1114,10 @@ The answer is 200, [`examples/UsageReadingList.json`](examples/UsageReadingList.
 
 ### What a query holds
 
-| Key         | What it holds                                                                                                                                        |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resources` | 0 to 200 resources there are already: a `provider`, 1 to 4 `resource_ids` of 1 to 2048 characters each, and 1 to 64 `sku_ids` of 1 to 256 characters |
-| `typical`   | 0 to 200 SKUs, each a `provider` and a `sku_id`, to answer the middle quantity of. A sender names those of a resource that is new                    |
+| Key         | What it holds                                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resources` | 0 to 200 resources there are already: a `provider`, 1 to 4 `resource_ids` of 1 to 2048 characters each, and 1 to 64 `sku_ids` of 1 to 256 characters     |
+| `typical`   | 0 to 200 SKUs to answer the middle quantity of, each a `provider`, a `sku_id` and 0 to 16 `with_sku_ids`. A sender names those of a resource that is new |
 
 Both keys are required, and at least one of the two lists holds an entry. `provider` is `aws`, `azure` or `google`. The body is at most 1048576 bytes.
 
@@ -1151,11 +1158,13 @@ A SKU is left out when nothing fits. It is also left out when two ids of the bil
 
 ### The typical quantity
 
-For each SKU under `typical`, the platform takes every resource that the month's bill holds at it. It leaves out those with a `first_day` after the first of the month, those the query names under `resources`, and rows whose `ResourceId` is null, empty or `*`. `quantity` is the middle of their quantities, and the mean of the two in the middle when their number is even. `resources` is their number.
+One SKU can stand on resources of many kinds: data sent to the internet is one price for a gateway and for an instance. `with_sku_ids` says which kind is meant, by the SKUs such a resource is charged at too, as the hours of a gateway. An empty list means that the SKU alone says it, as the requests of a function do.
 
-A SKU with fewer than three such resources is left out, and so is one whose rows state two units. The answer never holds a single resource's quantity by its name, and none that was not asked about.
+For each entry under `typical`, the platform takes every resource that the month's bill holds at `sku_id` and, when `with_sku_ids` is not empty, at one of those too. It leaves out those with a `first_day` after the first of the month, those the query names under `resources`, and rows whose `ResourceId` is null, empty or `*`. `quantity` is the middle of their quantities, and the mean of the two in the middle when their number is even. `resources` is their number.
 
-The answer names each pair of a resource and a SKU once, and each typical SKU once.
+An entry with fewer than three such resources is left out, and so is one whose rows state two units. The answer repeats the entry's `with_sku_ids` as they were sent. The answer never holds a single resource's quantity by its name, and none that was not asked about.
+
+The answer names each pair of a resource and a SKU once, and each entry of `typical` once.
 
 ### Who reads usage
 

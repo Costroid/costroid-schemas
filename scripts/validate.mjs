@@ -499,8 +499,8 @@ function usageReadingProblems({ readings, typical }) {
   const problems = []
   if (repeated(readings.map((r) => JSON.stringify([foldAscii(r.resource_id), r.provider, r.sku_id]))))
     problems.push('a SKU of one resource is read twice')
-  if (repeated(typical.map((t) => JSON.stringify([t.provider, t.sku_id]))))
-    problems.push('a typical SKU is stated twice')
+  if (repeated(typical.map((t) => JSON.stringify([t.provider, t.sku_id, t.with_sku_ids]))))
+    problems.push('an entry of typical is stated twice')
   return problems
 }
 
