@@ -2,7 +2,7 @@
 
 How Costroid and Costroid Platform identify a tenant, authenticate, move FOCUS rows, merge facts, closures, reconciliation results and attested gateway keys, match savings opportunities to the resources a pull request changes, and report quotas. The contract is [`openapi.json`](openapi.json), OpenAPI 3.1. Both products implement it, and there is no second contract.
 
-Version 0.15 is [version 0.14](../v0.14/README.md) with two changes. A tenant that runs its own GitLab server can send rows, merge facts and closures from it, under an installation its administrator states, and a merge fact signed by that server reads `instance_verified`, under [From a GitLab the tenant runs](#from-a-gitlab-the-tenant-runs). A job on GitLab.com can send its own ID token with a closure and a sweep too, under [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom). The rows stay [`focus-row/v0.13`](../../focus-row/v0.13/README.md) with the tag set [`tags/v0.8`](../../tags/v0.8/README.md), on FOCUS 1.5. [Changes from 0.14](#changes-from-014) lists the change and its reason.
+Version 0.15 is [version 0.14](../v0.14/README.md) with two changes. A tenant that runs its own GitLab server can send rows, merge facts and closures from it, under an installation its administrator states, and a merge fact signed by that server reads `instance_verified`, under [From a GitLab the tenant runs](#from-a-gitlab-the-tenant-runs). A job on GitLab.com can send its own ID token with a closure and a sweep too, under [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom). The rows stay [`focus-row/v0.13`](../../focus-row/v0.13/README.md) with the tag set [`tags/v0.8`](../../tags/v0.8/README.md), on FOCUS 1.5. [Changes from 0.14](#changes-from-014) lists them and the reasons.
 
 All names and figures in `examples/` are synthetic.
 
@@ -1045,7 +1045,7 @@ A missing merge fact means only that none was sent. A missing closure would read
 
 A sender sends it after every closure and withdrawal of the span was stored, and never otherwise. A closure the platform answered `CLOSURE_MERGED` or `CLOSURE_NOT_FOUND` counts as sent. If a sender stopped reading the host before it reached `from`, it sends the sweep with the oldest instant it reached as `from`, so the statement stays true and covers less.
 
-From GitHub Actions the sweep id is `<repository_id>-<run_id>-<run_attempt>`. From GitLab.com it is `gitlab-<project_id>-<pipeline_id>-<job_id>`, because GitLab gives a job that runs again an id of its own and no attempt. The same document under the same `sweep_id` answers 200 and changes nothing, unless it is `token_verified` over an `unverified` one, which replaces it with 201. Another document under the same `sweep_id` answers 409 `SWEEP_CONFLICT`. The run token is read as on a closure, and a sweep is graded the same way.
+From GitHub Actions the sweep id is `<repository_id>-<run_id>-<run_attempt>`. From GitLab.com it is `gitlab-<project_id>-<pipeline_id>-<job_id>`, because GitLab gives a job that runs again an id of its own and no attempt. From a tenant's own GitLab the first 12 hexadecimal digits of the SHA-256 of the host stand before the project, as in its merge id. The same document under the same `sweep_id` answers 200 and changes nothing, unless it is `token_verified` over an `unverified` one, which replaces it with 201. Another document under the same `sweep_id` answers 409 `SWEEP_CONFLICT`. The run token is read as on a closure, and a sweep is graded the same way.
 
 ### How a reader reads closures
 

@@ -6018,7 +6018,7 @@
         }
       },
       "SweepId": {
-        "description": "Chosen by the sender and unique within the tenant. From GitHub Actions it is repository_id, run_id and run_attempt joined by hyphens. From GitLab.com it is gitlab, project_id, pipeline_id and job_id.",
+        "description": "Chosen by the sender and unique within the tenant. From GitHub Actions it is repository_id, run_id and run_attempt joined by hyphens. From GitLab.com it is gitlab, project_id, pipeline_id and job_id. From a tenant's own GitLab the digits that stand for its host follow gitlab.",
         "type": "string",
         "pattern": "^[A-Za-z0-9._-]{1,128}$"
       },
