@@ -1755,7 +1755,7 @@
             }
           },
           "400": {
-            "description": "TOOL_INPUT_INVALID: the estimate id in the path is malformed, or Costroid-Installation-Id is missing or malformed, or Costroid-Run-Token is malformed.",
+            "description": "TOOL_INPUT_INVALID: the estimate id in the path is malformed, or Costroid-Installation-Id is missing or malformed, including when a Costroid-Run-Token is sent without it.",
             "content": {
               "application/json": {
                 "schema": {
