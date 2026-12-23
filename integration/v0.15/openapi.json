@@ -1041,7 +1041,7 @@
         "operationId": "putClosure",
         "tags": ["Closures"],
         "summary": "Send the fact that one pull request closed without a merge",
-        "description": "Requires the merges:write scope. The body states that this pull request of this repository closed without a merge at this instant, and holds no other key. The tenant comes from the token and never from the body. A run token whose ref_type is branch, whose ref begins refs/heads/ and whose ref_protected is the string true stores the statement as token_verified, with the token's ref; any other verified run token, or none, stores it as unverified, with ref null. sha is not read. A pull request holds one closure. Under the same closure_id, a later closed_at of the same grade or higher replaces the held closure, because the pull request was reopened and closed again, and a token_verified document replaces an unverified one with the same closed_at. The same document in any other case answers 200 and changes nothing. Every other second document answers 409 CLOSURE_CONFLICT, and a pull request that holds a merge fact answers 409 CLOSURE_MERGED. The platform compares parsed values, never bytes. A refusal stores nothing. README.md, section The closure, states the rules.",
+        "description": "Requires the merges:write scope. The body states that this pull request of this repository closed without a merge at this instant, and holds no other key. The tenant comes from the token and never from the body. A run token whose ref_type is branch, whose ref begins refs/heads/ and whose ref_protected is the string true stores the statement as token_verified, with the token's ref; any other verified run token, or none, stores it as unverified, with ref null. sha is not read. A run token from GitLab.com is read by its ref_path, ref_protected and pipeline_source in place of GitHub's, under GitLabClosureRunTokenClaims. A pull request holds one closure. Under the same closure_id, a later closed_at of the same grade or higher replaces the held closure, because the pull request was reopened and closed again, and a token_verified document replaces an unverified one with the same closed_at. The same document in any other case answers 200 and changes nothing. Every other second document answers 409 CLOSURE_CONFLICT, and a pull request that holds a merge fact answers 409 CLOSURE_MERGED. The platform compares parsed values, never bytes. A refusal stores nothing. README.md, section The closure, states the rules.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ClosureInstallationHeader"
@@ -1194,7 +1194,7 @@
             }
           },
           "503": {
-            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: The issuer's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/RetryAfter"
@@ -1333,7 +1333,7 @@
             }
           },
           "503": {
-            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: The issuer's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/RetryAfter"
@@ -1432,7 +1432,7 @@
         "operationId": "putSweep",
         "tags": ["Closures"],
         "summary": "State that every closure of a span has been sent",
-        "description": "Requires the merges:write scope. The body states that every pull request of this repository that closed without a merge from from, included, to to, excluded, has been sent, and every one reopened in that time withdrawn. A sender sends it only after each of those statements was stored. A run token whose ref_type is branch, whose ref begins refs/heads/ and whose ref_protected is the string true stores the statement as token_verified, with the token's ref; any other verified run token, or none, stores it as unverified, with ref null. sha is not read. The same document under the same sweep_id answers 200 and changes nothing, unless it is token_verified over an unverified one, which replaces it. Another document under the same sweep_id answers 409 SWEEP_CONFLICT. A refusal stores nothing. README.md, section The sweep, states the rules.",
+        "description": "Requires the merges:write scope. The body states that every pull request of this repository that closed without a merge from from, included, to to, excluded, has been sent, and every one reopened in that time withdrawn. A sender sends it only after each of those statements was stored. A run token whose ref_type is branch, whose ref begins refs/heads/ and whose ref_protected is the string true stores the statement as token_verified, with the token's ref; any other verified run token, or none, stores it as unverified, with ref null. sha is not read. A run token from GitLab.com is read by its ref_path, ref_protected and pipeline_source in place of GitHub's, under GitLabClosureRunTokenClaims. The same document under the same sweep_id answers 200 and changes nothing, unless it is token_verified over an unverified one, which replaces it. Another document under the same sweep_id answers 409 SWEEP_CONFLICT. A refusal stores nothing. README.md, section The sweep, states the rules.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ClosureInstallationHeader"
@@ -1581,7 +1581,7 @@
             }
           },
           "503": {
-            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: GitHub's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: The issuer's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/RetryAfter"
@@ -2647,7 +2647,7 @@
         "name": "Costroid-Run-Token",
         "in": "header",
         "required": false,
-        "description": "The sending job's own GitHub Actions ID token, minted with this tenant's rows audience, as on a merge fact. The platform reads its ref, ref_type and ref_protected, and not its sha. Without it the statement is stored as unverified. The platform never stores or logs it. README.md, section The closure, states the rules.",
+        "description": "The sending job's own ID token, from GitHub Actions or GitLab.com, minted with this tenant's rows audience, as on a merge fact. From GitHub Actions the platform reads its ref, ref_type and ref_protected, from GitLab.com the claims of GitLabClosureRunTokenClaims, and from neither its sha. Without it the statement is stored as unverified. The platform never stores or logs it. README.md, section The closure, states the rules.",
         "schema": {
           "$ref": "#/components/schemas/CompactJws"
         }
@@ -4353,7 +4353,7 @@
         }
       },
       "GitLabMergeRunTokenClaims": {
-        "description": "The decoded payload of a run token from GitLab.com, which PUT /merges/{merge_id} alone takes. Other claims are ignored and not stored. The fact's repo is checked against gitlab.com/ and project_path, lower-cased whole. A token whose sha is not merge_commit_sha, whose ref_type is not branch, whose ref_path does not begin refs/heads/, whose ref_protected is neither the string true nor the boolean true, or whose pipeline_source is not push, or that lacks any of the five, stores the fact as unverified. A claim of another type fails verification, but for ref_protected.",
+        "description": "The decoded payload of a run token from GitLab.com, on PUT /merges/{merge_id}. Other claims are ignored and not stored. The fact's repo is checked against gitlab.com/ and project_path, lower-cased whole. A token whose sha is not merge_commit_sha, whose ref_type is not branch, whose ref_path does not begin refs/heads/, whose ref_protected is neither the string true nor the boolean true, or whose pipeline_source is not push, or that lacks any of the five, stores the fact as unverified. A claim of another type fails verification, but for ref_protected.",
         "type": "object",
         "required": ["iss", "aud", "iat", "exp", "namespace_id", "project_path"],
         "properties": {
@@ -4387,6 +4387,55 @@
           },
           "ref_path": {
             "description": "The full ref the job is for. A token_verified fact stores it as its ref.",
+            "type": "string"
+          },
+          "ref_protected": {
+            "description": "Whether the ref is protected. The string true and the boolean true say that it is, and any other value, of any type, that it is not."
+          },
+          "pipeline_source": {
+            "description": "What started the pipeline.",
+            "type": "string"
+          }
+        }
+      },
+      "GitLabClosureRunTokenClaims": {
+        "description": "The decoded payload of a run token from GitLab.com on PUT and DELETE /closures/{closure_id} and PUT /sweeps/{sweep_id}. Other claims are ignored and not stored, sha among them. The statement's repo is checked against gitlab.com/ and project_path, lower-cased whole. A token whose ref_type is not branch, whose ref_path does not begin refs/heads/, whose ref_protected is neither the string true nor the boolean true, or whose pipeline_source is not push, schedule or web, or that lacks any of the four, stores the statement as unverified. A claim of another type fails verification, but for ref_protected.",
+        "type": "object",
+        "required": [
+          "iss",
+          "aud",
+          "iat",
+          "exp",
+          "namespace_id",
+          "project_path"
+        ],
+        "properties": {
+          "iss": {
+            "const": "https://gitlab.com"
+          },
+          "aud": {
+            "$ref": "#/components/schemas/RunAudience"
+          },
+          "iat": {
+            "$ref": "#/components/schemas/UnixTime"
+          },
+          "exp": {
+            "$ref": "#/components/schemas/UnixTime"
+          },
+          "namespace_id": {
+            "$ref": "#/components/schemas/NumericId"
+          },
+          "project_path": {
+            "description": "The project's path with its groups, as GitLab signed it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "ref_type": {
+            "description": "branch or tag.",
+            "type": "string"
+          },
+          "ref_path": {
+            "description": "The full ref the job is for. A token_verified closure or sweep stores it as its ref.",
             "type": "string"
           },
           "ref_protected": {
@@ -4547,6 +4596,74 @@
           "properties": {
             "gitlab_instance": false,
             "key_id": false
+          }
+        }
+      },
+      "ClosureRunCase": {
+        "description": "A test vector, never a wire shape: what a closure or a sweep sees once the run token's signature, window and audience verify, or with no run token, and what it must answer. A withdrawal is read as a closure, with the stored closure's repo. owner_id is the owner of the installation, as in MergeRunCase. An implementation runs these files.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "installation_id",
+          "owner_id",
+          "claims",
+          "statement",
+          "repo",
+          "refusal",
+          "run_identity",
+          "ref"
+        ],
+        "properties": {
+          "installation_id": {
+            "$ref": "#/components/schemas/InstallationId"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NumericId"
+              },
+              {
+                "$ref": "#/components/schemas/GitLabHost"
+              }
+            ]
+          },
+          "claims": {
+            "description": "The payload as the issuer signed it, well formed or not. Null for a request without the header.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "statement": {
+            "enum": [
+              "closure",
+              "sweep"
+            ]
+          },
+          "repo": {
+            "$ref": "#/components/schemas/Repo"
+          },
+          "refusal": {
+            "enum": [
+              "RUN_TOKEN_INVALID",
+              "RUN_TOKEN_OWNER_MISMATCH",
+              "CLOSURE_IDENTITY_MISMATCH",
+              "SWEEP_IDENTITY_MISMATCH",
+              null
+            ]
+          },
+          "run_identity": {
+            "enum": [
+              "token_verified",
+              "unverified",
+              null
+            ]
+          },
+          "ref": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -5804,7 +5921,7 @@
         }
       },
       "ClosureId": {
-        "description": "Chosen by the sender and unique within the tenant. From GitHub Actions it is repository_id and the pull request's number joined by a hyphen, the form a merge id has.",
+        "description": "Chosen by the sender and unique within the tenant. From GitHub Actions it is repository_id and the pull request's number joined by a hyphen, the form a merge id has. From GitLab.com it is gitlab, project_id and the merge request's number.",
         "type": "string",
         "pattern": "^[A-Za-z0-9._-]{1,128}$"
       },
@@ -5827,7 +5944,7 @@
         }
       },
       "ClosureRunIdentity": {
-        "description": "token_verified: a run token verified, its ref_type is branch, its ref begins refs/heads/ and its ref_protected is the string true. unverified: any other request. No commit belongs to a close, so sha is not read.",
+        "description": "token_verified: a run token verified, its ref_type is branch, its ref begins refs/heads/ and its ref_protected is the string true, or a run token from GitLab.com meets the same by the claims of GitLabClosureRunTokenClaims. unverified: any other request. No commit belongs to a close, so sha is not read.",
         "enum": ["token_verified", "unverified"]
       },
       "Closure": {
@@ -5852,7 +5969,7 @@
             "$ref": "#/components/schemas/ClosureRunIdentity"
           },
           "ref": {
-            "description": "The branch from the run token's ref claim, never from the document. Null when unverified.",
+            "description": "The branch from the run token's ref claim, or from GitLab.com its ref_path, never from the document. Null when unverified.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BranchRef"
@@ -5901,7 +6018,7 @@
         }
       },
       "SweepId": {
-        "description": "Chosen by the sender and unique within the tenant. From GitHub Actions it is repository_id, run_id and run_attempt joined by hyphens.",
+        "description": "Chosen by the sender and unique within the tenant. From GitHub Actions it is repository_id, run_id and run_attempt joined by hyphens. From GitLab.com it is gitlab, project_id, pipeline_id and job_id.",
         "type": "string",
         "pattern": "^[A-Za-z0-9._-]{1,128}$"
       },
@@ -5946,7 +6063,7 @@
             "$ref": "#/components/schemas/ClosureRunIdentity"
           },
           "ref": {
-            "description": "The branch from the run token's ref claim, never from the document. Null when unverified.",
+            "description": "The branch from the run token's ref claim, or from GitLab.com its ref_path, never from the document. Null when unverified.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BranchRef"

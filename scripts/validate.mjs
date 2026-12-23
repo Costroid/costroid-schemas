@@ -595,15 +595,56 @@ function mergeRunAnswer(vector, schemaNamed) {
   return proven ? { refusal: null, run_identity: issuer.verified ?? 'token_verified', ref } : unverified
 }
 
-function mergeRunProblems(vector, schemaNamed) {
-  const answer = mergeRunAnswer(vector, schemaNamed)
-  return Object.entries(answer)
-    .filter(([key, value]) => vector[key] !== value)
-    .map(([key, value]) => `the rules answer ${key} ${value}, the example states ${vector[key]}`)
+// From integration/v0.15: the same for a closure and a sweep, which name no commit and which a schedule and a
+// start by hand send as a push does.
+const CLOSURE_ISSUERS = new Map([
+  [
+    GITHUB_ISSUER,
+    { ...MERGE_ISSUERS.get(GITHUB_ISSUER), schema: 'RunTokenClaims', strings: ['ref', 'ref_type', 'ref_protected'] },
+  ],
+  [
+    'https://gitlab.com',
+    {
+      ...MERGE_ISSUERS.get('https://gitlab.com'),
+      schema: 'GitLabClosureRunTokenClaims',
+      strings: [],
+      reviewed: (claims) =>
+        [true, 'true'].includes(claims.ref_protected) &&
+        ['push', 'schedule', 'web'].includes(claims.pipeline_source),
+    },
+  ],
+])
+
+function closureRunAnswer(vector, schemaNamed) {
+  const { installation_id: installation, owner_id: owner, claims, statement, repo } = vector
+  const refused = (refusal) => ({ refusal, run_identity: null, ref: null })
+  const unverified = { refusal: null, run_identity: 'unverified', ref: null }
+  if (claims === null) return unverified
+  const kind = installation.split(':')[0]
+  if (kind === 'gitlab-instance') return refused('RUN_TOKEN_OWNER_MISMATCH')
+  const issuer = CLOSURE_ISSUERS.get(claims.iss)
+  if (
+    issuer === undefined ||
+    !schemaNamed(issuer.schema)(claims) ||
+    issuer.strings.some((name) => claims[name] !== undefined && typeof claims[name] !== 'string')
+  )
+    return refused('RUN_TOKEN_INVALID')
+  if (!issuer.kinds.includes(kind) || claims[issuer.owner] !== owner) return refused('RUN_TOKEN_OWNER_MISMATCH')
+  if (`${issuer.host}/${claims[issuer.repository]}`.toLowerCase() !== repo)
+    return refused(`${statement.toUpperCase()}_IDENTITY_MISMATCH`)
+  const ref = claims[issuer.ref]
+  const proven = claims.ref_type === 'branch' && /^refs\/heads\/./.test(ref ?? '') && issuer.reviewed(claims)
+  return proven ? { refusal: null, run_identity: 'token_verified', ref } : unverified
 }
 
+const runProblems = (answered) => (vector, schemaNamed) =>
+  Object.entries(answered(vector, schemaNamed))
+    .filter(([key, value]) => vector[key] !== value)
+    .map(([key, value]) => `the rules answer ${key} ${value}, the example states ${vector[key]}`)
+
 const DOCUMENT_RULES = new Map([
-  ['MergeRunCase', mergeRunProblems],
+  ['MergeRunCase', runProblems(mergeRunAnswer)],
+  ['ClosureRunCase', runProblems(closureRunAnswer)],
   ['SweepDocument', sweepProblems],
   ['OpportunityMatchQuery', billedResourceIdProblems],
   ['OpportunityMatchList', opportunityMatchProblems],

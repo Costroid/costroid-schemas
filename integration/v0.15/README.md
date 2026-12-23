@@ -2,7 +2,7 @@
 
 How Costroid and Costroid Platform identify a tenant, authenticate, move FOCUS rows, merge facts, closures, reconciliation results and attested gateway keys, match savings opportunities to the resources a pull request changes, and report quotas. The contract is [`openapi.json`](openapi.json), OpenAPI 3.1. Both products implement it, and there is no second contract.
 
-Version 0.15 is [version 0.14](../v0.14/README.md) with one change. A tenant that runs its own GitLab server can send rows, merge facts and closures from it, under an installation its administrator states, and a merge fact signed by that server reads `instance_verified`, under [From a GitLab the tenant runs](#from-a-gitlab-the-tenant-runs). The rows stay [`focus-row/v0.13`](../../focus-row/v0.13/README.md) with the tag set [`tags/v0.8`](../../tags/v0.8/README.md), on FOCUS 1.5. [Changes from 0.14](#changes-from-014) lists the change and its reason.
+Version 0.15 is [version 0.14](../v0.14/README.md) with two changes. A tenant that runs its own GitLab server can send rows, merge facts and closures from it, under an installation its administrator states, and a merge fact signed by that server reads `instance_verified`, under [From a GitLab the tenant runs](#from-a-gitlab-the-tenant-runs). A job on GitLab.com can send its own ID token with a closure and a sweep too, under [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom). The rows stay [`focus-row/v0.13`](../../focus-row/v0.13/README.md) with the tag set [`tags/v0.8`](../../tags/v0.8/README.md), on FOCUS 1.5. [Changes from 0.14](#changes-from-014) lists the change and its reason.
 
 All names and figures in `examples/` are synthetic.
 
@@ -34,7 +34,7 @@ A sender asks `GET /identity` and sends by the newest version both sides speak.
 
 | Sender | Platform | What happens                                                                                                                                                                                          |
 | ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.15   | 0.14     | `GET /identity` of version 0.15 answers 404 `NOT_FOUND`, so the sender goes by version 0.14. A `gitlab-instance:` id is malformed there, so a job on a tenant's own GitLab sends nothing and says why |
+| 0.15   | 0.14     | `GET /identity` of version 0.15 answers 404 `NOT_FOUND`, so the sender goes by version 0.14. A `gitlab-instance:` id is malformed there, so a job on a tenant's own GitLab sends nothing and says why. A GitLab.com job sends its closures and its sweep without a run token, because that version refuses GitLab's there, and they read `unverified` |
 | 0.15   | 0.13     | The same, by version 0.13. A GitLab.com job sends its merge facts without a run token, because that version refuses GitLab's, and they read `unverified`                                              |
 | 0.14   | 0.15     | Everything is read as version 0.14 says. A `gitlab-instance:` id is malformed, and `GET /identity` leaves such an installation out                                                                    |
 | 0.15   | 0.15     | Every rule below applies                                                                                                                                                                              |
@@ -255,7 +255,7 @@ This token authenticates one product to the other. It says which tenant sends, n
 
 ## The run token
 
-A CI job that sends rows also sends its own ID token in `Costroid-Run-Token`. The integration token says which tenant the rows are for. The run token says which run sent them, and on a `pull_request` run which pull request. A job on GitLab.com sends one with a merge fact alone, under [From GitLab.com](#from-gitlabcom), and the rest of this section is about GitHub Actions.
+A CI job that sends rows also sends its own ID token in `Costroid-Run-Token`. The integration token says which tenant the rows are for. The run token says which run sent them, and on a `pull_request` run which pull request. A job on GitLab.com sends one with a merge fact, a closure and a sweep alone, under [From GitLab.com](#from-gitlabcom) and [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom), and the rest of this section is about GitHub Actions.
 
 The job asks GitHub Actions for an ID token with the audience `https://app.costroid.com/tenants/<tenant_id>/rows`, under `id-token: write` ([OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc), retrieved 2026-11-01). The audience ends in `/rows`, so a run token never passes as a CI proof, and a CI proof never passes as a run token.
 
@@ -285,7 +285,7 @@ Recorded GitHub Actions runs 45108986156, 45109004242 and 45109345722 (2026-11-2
 
 The owner of a `github-owner:` installation is its number. The owner of a `github:` installation is the account the App is installed on, the `owner_id` its binding stored. The two synchronous checks run before the body is stored. The row checks run on ingest, so their codes arrive in `GET /exports/{batch_id}`, and a batch that fails them stores no row.
 
-`PUT /merges/{merge_id}` is the one path that takes a run token from GitLab, GitLab.com or a tenant's own. Every other path refuses one: `RUN_TOKEN_OWNER_MISMATCH` under a `gitlab-namespace:` or a `gitlab-instance:` installation, whose kind alone decides it there, and `RUN_TOKEN_INVALID` under any other. So a GitLab job sends its rows without the header, and they stay `unverified`. GitLab's token names no merge request, so it could prove the pipeline of a row and not the merge request the row is filed under.
+`PUT /merges/{merge_id}` takes a run token from GitLab, GitLab.com or a tenant's own. `PUT` and `DELETE /closures/{closure_id}` and `PUT /sweeps/{sweep_id}` take one from GitLab.com, and under a `gitlab-instance:` installation answer every run token `RUN_TOKEN_OWNER_MISMATCH`. Every other path refuses one of either: `RUN_TOKEN_OWNER_MISMATCH` under a `gitlab-namespace:` or a `gitlab-instance:` installation, whose kind alone decides it there, and `RUN_TOKEN_INVALID` under any other. So a GitLab job sends its rows without the header, and they stay `unverified`. GitLab's token names no merge request, so it could prove the pipeline of a row and not the merge request the row is filed under.
 
 ### The pull request
 
@@ -700,7 +700,7 @@ No rule of this contract proves these, and a reader never states them.
 - The head commit of a row that is not `exact`. A `pull_request` token names the merge commit, as run 45108986156 read it, so the head stays the sender's statement.
 - That an environment's protection rules hold. GitHub's token does not state them ([OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc), retrieved 2026-11-23).
 - That a protected branch's code is honest. A writer who can push to it, or bypass its rules, can attest anything, as for merge facts.
-- Any grade above `unattributed` for a row from GitLab. Its token names no merge request, and this contract takes it with a merge fact alone.
+- Any grade above `unattributed` for a row from GitLab. Its token names no merge request, and this contract takes it with a merge fact, a closure and a sweep alone.
 - What another ledger's `exact` means here. A service the tenant runs states the tenant's own reading, as a self-hosted App attestation does.
 
 ## The merge fact
@@ -942,7 +942,7 @@ A reader joins a closure to rows as it joins a merge fact. No other key is read 
 
 ### The id and idempotence
 
-From GitHub Actions the closure id is `<repository_id>-<pull_request>`, for example `903114-1483`, the form a merge id has. Another sender chooses an id unique within the tenant. A pull request holds one closure.
+From GitHub Actions the closure id is `<repository_id>-<pull_request>`, for example `903114-1483`, the form a merge id has. From GitLab.com it is `gitlab-<project_id>-<merge request>`, for example `gitlab-61200345-321`, as its merge id is, and from a tenant's own GitLab the host stands in it as it does there. Another sender chooses an id unique within the tenant. A pull request holds one closure.
 
 | Request                                                                                                 | Effect                                                           |
 | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -986,6 +986,21 @@ A run on a schedule is graded by the same table as a run on a push. This contrac
 
 On `DELETE` the repository compared is the stored closure's.
 
+#### A closure and a sweep from GitLab.com
+
+A job on GitLab.com sends its own ID token with a closure, a withdrawal and a sweep. The platform verifies it as [From GitLab.com](#from-gitlabcom) says for a merge fact, under a `gitlab-namespace:` installation, and the table above holds with the claims read there in place of GitHub's, with two differences:
+
+- `sha` is not read, as it is not read from GitHub.
+- `pipeline_source` is `push`, `schedule` or `web`, a pipeline somebody started on GitLab's own page. Any other verified token stores the statement as `unverified`.
+
+So a statement is `token_verified` when `ref_type` is `branch`, `ref_path` begins `refs/heads/`, `ref_protected` is `"true"` or `true`, and `pipeline_source` is one of the three, and its `ref` is `ref_path`. `namespace_id` of another number than the installation's answers `RUN_TOKEN_OWNER_MISMATCH`, and a `repo` that is not `gitlab.com/` and `project_path`, lower-cased whole, answers `CLOSURE_IDENTITY_MISMATCH`, or `SWEEP_IDENTITY_MISMATCH` on a sweep. [`examples/GitLabClosureRunTokenClaims.json`](examples/GitLabClosureRunTokenClaims.json) is such a token.
+
+A merge fact holds to `push` alone, because its token must name the pushed commit. A closure names no commit, and each of the three starts the file of the protected branch itself, which a person who may push to that branch, or run pipelines on it, chose. The pipeline of a merge request runs the file of its source branch, so its token never verifies a closure of its own merge request.
+
+A closure or a sweep from a tenant's own GitLab goes without a run token in this version, and reads `unverified`.
+
+`examples/ClosureRunCase.*.json` and `examples/rejected/ClosureRunCase.*.json` are test vectors for the run token of a closure and a sweep, from both hosts, as `MergeRunCase` is for a merge fact. `scripts/validate.mjs` runs them. An implementation runs the same files.
+
 A `token_verified` closure proves that a run of this repository, on a protected branch, sent it. It proves nothing about which pull request closed, when, or that it did not merge. The sender reads all three from the host, and the platform does not check them. That is less than a `token_verified` merge fact proves, which also names its commit.
 
 ### Refusals
@@ -1006,7 +1021,7 @@ A request is refused before anything is stored or removed.
 | `CLOSURE_HELD`                        | 409    | A `token_verified` closure is withdrawn only under a run token that would store one                      |
 | `CLOSURE_IDENTITY_MISMATCH`           | 422    | A verified run token names another repository than `repo`, compared in lower case                        |
 | `CLOSURE_INVALID`                     | 422    | A key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object |
-| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | GitHub's key set cannot be read. Retry inside the run token's window                                     |
+| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | The issuer's key set cannot be read. Retry inside the run token's window                                 |
 
 `CLOSURE_INVALID` answers `"A key is missing, unknown or of the wrong form."`, [`examples/ClosureRefusal.CLOSURE_INVALID.json`](examples/ClosureRefusal.CLOSURE_INVALID.json), for every one of its causes.
 
@@ -1030,7 +1045,7 @@ A missing merge fact means only that none was sent. A missing closure would read
 
 A sender sends it after every closure and withdrawal of the span was stored, and never otherwise. A closure the platform answered `CLOSURE_MERGED` or `CLOSURE_NOT_FOUND` counts as sent. If a sender stopped reading the host before it reached `from`, it sends the sweep with the oldest instant it reached as `from`, so the statement stays true and covers less.
 
-From GitHub Actions the sweep id is `<repository_id>-<run_id>-<run_attempt>`. The same document under the same `sweep_id` answers 200 and changes nothing, unless it is `token_verified` over an `unverified` one, which replaces it with 201. Another document under the same `sweep_id` answers 409 `SWEEP_CONFLICT`. The run token is read as on a closure, and a sweep is graded the same way.
+From GitHub Actions the sweep id is `<repository_id>-<run_id>-<run_attempt>`. From GitLab.com it is `gitlab-<project_id>-<pipeline_id>-<job_id>`, because GitLab gives a job that runs again an id of its own and no attempt. The same document under the same `sweep_id` answers 200 and changes nothing, unless it is `token_verified` over an `unverified` one, which replaces it with 201. Another document under the same `sweep_id` answers 409 `SWEEP_CONFLICT`. The run token is read as on a closure, and a sweep is graded the same way.
 
 ### How a reader reads closures
 
@@ -1050,7 +1065,7 @@ A reader counts a pull request as closed without a merge in a span when it holds
 | `SWEEP_CONFLICT`                      | 409    | The sweep id holds a different document                                                                                                                                      |
 | `SWEEP_IDENTITY_MISMATCH`             | 422    | A verified run token names another repository than `repo`, compared in lower case                                                                                            |
 | `SWEEP_INVALID`                       | 422    | A key is missing, unknown or of the wrong form, `from` is not before `to`, the two are more than 400 days apart, or `to` is more than 300 seconds after the platform's clock |
-| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | GitHub's key set cannot be read. Retry inside the run token's window                                                                                                         |
+| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | The issuer's key set cannot be read. Retry inside the run token's window                                                                                                     |
 
 `PUT` answers one 400, `TOOL_INPUT_INVALID`, `"The sweep id in the path is malformed, or Costroid-Installation-Id is missing or malformed, including when a Costroid-Run-Token is sent without it."`, [`examples/Error.sweep-write-input.json`](examples/Error.sweep-write-input.json). `GET` answers `"The sweep id in the path is malformed."`, [`examples/Error.sweep-read-input.json`](examples/Error.sweep-read-input.json).
 
@@ -1106,7 +1121,7 @@ The answer holds no amount and no currency key, so a CI token never becomes one 
 
 ### Who asks
 
-The token needs `opportunities:read`. No installation and no run token is read on this path, because a run token from GitLab is taken with a merge fact alone and the answer holds no figure. The token names the tenant, as everywhere.
+The token needs `opportunities:read`. No installation and no run token is read on this path, because a run token from GitLab is taken with a merge fact, a closure and a sweep alone and the answer holds no figure. The token names the tenant, as everywhere.
 
 A sender's own check never fails on this answer or on its absence.
 
@@ -1420,6 +1435,8 @@ A refused export answers 429 with `Retry-After` and an error code named after th
 - New: the refusal `INSTALLATION_STATED`, on `PUT` and `DELETE /installations/{installation_id}`.
 - New: the grade `instance_verified` of a merge fact, the refusal `RUN_TOKEN_KEY_UNKNOWN` and the claims of [From a GitLab the tenant runs](#from-a-gitlab-the-tenant-runs). A closure and a sweep keep their two grades.
 - `examples/MergeRunCase.*.json` cover the third issuer.
+- `PUT` and `DELETE /closures/{closure_id}` and `PUT /sweeps/{sweep_id}` take a run token from GitLab.com, under [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom). Every closure and sweep from GitLab read `unverified`, though its merge fact did not. Their `INSTALLATION_PROOF_KEYS_UNAVAILABLE` can now be about GitLab's keys.
+- `examples/ClosureRunCase.*.json` are test vectors for the run token on those paths.
 - Nothing else changes. Every other path, scope, refusal and limit is as version 0.14 has it, and a run token from GitLab is refused on each.
 
 ## Changes from 0.13
