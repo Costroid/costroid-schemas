@@ -1151,8 +1151,10 @@ For each SKU of each resource, the quantity is the sum of `PricingQuantity` over
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `resource_id` | The id that the bill's id fits, spelled as it was sent. Where two of a resource fit, the first that was sent          |
 | `quantity`    | The sum                                                                                                               |
-| `unit`        | The rows' `PricingUnit`, as the bill writes it                                                                        |
+| `unit`        | The rows' unit as the bill writes it: `PricingUnit`, and for `azure` `x_PricingUnitDescription`                       |
 | `first_day`   | The first day, in the month or the month before it, on which the bill holds a `Usage` row of the resource, at any SKU |
+
+Azure prices some meters by a block of many units, and its `PricingQuantity` counts blocks. Its `PricingUnit` can leave the block out and `x_PricingUnitDescription` states it, as `10K` or `100 Hours` ([FOCUS cost and usage details file schema](https://learn.microsoft.com/azure/cost-management-billing/dataset-schema/cost-usage-details-focus), retrieved 2026-12-23): [`examples/UsageReadingList.a-block-of-operations.json`](examples/UsageReadingList.a-block-of-operations.json). A sender compares the unit with its price's before it reads the quantity.
 
 A resource with a `first_day` after the first of `month` was there for a part of it. The reading states what the bill holds, and a sender does not take it for a month's use: [`examples/UsageReadingList.a-resource-that-began-in-the-month.json`](examples/UsageReadingList.a-resource-that-began-in-the-month.json).
 

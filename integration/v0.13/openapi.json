@@ -3994,7 +3994,7 @@
             "$ref": "#/components/schemas/NonNegativeDecimal"
           },
           "unit": {
-            "description": "The rows' PricingUnit, as the bill writes it.",
+            "description": "The rows' unit as the bill writes it: PricingUnit, and for azure x_PricingUnitDescription, which states the block a quantity counts, as 10K.",
             "type": "string",
             "minLength": 1,
             "maxLength": 128
