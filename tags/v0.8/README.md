@@ -201,7 +201,7 @@ An estimate has one row for each priced part of each resource. Three tags say in
 | `costroid/monthly_change` | The first of a resource's rows             | The change in the resource's monthly list cost, as in `240.00` or `-32.85`, in the row's `BillingCurrency` |
 | `costroid/project`        | Every row, when the caller names a project | The project whose plan was priced, as in `network`                                             |
 
-`costroid/monthly_change` is the resource's monthly cost after the change minus its cost before, over all its parts. The other rows of the resource leave it out, so a reader takes it from the one row that has it and never adds it to `ListCost`. A resource the change removes has one row, whose `ListCost` is 0 and whose change is below zero. A part with a price on one side of the change alone is left out, because nobody knows what the change does to its cost.
+`costroid/monthly_change` is the resource's monthly cost after the change minus its cost before, over the parts that have a price. A part with no price, or with a price on one side of the change alone, is left out, because nobody knows what the change does to its cost. The other rows of the resource leave it out, so a reader takes it from the one row that has it and never adds it to `ListCost`. A resource the change removes has one row, whose `ListCost` is 0 and whose change is below zero.
 
 A resource is its address within its project. One address in two projects is two resources, and so is one address in two estimates that name no project.
 

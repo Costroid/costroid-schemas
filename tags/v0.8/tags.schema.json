@@ -95,7 +95,7 @@
       "pattern": "^[A-Za-z0-9 .,:;()'=_/+?#\\[\\]\"-]{1,256}$"
     },
     "costroid/monthly_change": {
-      "description": "On the first of a resource's rows: what the change adds to the resource's monthly list cost, below zero when it takes away, in the row's BillingCurrency. A part with a price on one side of the change alone is left out. Has no OpenTelemetry attribute.",
+      "description": "On the first of a resource's rows: the resource's monthly list cost after the change minus its cost before, over the parts that have a price, in the row's BillingCurrency. Below zero when the change takes away. A part with no price, or with a price on one side of the change alone, is left out, because nobody knows what the change does to its cost. Has no OpenTelemetry attribute.",
       "type": "string",
       "pattern": "^-?[0-9]{1,26}(\\.[0-9]{1,12})?$"
     },
