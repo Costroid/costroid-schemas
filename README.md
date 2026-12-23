@@ -4,6 +4,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 
 | Contract                                         | What it fixes                                                                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| [`tags/v0.10`](tags/v0.10/README.md)             | The same tags, with the change to a resource's monthly cost stated at the price of the row, where one SKU can have several. |
 | [`tags/v0.9`](tags/v0.9/README.md)               | The same tags, plus what a change does to a resource's monthly cost at the SKU of the row. |
 | [`tags/v0.8`](tags/v0.8/README.md)               | The same tags, plus the resource an infrastructure estimate prices, what the change adds to its monthly cost, and its project. |
 | [`tags/v0.7`](tags/v0.7/README.md)               | The same tags, plus a workload a repository or a caller names, a cache row's uncached price, and the mapping to the FOCUS semantic conventions. |
@@ -13,6 +14,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`tags/v0.3`](tags/v0.3/README.md)               | The same tags, plus a work item, an experiment's arm and a team that a caller names.                                           |
 | [`tags/v0.2`](tags/v0.2/README.md)               | The tags that join a FOCUS row to a pull request, and the mapping to OpenTelemetry.                                            |
 | [`tags/v0.1`](tags/v0.1/README.md)               | The same tags, before the assumed cache lifetime.                                                                              |
+| [`focus-row/v0.15`](focus-row/v0.15/README.md)   | One row per model request per token class, and one for its web searches: as v0.14, with the change at each price of an estimate. |
 | [`focus-row/v0.14`](focus-row/v0.14/README.md)   | One row per model request per token class, and one for the request's web searches: as v0.13, plus the change at each SKU of an estimate. |
 | [`focus-row/v0.13`](focus-row/v0.13/README.md)   | One row per model request per token class: as v0.12, plus the id the bill writes for an estimate's resource.                   |
 | [`focus-row/v0.12`](focus-row/v0.12/README.md)   | One row per model request per token class: as v0.11, with the tag set that names an estimate's resource, change and project.   |
@@ -48,6 +50,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.16`](result/v0.16/README.md)         | One object per Costroid report: as v0.15, plus an infrastructure budget in the currency it states.                             |
 | [`result/v0.6`](result/v0.6/README.md)           | The same object, before an agent's own figure and two run reasons.                                                             |
 | [`result/v0.5`](result/v0.5/README.md)           | The same object, before the rows' digests and the lifetime total.                                                              |
+| [`integration/v0.17`](integration/v0.17/README.md) | Rows of focus-row/v0.15 with tags/v0.10: an estimate's row states the change at its price, and a price that is left has a row. |
 | [`integration/v0.16`](integration/v0.16/README.md) | Rows of focus-row/v0.14, an estimate that priced nothing, and a month that is whole on a person's word. |
 | [`integration/v0.15`](integration/v0.15/README.md) | Rows, merges and closures from a GitLab server the team runs itself.                                                         |
 | [`integration/v0.14`](integration/v0.14/README.md) | A merge fact that a job on GitLab.com proves with its own ID token.                                                          |
@@ -95,7 +98,7 @@ all examples match their schemas
 
 A version is a directory, and the version number is in every path. A published version never changes in place: a change is a new directory, and the old one stays.
 
-Version numbers of one contract need not form one line. `focus-row/v0.8` is the row on FOCUS 1.5, and `focus-row/v0.9` is version 0.7 on FOCUS 1.4 with `tags/v0.7`. `focus-row/v0.10` stays on FOCUS 1.4 too. The two lines meet in `focus-row/v0.11`, on FOCUS 1.5 with `tags/v0.7`, `focus-row/v0.12` is that version with `tags/v0.8`, `focus-row/v0.13` adds `ResourceId` to it, and `focus-row/v0.14` adds web searches, with `tags/v0.9`.
+Version numbers of one contract need not form one line. `focus-row/v0.8` is the row on FOCUS 1.5, and `focus-row/v0.9` is version 0.7 on FOCUS 1.4 with `tags/v0.7`. `focus-row/v0.10` stays on FOCUS 1.4 too. The two lines meet in `focus-row/v0.11`, on FOCUS 1.5 with `tags/v0.7`, `focus-row/v0.12` is that version with `tags/v0.8`, `focus-row/v0.13` adds `ResourceId` to it, `focus-row/v0.14` adds web searches, with `tags/v0.9`, and `focus-row/v0.15` is that version with `tags/v0.10`.
 
 ## Licence
 

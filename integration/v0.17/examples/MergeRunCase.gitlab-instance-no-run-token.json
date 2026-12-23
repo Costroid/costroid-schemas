@@ -1,0 +1,20 @@
+{
+  "installation_id": "gitlab-instance:gitlab.example.com",
+  "owner_id": "gitlab.example.com",
+  "gitlab_instance": {
+    "issuer": "https://gitlab.example.com",
+    "key_ids": [
+      "3kXyWq0mZbTn7cR5vLh2sPfJ9dGaUeYo"
+    ]
+  },
+  "claims": null,
+  "document": {
+    "repo": "gitlab.example.com/example/platform/widgets",
+    "pull_request": 318,
+    "merged_at": "2026-12-22T14:20:31Z",
+    "merge_commit_sha": "4c1d9b07e6a25f83b0c94d71ea3865f2097bd41e"
+  },
+  "refusal": null,
+  "run_identity": "unverified",
+  "ref": null
+}

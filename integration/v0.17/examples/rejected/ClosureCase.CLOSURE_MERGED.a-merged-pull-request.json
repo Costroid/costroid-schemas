@@ -1,0 +1,12 @@
+{
+  "description": "The pull request holds a merge fact",
+  "held": null,
+  "pull_request_held_by": "merge_fact",
+  "request": {
+    "method": "PUT",
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "refusal": "CLOSURE_MERGED",
+  "effect": null
+}
