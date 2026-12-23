@@ -494,6 +494,25 @@ function opportunityMatchProblems({ matches }) {
 const usageQueryProblems = ({ resources }) =>
   billedResourceIdProblems({ resource_ids: resources.flatMap((resource) => resource.resource_ids) })
 
+// From integration/v0.13: a row of the bill fits a resource when its id is one that was sent or ends in
+// one after a / or a :, and no ARN sent for the resource names another Region or account.
+function usageFits({ resource_ids: sent, billed_id: billed }) {
+  if (billed === null || billed === '' || billed === '*') return false
+  const row = foldAscii(billed)
+  const ids = sent.map(foldAscii)
+  if (!ids.some((id) => row === id || row.endsWith(`/${id}`) || row.endsWith(`:${id}`))) return false
+  const isArn = (id) => id.startsWith('arn:')
+  const placeOf = (arn) => arn.split(':').slice(3, 5)
+  const agrees = (part, other) => part === other || !part || !other
+  const place = placeOf(row)
+  return !isArn(row) || ids.filter(isArn).every((id) => placeOf(id).every((part, i) => agrees(part, place[i])))
+}
+
+const usageFitProblems = (vector) =>
+  usageFits(vector) === vector.fits
+    ? []
+    : [`the rule answers ${!vector.fits}, the example states ${vector.fits}`]
+
 function usageReadingProblems({ readings, typical }) {
   const repeated = (keys) => keys.some((key, index) => keys.indexOf(key) !== index)
   const problems = []
@@ -510,6 +529,7 @@ const DOCUMENT_RULES = new Map([
   ['OpportunityMatchList', opportunityMatchProblems],
   ['UsageReadingQuery', usageQueryProblems],
   ['UsageReadingList', usageReadingProblems],
+  ['UsageFitCase', usageFitProblems],
 ])
 
 function problemsWith(validate, path, contract, requestIds, schemaNamed) {

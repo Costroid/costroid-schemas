@@ -2,7 +2,7 @@
 
 How Costroid and Costroid Platform identify a tenant, authenticate, move FOCUS rows, merge facts, closures, reconciliation results and attested gateway keys, match savings opportunities to the resources a pull request changes, and report quotas. The contract is [`openapi.json`](openapi.json), OpenAPI 3.1. Both products implement it, and there is no second contract.
 
-Version 0.13 is [version 0.12](../v0.12/README.md) with two changes. `POST /usage-readings` answers how much of a price each resource used last month, in quantities and never in amounts, under [The usage reading](#the-usage-reading). And the rows are [`focus-row/v0.13`](../../focus-row/v0.13/README.md), with FOCUS's `ResourceId`, in place of `focus-row/v0.13`. The tag set stays [`tags/v0.8`](../../tags/v0.8/README.md) and the rows stay on FOCUS 1.5. [Changes from 0.12](#changes-from-012) lists each change and its reason.
+Version 0.13 is [version 0.12](../v0.12/README.md) with two changes. `POST /usage-readings` answers how much of a price each resource used last month, in quantities and never in amounts, under [The usage reading](#the-usage-reading). And the rows are [`focus-row/v0.13`](../../focus-row/v0.13/README.md), with FOCUS's `ResourceId`, in place of `focus-row/v0.12`. The tag set stays [`tags/v0.8`](../../tags/v0.8/README.md) and the rows stay on FOCUS 1.5. [Changes from 0.12](#changes-from-012) lists each change and its reason.
 
 All names and figures in `examples/` are synthetic.
 
@@ -229,7 +229,7 @@ A token belongs to one tenant, carries one or more scopes and expires.
 
 A token minted before version 0.11 holds no `opportunities:read`, one minted before this version holds no `usage:read`, and nothing adds a scope to a token that exists: an administrator issues a new one.
 
-`usage:read` stands apart from the other scopes. It reads the bill, so no page that issues tokens selects it by itself, and no pull request's job is given a token that holds it, under [Who reads usage](#who-reads-usage).
+`usage:read` stands apart from the other scopes. It reads the bill, so a token holds it alone or not at all, no page that issues tokens selects it by itself, and no pull request's job is given a token that holds it, under [Who reads usage](#who-reads-usage).
 
 `/tokens/current` reads and revokes the token in use, and `POST /tokens/current/rotate` replaces it. The old token works until `previous_token_expires_at`, so a client can switch without a gap.
 
@@ -1143,6 +1143,8 @@ The platform reads the month's rows whose `ChargeCategory` is `Usage`, and no ot
 
 A row's `ResourceId` fits an id that was sent when the two are the same, or when it ends in `/` or `:` followed by the id that was sent, both read with `A` to `Z` as `a` to `z`. A null, an empty text and `*` fit nothing.
 
+Two ARNs that end in one name can be two resources, as a function `api` in each of two accounts. So where the resource was sent with an ARN and the row holds another ARN, the two agree in their Region and in their account, the fourth and the fifth part, or the row does not fit. An empty part agrees with any: a bucket's ARN states neither. [`examples/UsageFitCase.the-same-name-in-another-account.json`](examples/UsageFitCase.the-same-name-in-another-account.json) is a row of another account's function, and [`examples/UsageFitCase.a-longer-arn-of-the-same-resource.json`](examples/UsageFitCase.a-longer-arn-of-the-same-resource.json) one that fits. `examples/UsageFitCase.*.json` and `examples/rejected/UsageFitCase.*.json` are test vectors for this rule, which `scripts/validate.mjs` runs and an implementation runs too.
+
 For each SKU of each resource, the quantity is the sum of `PricingQuantity` over the rows that fit, in every tier, free ones too.
 
 | Key           | What it holds                                                                                                         |
@@ -1172,11 +1174,11 @@ The token needs `usage:read`. No installation and no run token is read on this p
 
 The answer holds no amount and no currency key, and the schema refuses an unknown key: [`examples/rejected/UsageReadingList.amount-on-a-reading.json`](examples/rejected/UsageReadingList.amount-on-a-reading.json). It is still the bill. A quantity times a list price is close to a cost, and the path can be asked about any resource whose id is known. So these rules hold for its token:
 
-- It holds `usage:read` alone.
+- It holds `usage:read` alone. A platform issues no token that holds `usage:read` and another scope, and adds neither to a token that holds the other: [`examples/rejected/Token.usage-read-beside-another-scope.json`](examples/rejected/Token.usage-read-beside-another-scope.json).
 - No job that a pull request starts is given it. The code of a pull request can read what its job holds.
 - A person uses it on their own machine, or a scheduled run on the default branch does.
 
-The platform cannot see which job sends a token, so it does not hold the second rule: whoever stores the token does. A page that issues tokens states it beside the scope.
+The platform cannot see which job sends a token, so it does not hold the second rule or the third: whoever stores the token does. A page that issues tokens states it beside the scope.
 
 A platform reads what the whole tenant's bill holds and no more than its plan's history shows.
 
@@ -1336,7 +1338,7 @@ A refused export answers 429 with `Retry-After` and an error code named after th
 
 - `GET /identity` states version `0.13` in `contract`. The rows are `focus-row/v0.13` with tags `tags/v0.8`, still on FOCUS 1.5, and `Costroid-Focus-Version` is still `1.5`. The CSV header has one more column, `ResourceId`, before `ServiceCategory`.
 - An estimate row can carry the id the bill writes for its resource. A ledger held an estimate beside the bill with no way to join them, so nothing could say what a merged change then cost.
-- New: `POST /usage-readings`, under [The usage reading](#the-usage-reading), and the scope `usage:read` that allows it. A plan states no quantity of use, so a person typed what the bill already held.
+- New: `POST /usage-readings`, under [The usage reading](#the-usage-reading), and the scope `usage:read` that allows it, which a token holds alone. A plan states no quantity of use, so a person typed what the bill already held.
 - Nothing else changes. Every other path, scope, refusal and limit is as version 0.12 has it.
 
 ## Changes from 0.11

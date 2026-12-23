@@ -3066,10 +3066,21 @@
           },
           "scopes": {
             "type": "array",
+            "description": "usage:read stands alone: no token holds it and another scope.",
             "minItems": 1,
             "uniqueItems": true,
             "items": {
               "$ref": "#/components/schemas/Scope"
+            },
+            "if": {
+              "type": "array",
+              "contains": {
+                "const": "usage:read"
+              }
+            },
+            "then": {
+              "type": "array",
+              "maxItems": 1
             }
           },
           "created_at": {
@@ -3876,6 +3887,30 @@
         "uniqueItems": true,
         "items": {
           "$ref": "#/components/schemas/BilledSkuId"
+        }
+      },
+      "UsageFitCase": {
+        "description": "A test vector, never a wire shape: the ids one resource was sent with, the ResourceId of a row of the bill, and whether the row is one of the resource's. An implementation runs these files.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["resource_ids", "billed_id", "fits"],
+        "properties": {
+          "resource_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "billed_id": {
+            "type": ["string", "null"]
+          },
+          "fits": {
+            "type": "boolean"
+          }
         }
       },
       "UsageReadingSku": {
