@@ -3705,7 +3705,7 @@
           "minimum": 1
         },
         "rule": {
-          "description": "The rule's name, which says what the charge is for. It keeps its meaning from release to release. nat_gateway_data_to_s3: the data that resources behind the NAT gateway exchange with Amazon S3 buckets of the same Region.",
+          "description": "The rule's name, which says what the charge is for. It keeps its meaning from release to release. nat_gateway_data_to_s3: the data that resources behind the NAT gateway exchange with Amazon S3 buckets of the same Region. nat_gateway_data_to_dynamodb: the data that they exchange with Amazon DynamoDB tables of the same Region.",
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]{0,62}$"
         },

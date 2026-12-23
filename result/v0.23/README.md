@@ -298,8 +298,9 @@ An entry is one block of the configuration and one rule. `instances` counts the 
 `rule` says what the charge is for:
 
 - `nat_gateway_data_to_s3`: the data that resources behind the NAT gateway exchange with Amazon S3 buckets of the same Region.
+- `nat_gateway_data_to_dynamodb`: the data that they exchange with Amazon DynamoDB tables of the same Region.
 
-`charge` holds the list price of one `pricing_unit` and the bundle it comes from. It holds no quantity and no total, and a reader makes none: how much of the gateway's data goes to S3 is in no plan and in no usage file. It is in no estimate, and the verdict never reads it.
+`charge` holds the list price of one `pricing_unit` and the bundle it comes from. It holds no quantity and no total, and a reader makes none: how much of the gateway's data goes that way is in no plan and in no usage file. It is in no estimate, and the verdict never reads it.
 
 `add` is the free resource, its `type` and `settings` in the form the plan is written in. What it is attached to, as the VPC and the route tables, is left to the person who adds it.
 
