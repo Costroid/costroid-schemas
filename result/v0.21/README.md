@@ -1,14 +1,14 @@
 # Costroid result object, version 0.21
 
-One object per Costroid report: the figures of one run per currency and basis, the token counts by class, the grades, the cap the run was given and what is left or over, the digests of the rows, the pull request's total, the agent's own figure in its own unit, the recorded run a report shows in place of the pull request's own, the infrastructure estimates a workflow added beside the agent's rows, the P95 limit, the repository's own policy pack and its results, the developer-machine sessions the pull request's author stated in a receipt, a rule demoted by its override rate, whether the rows are a recorded run shipped with the program, the infrastructure budget in the currency it states, what a change may add to an infrastructure estimate, whether an estimate holds only the resources that change, how well the prompt cache worked on each model, the savings opportunities that name a resource the pull request changes, and a reason when there are no figures. The schema is [`result.schema.json`](result.schema.json).
+One object per Costroid report: the figures of one run per currency and basis, the token counts by class, the grades, the cap the run was given and what is left or over, the digests of the rows, the pull request's total, the agent's own figure in its own unit, the recorded run a report shows in place of the pull request's own, the infrastructure estimates a workflow added beside the agent's rows, the P95 limit, the repository's own policy pack and its results, the developer-machine sessions the pull request's author stated in a receipt, a rule demoted by its override rate, whether the rows are a recorded run shipped with the program, the infrastructure budget in the currency it states, what a change may add to an infrastructure estimate, whether an estimate holds only the resources that change, how well the prompt cache worked on each model, the savings opportunities that name a resource the pull request changes, the settings that give at least the same for a lower list price, and a reason when there are no figures. The schema is [`result.schema.json`](result.schema.json).
 
 `costroid run --json` and `costroid report --json` print it. The check run named `costroid` carries the same object in its output text, inside one fenced `json` block, and the pull request comment carries a copy. The object's `schema` field reads `costroid.result/0.21`.
 
-A report writes version 0.21 when an entry of its [`estimates`](#estimates) states [`covers`](#estimates), because it does not hold every resource, or was not available for the reason `infrastructure_unchanged`, and only then. Every other report writes what it wrote before: [`result/v0.20`](../v0.20/README.md) when its verdict holds an [`infrastructure_increase`](#the-infrastructure-increase) result, when its workflow states that it [runs no agent](#a-workflow-that-runs-no-agent), or when its estimate was not available for the reason `plan_failed`, [`result/v0.19`](../v0.19/README.md) when it holds `opportunities`, [`result/v0.18`](../v0.18/README.md) when its estimate was not available for the reason `price_key_not_set` or `prices_not_built`, [`result/v0.17`](../v0.17/README.md) when its rows hold an agent's input row, [`result/v0.16`](../v0.16/README.md) when its verdict holds an `infrastructure_budget` result, [`result/v0.15`](../v0.15/README.md) when its rows are a recording, [`result/v0.14`](../v0.14/README.md) when it holds a demoted rule, [`result/v0.13`](../v0.13/README.md) when it holds a receipt, [`result/v0.12`](../v0.12/README.md) when it holds a pack, [`result/v0.11`](../v0.11/README.md) when it holds a `run_p95` result, and otherwise [`result/v0.10`](../v0.10/README.md) when it states an estimate and [`result/v0.9`](../v0.9/README.md) when it does not. A version 0.21 object holds opportunities, a prompt-cache figure, an infrastructure budget, an infrastructure increase, the reason `no_agent`, a receipt, a pack, a `run_p95` result, a demoted rule or a recording's `rows_origin` only when the report does, and holds `estimates` and `estimates_omitted` together, and `cache` and `cache_omitted` together or not at all.
+A report writes version 0.21 when an entry of its [`estimates`](#estimates) states [`covers`](#estimates), because it does not hold every resource, or was not available for the reason `infrastructure_unchanged`, or when the object holds [`cheaper_settings`](#cheaper-settings), and only then. Every other report writes what it wrote before: [`result/v0.20`](../v0.20/README.md) when its verdict holds an [`infrastructure_increase`](#the-infrastructure-increase) result, when its workflow states that it [runs no agent](#a-workflow-that-runs-no-agent), or when its estimate was not available for the reason `plan_failed`, [`result/v0.19`](../v0.19/README.md) when it holds `opportunities`, [`result/v0.18`](../v0.18/README.md) when its estimate was not available for the reason `price_key_not_set` or `prices_not_built`, [`result/v0.17`](../v0.17/README.md) when its rows hold an agent's input row, [`result/v0.16`](../v0.16/README.md) when its verdict holds an `infrastructure_budget` result, [`result/v0.15`](../v0.15/README.md) when its rows are a recording, [`result/v0.14`](../v0.14/README.md) when it holds a demoted rule, [`result/v0.13`](../v0.13/README.md) when it holds a receipt, [`result/v0.12`](../v0.12/README.md) when it holds a pack, [`result/v0.11`](../v0.11/README.md) when it holds a `run_p95` result, and otherwise [`result/v0.10`](../v0.10/README.md) when it states an estimate and [`result/v0.9`](../v0.9/README.md) when it does not. A version 0.21 object holds opportunities, a prompt-cache figure, an infrastructure budget, an infrastructure increase, the reason `no_agent`, a receipt, a pack, a `run_p95` result, a demoted rule or a recording's `rows_origin` only when the report does, and holds `estimates` and `estimates_omitted` together, and `cache` and `cache_omitted` together or not at all.
 
 A check run carries a version 0.21 object, unless its rows are a recording, as in version 0.15.
 
-No release of Costroid writes version 0.21 yet, and every example is synthetic. In `changes-only.json` a workflow with no agent prices the change set of a CloudFormation stack, whose changed resources cost USD 83.364 a month, and `changes-only-in-a-withheld-copy.json` is the comment's copy of one that withholds amounts. In the other three with an estimate, an agent ran beside it. In `infrastructure-budget-over-on-the-changes.json` the budget is USD 80 and the changed resources alone are over it. In `infrastructure-budget-not-judged-on-the-changes.json` the budget is USD 200, and they do not show whether the whole stack is within it. In `infrastructure-increase-over-on-the-changes.json` the change adds more than its limit. In `infrastructure-unchanged.json` and `infrastructure-unchanged-beside-an-agent.json` the change set holds no change.
+No release of Costroid writes version 0.21 yet, and every example is synthetic. In `changes-only.json` a workflow with no agent prices the change set of a CloudFormation stack, whose changed resources cost USD 83.364 a month, and `changes-only-in-a-withheld-copy.json` is the comment's copy of one that withholds amounts. In the other three with an estimate, an agent ran beside it. In `infrastructure-budget-over-on-the-changes.json` the budget is USD 80 and the changed resources alone are over it. In `infrastructure-budget-not-judged-on-the-changes.json` the budget is USD 200, and they do not show whether the whole stack is within it. In `infrastructure-increase-over-on-the-changes.json` the change adds more than its limit. In `infrastructure-unchanged.json` and `infrastructure-unchanged-beside-an-agent.json` the change set holds no change. In `cheaper-settings.json` a plan has two offers, and in `cheaper-settings-turned-off.json` the repository turned them off.
 
 ## Figures are never summed across a currency or a basis
 
@@ -39,7 +39,7 @@ Any job of the repository can post a check run named `costroid`, so a total read
 
 ## Copies that withhold
 
-`amounts` reads `shown` in the check run's object and in what both commands print. The comment's copy reads `withheld` on a public repository whose `costroid.yml` sets `comment.show_cost: false`, or when that setting cannot be read. A withheld copy carries no `list_cost`, no `tokens`, a null `cap`, a null `lifetime` and a null `agent_stated`. A receipt's figures in a withheld copy carry no `list_cost`. A demoted result keeps `demoted` in a withheld copy, because it holds counts and an instant, not an amount. A prompt-cache entry in a withheld copy keeps `hit_rate`, and carries no `tokens`, no `prompt_cost`, no `uncached_equivalent` and no `cost_efficiency`. An `infrastructure_increase` result in a withheld copy keeps `unpriced_changes`, a count, and carries no `limit_amount` and no `increase_amount`. An estimate in a withheld copy keeps `covers`, a word and not an amount. An opportunity in a withheld copy keeps its `setting`, `value`, `value_until` and `change`, and the change carries no `list_cost_decrease`.
+`amounts` reads `shown` in the check run's object and in what both commands print. The comment's copy reads `withheld` on a public repository whose `costroid.yml` sets `comment.show_cost: false`, or when that setting cannot be read. A withheld copy carries no `list_cost`, no `tokens`, a null `cap`, a null `lifetime` and a null `agent_stated`. A receipt's figures in a withheld copy carry no `list_cost`. A demoted result keeps `demoted` in a withheld copy, because it holds counts and an instant, not an amount. A prompt-cache entry in a withheld copy keeps `hit_rate`, and carries no `tokens`, no `prompt_cost`, no `uncached_equivalent` and no `cost_efficiency`. An `infrastructure_increase` result in a withheld copy keeps `unpriced_changes`, a count, and carries no `limit_amount` and no `increase_amount`. An estimate in a withheld copy keeps `covers`, a word and not an amount. An opportunity in a withheld copy keeps its `setting`, `value`, `value_until` and `change`, and the change carries no `list_cost_decrease`. A withheld copy carries no `cheaper_settings`.
 
 ## The cap
 
@@ -177,6 +177,61 @@ When nothing was read, `opportunities` holds `not_read` and `resources` alone. `
 None of them changes the check's conclusion. The object never states the id the bill writes, because it can hold an account number. `address`, `name` and `pattern` come from the plan and the platform, so every character outside an allowlist is replaced by `?`.
 
 Entries are sorted by `address`, then `opportunity_id`, each by byte. `entries` holds at most 20, and `entries_omitted` counts the rest.
+
+## Cheaper settings
+
+Some settings give at least what the planned one gives, for a lower list price: an EBS volume of type `gp3` in place of `gp2`, or a database version that no longer pays for extended support. `cheaper_settings` holds the ones Costroid found for resources the pull request adds or changes. Each comes from a rule, and each rule from the provider's own page. Nothing is asked of Costroid Platform.
+
+```json
+{
+  "entries": [
+    {
+      "address": "aws_ebs_volume.data",
+      "instances": 2,
+      "rule": "ebs_gp2_to_gp3",
+      "already_runs": false,
+      "settings": [
+        { "path": "type", "from": "gp2", "to": "gp3" },
+        { "path": "iops", "from": null, "to": 3000 },
+        { "path": "throughput", "from": null, "to": 250 }
+      ],
+      "page": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html",
+      "page_read": "2026-12-21",
+      "check": [],
+      "until": null,
+      "change": {
+        "currency": "USD",
+        "charge_period_start": "2026-12-01T00:00:00Z",
+        "charge_period_end": "2027-01-01T00:00:00Z",
+        "cost_basis": "estimate",
+        "list_cost_decrease": "35.7",
+        "quality": "complete",
+        "price_bundle": "4f1c09d27ab3e865@sha256:c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2c3a1f0e2"
+      }
+    }
+  ],
+  "entries_omitted": 0,
+  "not_offered": { "condition_unknown": 1, "turned_off": 0 }
+}
+```
+
+An entry is one block of the configuration, one rule and one set of values. The resources a `count` or a `for_each` makes of the block are one entry when the rule gives them the same values, and `instances` counts them.
+
+`settings` belong together. The first is the one the offer is about, and the others keep what the resource had: a `gp3` volume without `throughput` set has less than a large `gp2` volume. `path` is the name the setting has in the form the resource is written in. `from` is what the plan states now, and null when it states nothing.
+
+`change` has the form an [opportunity's](#opportunities) has. Its `list_cost_decrease` is the cost after the planned change less the cost with every one of `settings` changed too, summed over the instances. It is Costroid's estimate of a change the plan does not make, so it is in no estimate and no total, and it is not a verified saving. Each entry is worked out alone. Two entries can name one resource, and a reader never adds their figures. There is no entry where a part has no price on one side, or where the other settings cost no less. A part with no price that the settings end is no obstacle: the figure leaves it out, so it is the least they take off. `quality` is that of the parts the settings change. It can be `defaulted_attribute` too, for a part priced on a default because the plan does not state a value.
+
+`already_runs` says that the resource exists before the change and is not replaced. `check` says what a person looks at first:
+
+- `client_library`: the application's client, and the modules it calls, work with the other engine.
+- `engine_upgrade`: the application or the workloads run on the other version.
+- `image_drivers`: the machine image holds the drivers the other machine type needs.
+
+An empty `check` says that the rule leaves nothing to a person. `until` says until when the values keep the cost away, exclusive, and is null when they have no end date.
+
+`not_offered` counts what has no entry. `condition_unknown` counts the resources where the plan does not state a value a rule reads, once each. `turned_off` counts the offers that `comment.cheaper_settings` in `costroid.yml` leaves out, once per resource and rule. A rule that does not apply, or whose other setting costs no less, is not counted.
+
+`cheaper_settings` is absent when there is no entry and nothing to count, when no plan was priced, and in every copy that withholds amounts. The verdict never reads it.
 
 ## The policy
 
@@ -459,7 +514,7 @@ What a reader of version 0.20 or earlier does with a version 0.21 object:
 
 | Reader                                                       | What it does                                                                                                                                                                    |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any reader, on a report that holds neither of the two        | Sees no 0.21 object. The report writes 0.20 or earlier, as before.                                                                                                              |
+| Any reader, on a report that holds none of the three         | Sees no 0.21 object. The report writes 0.20 or earlier, as before.                                                                                                              |
 | A validator of the 0.20 schema or an earlier one             | Refuses the object whole at `schema`. It never reads half of one.                                                                                                               |
 | An earlier Costroid adding up a pull request's total         | Refuses the unknown schema. The check run counts in `lifetime.unread`, and joins no total and no baseline. A total that leaves a report out can only read low.                  |
 | An earlier `costroid approve`                                | Refuses the object and posts nothing. A check that concluded `failure` stays `failure`.                                                                                         |
@@ -519,6 +574,7 @@ A reader never adds the figures of an object that states `"recording"` to a pull
 - An entry of `estimates` that is a figure admits `covers`, which is `changes` or `part`. It is absent from a figure that holds every resource.
 - An entry of `estimates` that was not available admits the reason `infrastructure_unchanged`, for a change set with no change.
 - `policy.results` admits the reason `changes_only` under `infrastructure_budget` alone, and the reason `part_only` under that rule and `infrastructure_increase`, each with the outcome `unproven`. Beside an estimate that states `covers`, the budget gives neither `within_limit` nor `unverified_rows`. Beside one that covers `part`, neither does the increase.
-- A version 0.21 object holds at least one of the two: an estimate that states `covers`, or the reason `infrastructure_unchanged`. A report with neither writes 0.20 or earlier.
+- `cheaper_settings` is new, and optional.
+- A version 0.21 object holds at least one of the three: an estimate that states `covers`, the reason `infrastructure_unchanged`, or `cheaper_settings`. A report with none of them writes 0.20 or earlier.
 - An `infrastructure_increase` result, the reason `no_agent` and the reason `plan_failed` are held only when the report has them.
 - No field of 0.20 changes its meaning.
