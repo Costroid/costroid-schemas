@@ -839,7 +839,7 @@
             }
           },
           "422": {
-            "description": "MERGE_FACT_INVALID: a key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. ref is an unknown key, and a repo with an upper-case letter is of the wrong form. MERGE_FACT_IDENTITY_MISMATCH: a verified run token names another repository than repo, compared in lower case. README.md, section Letter case, states the comparison.",
+            "description": "MERGE_FACT_INVALID: a key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. ref is an unknown key, and a repo with an upper-case letter is of the wrong form. MERGE_FACT_IDENTITY_MISMATCH: a verified run token names another repository than repo, compared in lower case. MERGE_FACT_AFTER_RUN_TOKEN: merged_at is more than 60 seconds after a verified run token's iat. README.md, section Letter case, states the comparison.",
             "content": {
               "application/json": {
                 "schema": {
@@ -861,6 +861,10 @@
                   "MERGE_FACT_IDENTITY_MISMATCH": {
                     "summary": "The run token names another repository",
                     "externalValue": "examples/MergeRefusal.MERGE_FACT_IDENTITY_MISMATCH.json"
+                  },
+                  "MERGE_FACT_AFTER_RUN_TOKEN": {
+                    "summary": "The merge is dated after the run token",
+                    "externalValue": "examples/MergeRefusal.MERGE_FACT_AFTER_RUN_TOKEN.json"
                   }
                 }
               }
@@ -1174,7 +1178,7 @@
             }
           },
           "422": {
-            "description": "CLOSURE_INVALID: A key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. CLOSURE_IDENTITY_MISMATCH: A verified run token names another repository than repo, compared in lower case. A repo with an upper-case letter is of the wrong form. README.md, section Letter case, states the comparison.",
+            "description": "CLOSURE_INVALID: A key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. CLOSURE_IDENTITY_MISMATCH: A verified run token names another repository than repo, compared in lower case. CLOSURE_AFTER_RUN_TOKEN: closed_at is more than 60 seconds after a verified run token's iat. A repo with an upper-case letter is of the wrong form. README.md, section Letter case, states the comparison.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1188,6 +1192,10 @@
                   "CLOSURE_IDENTITY_MISMATCH": {
                     "summary": "The run token names another repository",
                     "externalValue": "examples/ClosureRefusal.CLOSURE_IDENTITY_MISMATCH.json"
+                  },
+                  "CLOSURE_AFTER_RUN_TOKEN": {
+                    "summary": "The close is dated after the run token",
+                    "externalValue": "examples/ClosureRefusal.CLOSURE_AFTER_RUN_TOKEN.json"
                   }
                 }
               }
@@ -4561,6 +4569,7 @@
               "RUN_TOKEN_KEY_UNKNOWN",
               "RUN_TOKEN_OWNER_MISMATCH",
               "MERGE_FACT_IDENTITY_MISMATCH",
+              "MERGE_FACT_AFTER_RUN_TOKEN",
               null
             ]
           },
@@ -4600,7 +4609,7 @@
         }
       },
       "ClosureRunCase": {
-        "description": "A test vector, never a wire shape: what a closure or a sweep sees once the run token's signature, window and audience verify, or with no run token, and what it must answer. A withdrawal is read as a closure, with the stored closure's repo. owner_id is the owner of the installation, as in MergeRunCase. An implementation runs these files.",
+        "description": "A test vector, never a wire shape: what a closure or a sweep sees once the run token's signature, window and audience verify, or with no run token, and what it must answer. A withdrawal is read as a closure, with the stored closure's repo. closed_at is there where the answer turns on it. owner_id is the owner of the installation, as in MergeRunCase. An implementation runs these files.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -4643,11 +4652,15 @@
           "repo": {
             "$ref": "#/components/schemas/Repo"
           },
+          "closed_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
           "refusal": {
             "enum": [
               "RUN_TOKEN_INVALID",
               "RUN_TOKEN_OWNER_MISMATCH",
               "CLOSURE_IDENTITY_MISMATCH",
+              "CLOSURE_AFTER_RUN_TOKEN",
               "SWEEP_IDENTITY_MISMATCH",
               null
             ]
@@ -4665,6 +4678,18 @@
               "null"
             ]
           }
+        },
+        "if": {
+          "properties": {
+            "statement": {
+              "const": "sweep"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "closed_at": false
+          }
         }
       },
       "MergeRefusalCode": {
@@ -4677,6 +4702,7 @@
           "RUN_TOKEN_OWNER_MISMATCH",
           "MERGE_FACT_CONFLICT",
           "MERGE_FACT_IDENTITY_MISMATCH",
+          "MERGE_FACT_AFTER_RUN_TOKEN",
           "MERGE_FACT_INVALID",
           "MERGE_FACT_NOT_FOUND",
           "INSTALLATION_PROOF_KEYS_UNAVAILABLE"
@@ -6108,6 +6134,7 @@
           "CLOSURE_MERGED",
           "CLOSURE_HELD",
           "CLOSURE_IDENTITY_MISMATCH",
+          "CLOSURE_AFTER_RUN_TOKEN",
           "CLOSURE_INVALID",
           "INSTALLATION_PROOF_KEYS_UNAVAILABLE"
         ]

@@ -2,7 +2,7 @@
 
 How Costroid and Costroid Platform identify a tenant, authenticate, move FOCUS rows, merge facts, closures, reconciliation results and attested gateway keys, match savings opportunities to the resources a pull request changes, and report quotas. The contract is [`openapi.json`](openapi.json), OpenAPI 3.1. Both products implement it, and there is no second contract.
 
-Version 0.15 is [version 0.14](../v0.14/README.md) with two changes. A tenant that runs its own GitLab server can send rows, merge facts and closures from it, under an installation its administrator states, and a merge fact signed by that server reads `instance_verified`, under [From a GitLab the tenant runs](#from-a-gitlab-the-tenant-runs). A job on GitLab.com can send its own ID token with a closure and a sweep too, under [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom). The rows stay [`focus-row/v0.13`](../../focus-row/v0.13/README.md) with the tag set [`tags/v0.8`](../../tags/v0.8/README.md), on FOCUS 1.5. [Changes from 0.14](#changes-from-014) lists them and the reasons.
+Version 0.15 is [version 0.14](../v0.14/README.md) with three changes. A tenant that runs its own GitLab server can send rows, merge facts and closures from it, under an installation its administrator states, and a merge fact signed by that server reads `instance_verified`, under [From a GitLab the tenant runs](#from-a-gitlab-the-tenant-runs). A job on GitLab.com can send its own ID token with a closure and a sweep too, under [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom). And a merge or a close dated after the run token that proves it is refused. The rows stay [`focus-row/v0.13`](../../focus-row/v0.13/README.md) with the tag set [`tags/v0.8`](../../tags/v0.8/README.md), on FOCUS 1.5. [Changes from 0.14](#changes-from-014) lists them and the reasons.
 
 All names and figures in `examples/` are synthetic.
 
@@ -800,9 +800,12 @@ The sender reads the pushed commit, asks the host which merged pull requests tha
 | The header is present and fails verification                                                                                                                 | 403 `RUN_TOKEN_INVALID`, nothing stored            |
 | `repository_owner_id` is not the owner of the installation                                                                                                   | 403 `RUN_TOKEN_OWNER_MISMATCH`, nothing stored     |
 | The header verifies, and `repo` is not `github.com/` and the token's `repository`, lower-cased under [Letter case](#letter-case)                             | 422 `MERGE_FACT_IDENTITY_MISMATCH`, nothing stored |
+| The header verifies, and `merged_at` is more than 60 seconds after the token's `iat`                                                                         | 422 `MERGE_FACT_AFTER_RUN_TOKEN`, nothing stored   |
 | The header verifies, and `sha` is not `merge_commit_sha`, `ref_type` is not `branch`, `ref` does not begin `refs/heads/`, or `ref_protected` is not `"true"` | Stored as `unverified`, `ref` null                 |
 | The header verifies, `sha` is `merge_commit_sha`, `ref_type` is `branch`, `ref` begins `refs/heads/` and `ref_protected` is `"true"`                         | Stored as `token_verified`, with the token's `ref` |
 | No header                                                                                                                                                    | Stored as `unverified`, `ref` null                 |
+
+A run cannot know of a merge that came after it. So under a verified run token of any CI system, whatever grade it earns, a `merged_at` more than 60 seconds after its `iat` is refused, [`examples/MergeRefusal.MERGE_FACT_AFTER_RUN_TOKEN.json`](examples/MergeRefusal.MERGE_FACT_AFTER_RUN_TOKEN.json). The 60 seconds are the clock skew [The run token](#the-run-token) allows. This bounds the instant from above and proves no more of it: an earlier `merged_at` stays the word of the job. A fact without a run token has no such bound, and reads `unverified`.
 
 One push can carry more than one merged pull request, as a merge queue's group does. The run token's `sha` is the tip of the push, so only the fact whose `merge_commit_sha` is the tip reads `token_verified`, and the others read `unverified`. That is an honest cause of an `unverified` fact. [`examples/MergeFact.merge-queue-group.json`](examples/MergeFact.merge-queue-group.json) is one.
 
@@ -833,6 +836,7 @@ The table of checks above holds with these claims in place of GitHub's:
 - A token without `namespace_id` or `project_path`, or with a claim of another type than a string, fails verification, `RUN_TOKEN_INVALID`. `ref_protected` is the exception: every value but the two in the table, of any type, says that the branch is not protected.
 - `namespace_id` is the installation's number, and the installation is a `gitlab-namespace:`. Any other answers `RUN_TOKEN_OWNER_MISMATCH`, an installation of GitHub's with the same number included. A run token from GitHub Actions under a `gitlab-namespace:` installation answers the same.
 - `repo` is `gitlab.com/` and `project_path`, lower-cased whole. Any other answers `MERGE_FACT_IDENTITY_MISMATCH`.
+- `merged_at` is held to `iat` as it is under GitHub's token.
 - A token that meets the last five rows of the table stores the fact as `token_verified`, with `ref_path` as its `ref`. Any other verified token stores it as `unverified`, with `ref` null.
 
 [`examples/GitLabMergeRunTokenClaims.json`](examples/GitLabMergeRunTokenClaims.json) is such a token, and [`examples/MergeFact.gitlab.json`](examples/MergeFact.gitlab.json) is the fact it stores.
@@ -855,6 +859,7 @@ A job on a tenant's own GitLab sends its ID token in the same header, under the 
 | `iss` is not the stated issuer, compared character for character, or the token's `kid` is not one of the stated keys, or no key is stated                    | 403 `RUN_TOKEN_KEY_UNKNOWN`, nothing stored                        |
 | The signature, the audience, the window or a claim's type fails                                                                                              | 403 `RUN_TOKEN_INVALID`, nothing stored                            |
 | `repo` is not the stated host, `/` and `project_path`, lower-cased whole                                                                                     | 422 `MERGE_FACT_IDENTITY_MISMATCH`, nothing stored                 |
+| `merged_at` is more than 60 seconds after the token's `iat`                                                                                                  | 422 `MERGE_FACT_AFTER_RUN_TOKEN`, nothing stored                   |
 | `sha` is `merge_commit_sha`, `ref_type` is `branch`, `ref_path` begins `refs/heads/`, `ref_protected` is `"true"` or `true`, and `pipeline_source` is `push` | Stored as `instance_verified`, with `ref_path` as its `ref`        |
 | Any other verified token                                                                                                                                     | Stored as `unverified`, `ref` null                                 |
 
@@ -872,7 +877,7 @@ The issuer is not always `https://` and the host. A server can run on a port or 
 
 #### What the run token proves
 
-A `token_verified` fact proves that a run of this repository, on a protected branch, at this commit, sent it. It proves nothing about `pull_request` or `merged_at`. The sender reads both from the host, and the platform does not check them: a `token_verified` fact does not prove that the commit closed this pull request, or when.
+A `token_verified` fact proves that a run of this repository, on a protected branch, at this commit, sent it. It proves nothing about `pull_request` or `merged_at`. The sender reads both from the host, and the platform checks one thing of them, that `merged_at` is not after the run token: a `token_verified` fact does not prove that the commit closed this pull request, or when.
 
 An `instance_verified` fact says the same of a run on the tenant's own server, on that server's word. Whoever administers the server, or holds its signing key, can make it say anything. The fact is worth what the tenant's control of its server is worth, and a reader shows the two grades apart.
 
@@ -909,6 +914,7 @@ A request is refused before anything is stored.
 | `INSTALLATION_NOT_BOUND`              | 409    | This tenant holds no active binding of the installation, including a revoked or displaced one                                                                                                  |
 | `MERGE_FACT_CONFLICT`                 | 409    | The merge id, or the pull request, holds a different document                                                                                                                                  |
 | `MERGE_FACT_IDENTITY_MISMATCH`        | 422    | A verified run token names another repository than `repo`, compared in lower case                                                                                                              |
+| `MERGE_FACT_AFTER_RUN_TOKEN`          | 422    | `merged_at` is more than 60 seconds after a verified run token's `iat`                                                                                                                         |
 | `MERGE_FACT_INVALID`                  | 422    | A key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object. `ref` is an unknown key, and a `repo` with an upper-case letter is of the wrong form |
 | `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | The issuer's key set cannot be read. Retry inside the run token's window                                                                                                                       |
 
@@ -980,11 +986,14 @@ A run on a schedule is graded by the same table as a run on a push. This contrac
 | The header is present and fails verification                                                                                     | 403 `RUN_TOKEN_INVALID`, nothing stored            |
 | `repository_owner_id` is not the owner of the installation                                                                       | 403 `RUN_TOKEN_OWNER_MISMATCH`, nothing stored     |
 | The header verifies, and `repo` is not `github.com/` and the token's `repository`, lower-cased under [Letter case](#letter-case) | 422 `CLOSURE_IDENTITY_MISMATCH`, nothing stored    |
+| The header verifies, and `closed_at` is more than 60 seconds after the token's `iat`                                             | 422 `CLOSURE_AFTER_RUN_TOKEN`, nothing stored      |
 | The header verifies, and `ref_type` is not `branch`, `ref` does not begin `refs/heads/`, or `ref_protected` is not `"true"`      | Stored as `unverified`, `ref` null                 |
 | The header verifies, `ref_type` is `branch`, `ref` begins `refs/heads/` and `ref_protected` is `"true"`                          | Stored as `token_verified`, with the token's `ref` |
 | No header                                                                                                                        | Stored as `unverified`, `ref` null                 |
 
-On `DELETE` the repository compared is the stored closure's.
+On `DELETE` the repository compared is the stored closure's, and no instant is.
+
+A `closed_at` is held to the run token's `iat` as a `merged_at` is, [`examples/ClosureRefusal.CLOSURE_AFTER_RUN_TOKEN.json`](examples/ClosureRefusal.CLOSURE_AFTER_RUN_TOKEN.json). A pull request can close while the sending job runs. A job on GitHub sends that close under a token it asks for afterwards. A job on GitLab has one token from its start, so it leaves the close to the next run, and its sweep ends no later than its token's `iat`. The platform holds a sweep's `to` to its own clock, under [The sweep](#the-sweep), and not to the token.
 
 #### A closure and a sweep from GitLab.com
 
@@ -1001,7 +1010,7 @@ A closure or a sweep from a tenant's own GitLab goes without a run token in this
 
 `examples/ClosureRunCase.*.json` and `examples/rejected/ClosureRunCase.*.json` are test vectors for the run token of a closure and a sweep, from both hosts, as `MergeRunCase` is for a merge fact. `scripts/validate.mjs` runs them. An implementation runs the same files.
 
-A `token_verified` closure proves that a run of this repository, on a protected branch, sent it. It proves nothing about which pull request closed, when, or that it did not merge. The sender reads all three from the host, and the platform does not check them. That is less than a `token_verified` merge fact proves, which also names its commit.
+A `token_verified` closure proves that a run of this repository, on a protected branch, sent it. It proves nothing about which pull request closed, when, or that it did not merge. The sender reads all three from the host, and the platform checks one thing of them, that `closed_at` is not after the run token. That is less than a `token_verified` merge fact proves, which also names its commit.
 
 ### Refusals
 
@@ -1020,6 +1029,7 @@ A request is refused before anything is stored or removed.
 | `CLOSURE_MERGED`                      | 409    | The pull request holds a merge fact, so it did not close without a merge                                 |
 | `CLOSURE_HELD`                        | 409    | A `token_verified` closure is withdrawn only under a run token that would store one                      |
 | `CLOSURE_IDENTITY_MISMATCH`           | 422    | A verified run token names another repository than `repo`, compared in lower case                        |
+| `CLOSURE_AFTER_RUN_TOKEN`             | 422    | `closed_at` is more than 60 seconds after a verified run token's `iat`                                   |
 | `CLOSURE_INVALID`                     | 422    | A key is missing, unknown or of the wrong form, or the body is too large, not UTF-8 or not a JSON object |
 | `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | The issuer's key set cannot be read. Retry inside the run token's window                                 |
 
@@ -1437,6 +1447,7 @@ A refused export answers 429 with `Retry-After` and an error code named after th
 - `examples/MergeRunCase.*.json` cover the third issuer.
 - `PUT` and `DELETE /closures/{closure_id}` and `PUT /sweeps/{sweep_id}` take a run token from GitLab.com, under [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom). Every closure and sweep from GitLab read `unverified`, though its merge fact did not. Their `INSTALLATION_PROOF_KEYS_UNAVAILABLE` can now be about GitLab's keys.
 - `examples/ClosureRunCase.*.json` are test vectors for the run token on those paths.
+- New: the refusals `MERGE_FACT_AFTER_RUN_TOKEN` and `CLOSURE_AFTER_RUN_TOKEN`, for GitHub's run tokens as for GitLab's. A verified run could state any instant, so a merge could read as proven in a year that has not come.
 - Nothing else changes. Every other path, scope, refusal and limit is as version 0.14 has it, and a run token from GitLab is refused on each.
 
 ## Changes from 0.13

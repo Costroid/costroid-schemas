@@ -567,6 +567,9 @@ const statedIssuer = (host) => ({
   verified: 'instance_verified',
 })
 
+// From integration/v0.15: a run cannot know of what came after it.
+const afterRunToken = (instant, claims) => Date.parse(instant) / 1000 > claims.iat + CLOCK_SKEW_SECONDS
+
 function mergeRunAnswer(vector, schemaNamed) {
   const { installation_id: installation, owner_id: owner, claims, document } = vector
   const refused = (refusal) => ({ refusal, run_identity: null, ref: null })
@@ -586,6 +589,7 @@ function mergeRunAnswer(vector, schemaNamed) {
     return refused('RUN_TOKEN_OWNER_MISMATCH')
   if (`${issuer.host}/${claims[issuer.repository]}`.toLowerCase() !== document.repo)
     return refused('MERGE_FACT_IDENTITY_MISMATCH')
+  if (afterRunToken(document.merged_at, claims)) return refused('MERGE_FACT_AFTER_RUN_TOKEN')
   const ref = claims[issuer.ref]
   const proven =
     claims.sha === document.merge_commit_sha &&
@@ -616,7 +620,7 @@ const CLOSURE_ISSUERS = new Map([
 ])
 
 function closureRunAnswer(vector, schemaNamed) {
-  const { installation_id: installation, owner_id: owner, claims, statement, repo } = vector
+  const { installation_id: installation, owner_id: owner, claims, statement, repo, closed_at: closedAt } = vector
   const refused = (refusal) => ({ refusal, run_identity: null, ref: null })
   const unverified = { refusal: null, run_identity: 'unverified', ref: null }
   if (claims === null) return unverified
@@ -632,6 +636,7 @@ function closureRunAnswer(vector, schemaNamed) {
   if (!issuer.kinds.includes(kind) || claims[issuer.owner] !== owner) return refused('RUN_TOKEN_OWNER_MISMATCH')
   if (`${issuer.host}/${claims[issuer.repository]}`.toLowerCase() !== repo)
     return refused(`${statement.toUpperCase()}_IDENTITY_MISMATCH`)
+  if (closedAt !== undefined && afterRunToken(closedAt, claims)) return refused('CLOSURE_AFTER_RUN_TOKEN')
   const ref = claims[issuer.ref]
   const proven = claims.ref_type === 'branch' && /^refs\/heads\/./.test(ref ?? '') && issuer.reviewed(claims)
   return proven ? { refusal: null, run_identity: 'token_verified', ref } : unverified
