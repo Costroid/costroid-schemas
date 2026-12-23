@@ -499,6 +499,9 @@ function opportunityMatchProblems({ matches }) {
   const ids = matches.map((match) => match.opportunity_id)
   if (ids.some((id, index) => index > 0 && !(ids[index - 1] < id)))
     problems.push('matches are not each once in the byte order of opportunity_id')
+  // From integration/v0.18: one of a list counts every id it is about.
+  if (matches.some((match) => match.resources && match.resources < match.resource_ids.length))
+    problems.push('resources counts fewer ids than resource_ids holds')
   return problems
 }
 
