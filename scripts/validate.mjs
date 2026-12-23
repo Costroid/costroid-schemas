@@ -220,6 +220,7 @@ function holderYields(holder, subject, now) {
 
 function bindingAnswer(binding) {
   const { claims, holder, tenant_id: tenant } = binding
+  if (binding.installation_id.startsWith('gitlab-instance:')) return refused('INSTALLATION_STATED')
   const subject = provenSubject(claims)
   const refusal = proofRefusal(binding, subject)
   const heldHere = holder?.status === 'active' && holder.tenant_id === tenant
@@ -523,6 +524,9 @@ function usageReadingProblems({ readings, typical }) {
   return problems
 }
 
+const reviewedOnGitLab = (claims) =>
+  [true, 'true'].includes(claims.ref_protected) && claims.pipeline_source === 'push'
+
 // From integration/v0.14: what a run token on a merge fact proves, from GitHub Actions or GitLab.com, once
 // its signature, window and audience verify.
 const MERGE_ISSUERS = new Map([
@@ -547,19 +551,38 @@ const MERGE_ISSUERS = new Map([
       owner: 'namespace_id',
       repository: 'project_path',
       ref: 'ref_path',
-      reviewed: (claims) =>
-        [true, 'true'].includes(claims.ref_protected) && claims.pipeline_source === 'push',
+      reviewed: reviewedOnGitLab,
     },
   ],
 ])
 
-function mergeRunAnswer({ installation_id: installation, owner_id: owner, claims, document }, schemaNamed) {
+// From integration/v0.15: a tenant's own GitLab, as the tenant stated it. No claim is its owner: the issuer is.
+const statedIssuer = (host) => ({
+  schema: 'GitLabInstanceRunTokenClaims',
+  host,
+  kinds: ['gitlab-instance'],
+  repository: 'project_path',
+  ref: 'ref_path',
+  reviewed: reviewedOnGitLab,
+  verified: 'instance_verified',
+})
+
+function mergeRunAnswer(vector, schemaNamed) {
+  const { installation_id: installation, owner_id: owner, claims, document } = vector
   const refused = (refusal) => ({ refusal, run_identity: null, ref: null })
   const unverified = { refusal: null, run_identity: 'unverified', ref: null }
   if (claims === null) return unverified
-  const issuer = MERGE_ISSUERS.get(claims.iss)
+  const kind = installation.split(':')[0]
+  const stated = kind === 'gitlab-instance' && !MERGE_ISSUERS.has(claims.iss)
+  if (
+    stated &&
+    (claims.iss !== vector.gitlab_instance.issuer ||
+      !vector.gitlab_instance.key_ids.includes(vector.key_id))
+  )
+    return refused('RUN_TOKEN_KEY_UNKNOWN')
+  const issuer = stated ? statedIssuer(owner) : MERGE_ISSUERS.get(claims.iss)
   if (issuer === undefined || !schemaNamed(issuer.schema)(claims)) return refused('RUN_TOKEN_INVALID')
-  if (!issuer.kinds.includes(installation.split(':')[0]) || claims[issuer.owner] !== owner)
+  if (!issuer.kinds.includes(kind) || (!stated && claims[issuer.owner] !== owner))
     return refused('RUN_TOKEN_OWNER_MISMATCH')
   if (`${issuer.host}/${claims[issuer.repository]}`.toLowerCase() !== document.repo)
     return refused('MERGE_FACT_IDENTITY_MISMATCH')
@@ -569,7 +592,7 @@ function mergeRunAnswer({ installation_id: installation, owner_id: owner, claims
     claims.ref_type === 'branch' &&
     /^refs\/heads\/./.test(ref ?? '') &&
     issuer.reviewed(claims)
-  return proven ? { refusal: null, run_identity: 'token_verified', ref } : unverified
+  return proven ? { refusal: null, run_identity: issuer.verified ?? 'token_verified', ref } : unverified
 }
 
 function mergeRunProblems(vector, schemaNamed) {

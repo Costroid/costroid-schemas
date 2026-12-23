@@ -1,0 +1,24 @@
+{
+  "read_at": "2026-12-23T04:10:07Z",
+  "month": "2026-11",
+  "month_status": "final",
+  "readings": [
+    {
+      "resource_id": "example-logs",
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00003",
+      "quantity": "51.5",
+      "unit": "GB-Mo",
+      "first_day": "2026-10-01"
+    },
+    {
+      "resource_id": "arn:aws:s3:::example-logs",
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00004",
+      "quantity": "1200",
+      "unit": "Objects",
+      "first_day": "2026-10-01"
+    }
+  ],
+  "typical": []
+}
