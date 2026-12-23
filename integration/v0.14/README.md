@@ -36,7 +36,7 @@ A sender asks `GET /identity` and sends by the newest version both sides speak.
 | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0.14   | 0.13     | `GET /identity` of version 0.14 answers 404 `NOT_FOUND`, so the sender goes by version 0.13. A GitLab job sends its merge facts without a run token, because that version refuses GitLab's, and they read `unverified` |
 | 0.14   | 0.12     | The same, by version 0.12. Its rows are `focus-row/v0.12`, without `ResourceId`, and it asks for no usage reading                                                                                                      |
-| 0.13   | 0.14     | Everything is read as version 0.13 says. A run token from GitLab answers `RUN_TOKEN_INVALID`                                                                                                                           |
+| 0.13   | 0.14     | Everything is read as version 0.13 says. A run token from GitLab is refused                                                                                                                                            |
 | 0.14   | 0.14     | Every rule below applies                                                                                                                                                                                               |
 
 A sender may send by different versions on different paths. A sender that sends its rows by version 0.7 can send its closures and sweeps by this version. A statement is read by the version of the path it came on.
@@ -269,7 +269,7 @@ Recorded GitHub Actions runs 45108986156, 45109004242 and 45109345722 (2026-11-2
 
 The owner of a `github-owner:` installation is its number. The owner of a `github:` installation is the account the App is installed on, the `owner_id` its binding stored. The two synchronous checks run before the body is stored. The row checks run on ingest, so their codes arrive in `GET /exports/{batch_id}`, and a batch that fails them stores no row.
 
-`PUT /merges/{merge_id}` is the one path that takes a run token from GitLab.com. On every other path one answers `RUN_TOKEN_INVALID`, so a GitLab job sends its rows without the header, and they stay `unverified`. GitLab's token names no merge request, so it could prove the pipeline of a row and not the merge request the row is filed under.
+`PUT /merges/{merge_id}` is the one path that takes a run token from GitLab.com. Every other path refuses one: `RUN_TOKEN_OWNER_MISMATCH` under a `gitlab-namespace:` installation, whose kind alone decides it there, and `RUN_TOKEN_INVALID` under any other. So a GitLab job sends its rows without the header, and they stay `unverified`. GitLab's token names no merge request, so it could prove the pipeline of a row and not the merge request the row is filed under.
 
 ### The pull request
 
