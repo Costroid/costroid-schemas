@@ -1,0 +1,13 @@
+{
+  "costroid/repo": "github.com/example/widgets",
+  "costroid/pr": "1423",
+  "costroid/commit_sha": "9f2c6e1ab47d03f58c1e7726d0b4a93e5f618c2d",
+  "costroid/workflow_run_id": "16873409921",
+  "costroid/cost_source": "infrastructure",
+  "costroid/cost_basis": "measured",
+  "costroid/attribution_grade": "unattributed",
+  "costroid/enforcement_grade": "none",
+  "costroid/run_identity": "unverified",
+  "costroid/estimate_quality": "assumed_usage",
+  "costroid/price_bundle": "3f9a1c0d5e7b2468@sha256:0b5c3e9a7d1f4628e0a2b4c6d8f1a3e5c7b9d0f2e4a6c8b1d3f5a7c9e0b2d4f6"
+}

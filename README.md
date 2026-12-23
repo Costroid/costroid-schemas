@@ -4,6 +4,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 
 | Contract                                         | What it fixes                                                                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| [`tags/v0.9`](tags/v0.9/README.md)               | The same tags, plus what a change does to a resource's monthly cost at the SKU of the row. |
 | [`tags/v0.8`](tags/v0.8/README.md)               | The same tags, plus the resource an infrastructure estimate prices, what the change adds to its monthly cost, and its project. |
 | [`tags/v0.7`](tags/v0.7/README.md)               | The same tags, plus a workload a repository or a caller names, a cache row's uncached price, and the mapping to the FOCUS semantic conventions. |
 | [`tags/v0.6`](tags/v0.6/README.md)               | The same tags, plus the value of `costroid/origin` that marks a recorded run's rows, which nothing sends or stores.            |
@@ -12,6 +13,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`tags/v0.3`](tags/v0.3/README.md)               | The same tags, plus a work item, an experiment's arm and a team that a caller names.                                           |
 | [`tags/v0.2`](tags/v0.2/README.md)               | The tags that join a FOCUS row to a pull request, and the mapping to OpenTelemetry.                                            |
 | [`tags/v0.1`](tags/v0.1/README.md)               | The same tags, before the assumed cache lifetime.                                                                              |
+| [`focus-row/v0.14`](focus-row/v0.14/README.md)   | One row per model request per token class, and one for the request's web searches: as v0.13, plus the change at each SKU of an estimate. |
 | [`focus-row/v0.13`](focus-row/v0.13/README.md)   | One row per model request per token class: as v0.12, plus the id the bill writes for an estimate's resource.                   |
 | [`focus-row/v0.12`](focus-row/v0.12/README.md)   | One row per model request per token class: as v0.11, with the tag set that names an estimate's resource, change and project.   |
 | [`focus-row/v0.11`](focus-row/v0.11/README.md)   | One row per model request per token class: as v0.10, in FOCUS 1.5 with the columns v0.8 added, and a request key on every model request's row. |
@@ -90,7 +92,7 @@ all examples match their schemas
 
 A version is a directory, and the version number is in every path. A published version never changes in place: a change is a new directory, and the old one stays.
 
-Version numbers of one contract need not form one line. `focus-row/v0.8` is the row on FOCUS 1.5, and `focus-row/v0.9` is version 0.7 on FOCUS 1.4 with `tags/v0.7`. `focus-row/v0.10` stays on FOCUS 1.4 too. The two lines meet in `focus-row/v0.11`, on FOCUS 1.5 with `tags/v0.7`, `focus-row/v0.12` is that version with `tags/v0.8`, and `focus-row/v0.13` adds `ResourceId` to it.
+Version numbers of one contract need not form one line. `focus-row/v0.8` is the row on FOCUS 1.5, and `focus-row/v0.9` is version 0.7 on FOCUS 1.4 with `tags/v0.7`. `focus-row/v0.10` stays on FOCUS 1.4 too. The two lines meet in `focus-row/v0.11`, on FOCUS 1.5 with `tags/v0.7`, `focus-row/v0.12` is that version with `tags/v0.8`, `focus-row/v0.13` adds `ResourceId` to it, and `focus-row/v0.14` adds web searches, with `tags/v0.9`.
 
 ## Licence
 
