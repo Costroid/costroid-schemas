@@ -4397,7 +4397,7 @@
           "$ref": "#/$defs/countChange"
         },
         "load_balancers": {
-          "description": "The Services of the type LoadBalancer.",
+          "description": "The load balancers that a cloud makes for the manifests: one for each Service of the type LoadBalancer, for each Gateway of a class that Costroid knows, and for each Ingress or group of them.",
           "$ref": "#/$defs/countChange"
         },
         "custom_resources": {

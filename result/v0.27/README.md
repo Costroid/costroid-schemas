@@ -170,19 +170,19 @@ It is no charge. A cluster's bill moves when a node is added or removed, which i
 
 `deployments` holds one entry for each cluster or environment that the workflow renders, at most 5, and `deployments_omitted` counts the rest. A key that is absent stands for nothing: no request, no volume, no workload.
 
-| Key                                            | What it holds                                                                                                                               |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                                         | What the workflow calls the deployment. Absent where it renders one alone                                                                   |
-| `unread`                                       | `true` when the manifests of this commit could not be read, and nothing else is stated                                                      |
-| `new`                                          | `true` when there were no manifests before the change, so all of it counts as new                                                           |
-| `least`, `most`                                | What the pods that run all the time request together, before the change and after it, with each autoscaler at its least and at its most     |
-| `each_node`                                    | What the pods of DaemonSets request on every node. It is in neither `least` nor `most`                                                      |
-| `workloads`, `workloads_omitted`               | The first ten workloads that the change moves, and how many more there are                                                                  |
-| `workloads_unchanged`                          | How many it leaves alone                                                                                                                    |
-| `volume_bytes`, `load_balancers`               | The storage that the manifests claim and the Services of the type `LoadBalancer`, before and after. A cloud bills them apart from the nodes |
-| `custom_resources`, `custom_resources_omitted` | Resources of other kinds that hold containers or requests. An operator makes their pods, so what those request is in no number here         |
-| `priced`                                       | What of it `estimates` prices. Absent when `costroid.yml` states no cluster                                                                 |
-| `node`                                         | The machine the room is priced on. Absent when `costroid.yml` names none                                                                    |
+| Key                                            | What it holds                                                                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                                         | What the workflow calls the deployment. Absent where it renders one alone                                                                                                             |
+| `unread`                                       | `true` when the manifests of this commit could not be read, and nothing else is stated                                                                                                |
+| `new`                                          | `true` when there were no manifests before the change, so all of it counts as new                                                                                                     |
+| `least`, `most`                                | What the pods that run all the time request together, before the change and after it, with each autoscaler at its least and at its most                                               |
+| `each_node`                                    | What the pods of DaemonSets request on every node. It is in neither `least` nor `most`                                                                                                |
+| `workloads`, `workloads_omitted`               | The first ten workloads that the change moves, and how many more there are                                                                                                            |
+| `workloads_unchanged`                          | How many it leaves alone                                                                                                                                                              |
+| `volume_bytes`, `load_balancers`               | The storage that the manifests claim, and the load balancers that a cloud makes for their Services, Ingresses and Gateways, before and after. A cloud bills both apart from the nodes |
+| `custom_resources`, `custom_resources_omitted` | Resources of other kinds that hold containers or requests. An operator makes their pods, so what those request is in no number here                                                   |
+| `priced`                                       | What of it `estimates` prices. Absent when `costroid.yml` states no cluster                                                                                                           |
+| `node`                                         | The machine the room is priced on. Absent when `costroid.yml` names none                                                                                                              |
 
 `cpu_millis` is in thousandths of a vCPU and `memory_bytes` in bytes. Both are JSON integers, because neither is money. `devices` counts GPUs and the like by the name the scheduler knows.
 
