@@ -481,6 +481,20 @@ const FIRST_RESULT_WITH_EARLIER_COMMIT = [0, 26]
 const earlierCommitProblems = (result) =>
   result.earlier?.failed_head_sha === result.head_sha ? ['earlier.failed_head_sha is head_sha'] : []
 
+// From result/v0.27: a share's least is no more than its most, and so is a workload's count of pods.
+const FIRST_RESULT_WITH_KUBERNETES = [0, 27]
+
+function leastAboveMostProblems(result) {
+  const moves = (result.price_of_use?.moves ?? [])
+    .filter((move) => move.least_percent !== undefined && Number(move.least_percent) > Number(move.percent))
+    .map((move) => `${move.usage_key}: least_percent is above percent`)
+  const pods = (result.kubernetes?.deployments ?? [])
+    .flatMap((deployment) => deployment.workloads ?? [])
+    .filter((workload) => [workload.before, workload.after].some((side) => side && side.least > side.most))
+    .map((workload) => `${workload.kind} ${workload.name}: least is above most`)
+  return [...moves, ...pods]
+}
+
 // From integration/v0.9: a sweep's from is before its to, and the two are at most 400 days apart.
 const SWEEP_SPAN_DAYS = 400
 
@@ -741,6 +755,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const demotion = isResultFrom(path, FIRST_RESULT_WITH_DEMOTION)
   const searches = isResultFrom(path, FIRST_RESULT_WITH_WEB_SEARCHES)
   const earlierCommit = isResultFrom(path, FIRST_RESULT_WITH_EARLIER_COMMIT)
+  const kubernetes = isResultFrom(path, FIRST_RESULT_WITH_KUBERNETES)
   for (const [index, instance] of instancesOf(path).entries()) {
     if (!validate(instance)) problems.push(`item ${index + 1}: ${describeErrors(validate.errors)}`)
     else if (demotion)
@@ -749,6 +764,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
           ...demotionProblems(instance),
           ...(searches ? webSearchProblems(instance) : []),
           ...(earlierCommit ? earlierCommitProblems(instance) : []),
+          ...(kubernetes ? leastAboveMostProblems(instance) : []),
         ].map((problem) => `item ${index + 1}: ${problem}`),
       )
     else if (contract === 'focus-row')
