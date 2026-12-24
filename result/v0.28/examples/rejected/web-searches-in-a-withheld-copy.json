@@ -1,0 +1,115 @@
+{
+  "schema": "costroid.result/0.28",
+  "conclusion": "neutral",
+  "state": "reported",
+  "agent_error": null,
+  "agent_skipped": null,
+  "head_sha": "9f2c6e1ab47d03f58c1e7726d0b4a93e5f618c2d",
+  "ci_run": null,
+  "rows_sha256": null,
+  "rows_file_sha256": null,
+  "amounts": "withheld",
+  "rows": 20,
+  "run_identity": "unverified",
+  "figures": [
+    {
+      "currency": "USD",
+      "cost_basis": "list_equivalent",
+      "attribution_grade": "unattributed",
+      "enforcement_grade": "agent-flag",
+      "rows": 20,
+      "fallback_rows": 0,
+      "web_searches": {
+        "count": "3",
+        "list_cost": "0.03"
+      }
+    }
+  ],
+  "figures_omitted": 0,
+  "cap": null,
+  "data": {
+    "agents": [
+      "claude-code"
+    ],
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "models_omitted": 0,
+    "catalog_versions": [
+      "0.4.8"
+    ],
+    "fallback_models": [],
+    "fallback_models_omitted": 0,
+    "fallback_price_ids": [],
+    "fallback_price_ids_omitted": 0
+  },
+  "lifetime": null,
+  "agent_stated": null,
+  "recorded": null,
+  "estimates": [
+    {
+      "source": "infrastructure",
+      "reason": "other_commit",
+      "projects": [
+        {
+          "project": "network",
+          "reason": "plan_failed"
+        }
+      ]
+    }
+  ],
+  "estimates_omitted": 0,
+  "kubernetes": {
+    "deployments": [
+      {
+        "workloads_unchanged": 3
+      }
+    ]
+  },
+  "opportunities": {
+    "read_at": "2026-12-21T20:40:11Z",
+    "entries": [
+      {
+        "address": "shop/OrdersA9B65338",
+        "construct": "Shop/Orders/Resource",
+        "opportunity_id": "3f6c2a8e-91d4-4b0f-a2e7-5c18d9b04e61",
+        "name": "AWS RDS Extended Support (USD)",
+        "pattern": "AWS RDS Extended Support",
+        "state": "acts"
+      }
+    ],
+    "entries_omitted": 0,
+    "plan_disagrees": 0,
+    "resources": {
+      "asked": 1,
+      "no_bill_id": 0,
+      "no_rule": 2,
+      "past_bound": 0,
+      "unchanged": 11
+    }
+  },
+  "policy": {
+    "conclusion": "neutral",
+    "trust": "unverified",
+    "pack_sha256": "5b185852cb25dad460c7b79fb1688e6dd06d52e656847913ed48110724616289",
+    "config_sha256": "d3cbc6bf0befd44c89f0089e36ad6998cc03013cd13de8e31bf49846be83d364",
+    "config_ref": "1111111111111111111111111111111111111111",
+    "config": "found",
+    "config_from_base": true,
+    "evaluated_at": "2026-11-06T09:00:00Z",
+    "warn_only": {
+      "active": true,
+      "reason": "in_period",
+      "started": "2026-11-02T09:00:00Z",
+      "ends": "2026-11-09T09:00:00Z"
+    },
+    "results": [
+      {
+        "rule": "run_budget",
+        "outcome": "unproven",
+        "reason": "unverified_rows"
+      }
+    ],
+    "joinable_rows": 0
+  }
+}
