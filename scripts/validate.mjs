@@ -495,6 +495,20 @@ function leastAboveMostProblems(result) {
   return [...moves, ...pods]
 }
 
+// From result/v0.29: what is left out is a part of what was read.
+const FIRST_RESULT_WITH_LEFT_OUT = [0, 29]
+
+function leftOutProblems(result) {
+  const resources = (result.estimates ?? [])
+    .filter((estimate) => estimate.left_out?.resources > estimate.left_out?.resources_read)
+    .map((estimate) => `the ${estimate.currency} estimate leaves out more resources than it read`)
+  const searches = result.figures
+    .map((figure) => figure.web_searches_left_out)
+    .filter((left) => left?.unpriced !== undefined && BigInt(left.unpriced) > BigInt(left.count))
+    .map(() => 'more web searches have no price than are left out')
+  return [...resources, ...searches]
+}
+
 // From integration/v0.9: a sweep's from is before its to, and the two are at most 400 days apart.
 const SWEEP_SPAN_DAYS = 400
 
@@ -756,6 +770,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const searches = isResultFrom(path, FIRST_RESULT_WITH_WEB_SEARCHES)
   const earlierCommit = isResultFrom(path, FIRST_RESULT_WITH_EARLIER_COMMIT)
   const kubernetes = isResultFrom(path, FIRST_RESULT_WITH_KUBERNETES)
+  const leftOut = isResultFrom(path, FIRST_RESULT_WITH_LEFT_OUT)
   for (const [index, instance] of instancesOf(path).entries()) {
     if (!validate(instance)) problems.push(`item ${index + 1}: ${describeErrors(validate.errors)}`)
     else if (demotion)
@@ -765,6 +780,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
           ...(searches ? webSearchProblems(instance) : []),
           ...(earlierCommit ? earlierCommitProblems(instance) : []),
           ...(kubernetes ? leastAboveMostProblems(instance) : []),
+          ...(leftOut ? leftOutProblems(instance) : []),
         ].map((problem) => `item ${index + 1}: ${problem}`),
       )
     else if (contract === 'focus-row')
