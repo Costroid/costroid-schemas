@@ -206,7 +206,7 @@ An estimate prices what it can. A figure of `estimates` counts the rest in its o
 }
 ```
 
-- `parts` are the parts that wait for a quantity. `usage_key` is the key of the usage file that states it, and `unit_price` is what one `unit` costs at list. Stating the key makes the next estimate hold the part.
+- `parts` are the parts that wait for a quantity. `usage_key` is the key of the usage file that states it, and `unit_price` is what one `unit` costs at list. Stating the key makes the next estimate hold the part. A part that is left out for another reason is counted in its figure's `left_out` and not named: the job's log names it.
 - `resources_by_use` counts the resources with no fixed monthly charge whose use nobody stated, where there are two or more. The job's log names their keys. `parts` holds no part of theirs.
 - `unpriced_changes` are the parts that the change adds or changes and that have no price, or one on one side of the change alone. An entry without `part` is of the whole resource. Where the report had no room to name one, `unpriced_changes_omitted` stands alone. `unpriced_changes` of the [infrastructure increase](#the-infrastructure-increase) counts them in the figures the rule read.
 
