@@ -48,6 +48,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.29`](result/v0.29/README.md)         | One object per Costroid report: as v0.28, plus what a figure, an estimate, a cluster and a receipt leave out. |
 | [`result/v0.30`](result/v0.30/README.md)         | One object per Costroid report: as v0.29, plus the usage keys that an estimate with no figure waits for, the releases rendered without values that the job could not read, and a deployment that a change takes out. |
 | [`result/v0.31`](result/v0.31/README.md)         | One object per Costroid report: as v0.30, plus the plans and the Kubernetes deployments that a month leaves out because the pull request does not change them. |
+| [`result/v0.32`](result/v0.32/README.md)         | One object per Costroid report: as v0.31, plus the parts of an estimate that no price matched, apart from those charged for a use that nobody stated.          |
 | [`result/v0.22`](result/v0.22/README.md)         | One object per Costroid report: as v0.21, plus the web searches a figure holds and what they cost. |
 | [`result/v0.21`](result/v0.21/README.md)         | One object per Costroid report: as v0.20, plus an estimate that does not hold every resource, a change set with no change, a commit with no project to plan, and settings that cost less, each with its project. |
 | [`result/v0.20`](result/v0.20/README.md)         | One object per Costroid report: as v0.19, plus the limit on what a change adds to an estimate, and reports with no agent.      |

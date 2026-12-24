@@ -509,6 +509,24 @@ function leftOutProblems(result) {
   return [...resources, ...searches]
 }
 
+// From result/v0.32: the parts that no price matched, their named ones and the two counts among them.
+const FIRST_RESULT_WITH_NO_PRICE = [0, 32]
+
+function noPriceProblems(result) {
+  const noPrice = result.left_out?.no_price
+  if (noPrice === undefined) return []
+  const { parts, resources = 0, had_price = 0, named = [] } = noPrice
+  const whole = named.filter((entry) => entry.part === undefined).length
+  const had = named.filter((entry) => entry.had_price).length
+  return [
+    ...(resources > parts ? ['more resources have no price than parts'] : []),
+    ...(had_price > parts ? ['more parts had a price before the change than have none after it'] : []),
+    ...(named.length > parts ? ['more parts with no price are named than counted'] : []),
+    ...(whole > resources ? ['more resources with no price are named than counted'] : []),
+    ...(had > had_price ? ['more parts that had a price are named than counted'] : []),
+  ]
+}
+
 // From integration/v0.9: a sweep's from is before its to, and the two are at most 400 days apart.
 const SWEEP_SPAN_DAYS = 400
 
@@ -899,6 +917,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const earlierCommit = isResultFrom(path, FIRST_RESULT_WITH_EARLIER_COMMIT)
   const kubernetes = isResultFrom(path, FIRST_RESULT_WITH_KUBERNETES)
   const leftOut = isResultFrom(path, FIRST_RESULT_WITH_LEFT_OUT)
+  const noPrice = isResultFrom(path, FIRST_RESULT_WITH_NO_PRICE)
   for (const [index, instance] of instancesOf(path).entries()) {
     if (!validate(instance)) problems.push(`item ${index + 1}: ${describeErrors(validate.errors)}`)
     else if (demotion)
@@ -909,6 +928,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
           ...(earlierCommit ? earlierCommitProblems(instance) : []),
           ...(kubernetes ? leastAboveMostProblems(instance) : []),
           ...(leftOut ? leftOutProblems(instance) : []),
+          ...(noPrice ? noPriceProblems(instance) : []),
         ].map((problem) => `item ${index + 1}: ${problem}`),
       )
     else if (contract === 'focus-row')
