@@ -1477,7 +1477,7 @@ A provider's newest day is not whole while its figures still come in. A sender l
 | Other bytes, while the bytes before them are ingesting                 | 409 `BILL_BUSY`                                                     |
 | Other bytes                                                            | 202. They are read, and [the question](#a-file-that-waits) is asked |
 
-The bytes last accepted are the newest it took. Those of a file that failed are read again, so a fault of the platform ends by itself with the next run. A file that somebody took out of the ledger does not come back because a later run sends it again.
+The bytes last accepted are the newest it took. Those of a file that failed are read again, so a fault of the platform ends by itself with the next run. A file that somebody took out of the ledger does not come back because a later run sends it again. Where the provider has changed the month since, the bytes are others, and the file waits for that person's answer.
 
 `GET /bills/{source}/{month}` answers the newest file of that source and month, [`examples/Bill.counted.json`](examples/Bill.counted.json), or 404 `BILL_NOT_FOUND`.
 
@@ -1494,14 +1494,17 @@ The bytes last accepted are the newest it took. Those of a file that failed are 
 
 ### A file that waits
 
-A provider can answer less than it did the day before. A ledger does not take a smaller bill for a larger one in silence, and no person looks on while a scheduled run sends. So a file waits for a person's answer in two cases. What the month held goes on counting while it waits.
+A provider can answer less than it did the day before. A ledger does not take a smaller bill for a larger one in silence, and no person looks on while a scheduled run sends. So a file waits for a person's answer in three cases. What the month held goes on counting while it waits.
 
 | `waits_because`        | When                                                                                                                                                          |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `less_than_held`       | The month holds a file of an earlier run, and the new one lacks a day, a billing account or a currency that it bills, or bills less in a currency             |
 | `uploaded_by_a_person` | The month holds a file that a person uploaded under this source, and for a day and a currency which that file bills, the new one bills another amount or none |
+| `taken_out_by_a_person` | A person took an earlier run's file of this source and month out of the ledger, and none has counted since |
 
 A person's file that the new one only adds days to gives its place without a question. The platform's own list of files says which took its place and when.
+
+Somebody who takes a file out has said that this bill is not to count, so the month asks again until they say otherwise, whatever the new file holds.
 
 Each later file is held against the month in the same way. Where it is no smaller it counts, and the question goes by itself. Where it asks a question too, it waits in place of the one before.
 

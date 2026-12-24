@@ -5032,8 +5032,8 @@
         "enum": ["accepted", "ingesting", "counted", "waiting", "not_counted", "failed"]
       },
       "BillQuestion": {
-        "description": "less_than_held: the file lacks a day, a billing account or a currency that an earlier run's file bills, or bills less in a currency. uploaded_by_a_person: a person uploaded a file of this month, and for a day and a currency which it bills the new one bills another amount or none.",
-        "enum": ["less_than_held", "uploaded_by_a_person"]
+        "description": "less_than_held: the file lacks a day, a billing account or a currency that an earlier run's file bills, or bills less in a currency. uploaded_by_a_person: a person uploaded a file of this month, and for a day and a currency which it bills the new one bills another amount or none. taken_out_by_a_person: a person took an earlier run's file of this month out of the ledger, and none has counted since.",
+        "enum": ["less_than_held", "uploaded_by_a_person", "taken_out_by_a_person"]
       },
       "BillFailure": {
         "type": "object",
@@ -5514,7 +5514,7 @@
         }
       },
       "BillCase": {
-        "description": "A test vector for the question a file asks. held is what the month holds of the source, and who brought it. The amounts of one day, account and currency are one entry.",
+        "description": "A test vector for the question a file asks. held is what the month holds of the source, and who brought it. The amounts of one day, account and currency are one entry. taken_out is stated where a person took an earlier run's file of the month out and none has counted since.",
         "type": "object",
         "additionalProperties": false,
         "required": ["description", "held", "sent", "status", "waits_because"],
@@ -5555,6 +5555,9 @@
                 }
               }
             }
+          },
+          "taken_out": {
+            "const": true
           },
           "sent": {
             "type": "array",

@@ -743,7 +743,8 @@ function estimateReadProblems(vector) {
 }
 
 // From integration/v0.20: the question a provider's bill asks before it takes the place of what the month holds.
-function billQuestion({ held, sent }) {
+function billQuestion({ held, taken_out: takenOut, sent }) {
+  if (takenOut) return 'taken_out_by_a_person'
   if (held === null) return null
   const totals = (charges, keyOf) => {
     const sums = new Map()
