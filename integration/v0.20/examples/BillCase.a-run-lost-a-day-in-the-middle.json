@@ -1,0 +1,42 @@
+{
+  "description": "A run lost a day in the middle",
+  "held": {
+    "brought_by": "run",
+    "charges": [
+      {
+        "day": "2027-01-01",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "1"
+      },
+      {
+        "day": "2027-01-02",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "1"
+      },
+      {
+        "day": "2027-01-03",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "1"
+      }
+    ]
+  },
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "2"
+    },
+    {
+      "day": "2027-01-03",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "2"
+    }
+  ],
+  "status": "waiting",
+  "waits_because": "less_than_held"
+}

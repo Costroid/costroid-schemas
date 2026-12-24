@@ -57,6 +57,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.16`](result/v0.16/README.md)         | One object per Costroid report: as v0.15, plus an infrastructure budget in the currency it states.                             |
 | [`result/v0.6`](result/v0.6/README.md)           | The same object, before an agent's own figure and two run reasons.                                                             |
 | [`result/v0.5`](result/v0.5/README.md)           | The same object, before the rows' digests and the lifetime total.                                                              |
+| [`integration/v0.20`](integration/v0.20/README.md) | The bills of Anthropic and OpenAI from a scheduled run on the tenant's side, and how that run ended. |
 | [`integration/v0.18`](integration/v0.18/README.md) | The match also answers the entries of a list of cheaper settings, each with the settings to write. |
 | [`integration/v0.16`](integration/v0.16/README.md) | Rows of focus-row/v0.14, an estimate that priced nothing, and a month that is whole on a person's word. |
 | [`integration/v0.15`](integration/v0.15/README.md) | Rows, merges and closures from a GitLab server the team runs itself.                                                         |

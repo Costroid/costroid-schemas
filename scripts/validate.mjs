@@ -742,6 +742,70 @@ function estimateReadProblems(vector) {
   return read === stated ? [] : [`the rule reads ${read}, the example states ${stated}`]
 }
 
+// From integration/v0.20: the question a provider's bill asks before it takes the place of what the month holds.
+function billQuestion({ held, sent }) {
+  if (held === null) return null
+  const totals = (charges, keyOf) => {
+    const sums = new Map()
+    for (const charge of charges) {
+      const key = keyOf(charge)
+      sums.set(key, addDecimals(sums.get(key) ?? '0', charge.amount))
+    }
+    return sums
+  }
+  const compared = (keyOf, wrong) => {
+    const after = totals(sent, keyOf)
+    return [...totals(held.charges, keyOf)].some(
+      ([key, amount]) => !after.has(key) || wrong(compareDecimals(after.get(key), amount)),
+    )
+  }
+  if (held.brought_by === 'person')
+    return compared(({ day, currency }) => `${day} ${currency}`, (order) => order !== 0)
+      ? 'uploaded_by_a_person'
+      : null
+  const isLess =
+    compared(({ day }) => day, () => false) ||
+    compared(({ account }) => account, () => false) ||
+    compared(({ currency }) => currency, (order) => order < 0)
+  return isLess ? 'less_than_held' : null
+}
+
+const inUnits = (decimal, scale) => {
+  const { digits, scale: own } = scaled(decimal)
+  return digits * 10n ** BigInt(scale - own)
+}
+const decimalScale = (...decimals) => Math.max(...decimals.map((decimal) => scaled(decimal).scale))
+
+function compareDecimals(left, right) {
+  const scale = decimalScale(left, right)
+  const difference = inUnits(left, scale) - inUnits(right, scale)
+  return difference < 0n ? -1 : difference > 0n ? 1 : 0
+}
+
+function addDecimals(left, right) {
+  const scale = decimalScale(left, right)
+  const sum = inUnits(left, scale) + inUnits(right, scale)
+  const digits = String(sum < 0n ? -sum : sum).padStart(scale + 1, '0')
+  const cut = digits.length - scale
+  return `${sum < 0n ? '-' : ''}${digits.slice(0, cut)}${scale === 0 ? '' : `.${digits.slice(cut)}`}`
+}
+
+function billCaseProblems(vector) {
+  const question = billQuestion(vector)
+  const status = question === null ? 'counted' : 'waiting'
+  return status === vector.status && question === vector.waits_because
+    ? []
+    : [`the rule answers ${status} ${question}, the example states ${vector.status} ${vector.waits_because}`]
+}
+
+function billRowProblems(row) {
+  const problems = []
+  if (row.ServiceProviderName !== row.InvoiceIssuerName) problems.push('two providers in one row')
+  if (row.ChargePeriodStart.slice(0, 7) !== row.BillingPeriodStart.slice(0, 7))
+    problems.push('a day outside the month')
+  return problems
+}
+
 const runProblems = (answered) => (vector, schemaNamed) =>
   Object.entries(answered(vector, schemaNamed))
     .filter(([key, value]) => vector[key] !== value)
@@ -760,6 +824,8 @@ const DOCUMENT_RULES = new Map([
   ['Estimate', estimateProblems],
   ['EstimateRunCase', runProblems(estimateRunAnswer)],
   ['EstimateReadCase', estimateReadProblems],
+  ['BillCase', billCaseProblems],
+  ['BillRow', billRowProblems],
 ])
 
 function problemsWith(validate, path, contract, requestIds, schemaNamed) {

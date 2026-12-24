@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "BILL_NOT_FOUND",
+    "message": "This tenant took no file of this source and month."
+  }
+}

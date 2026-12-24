@@ -1,0 +1,24 @@
+{
+  "description": "A run names another account",
+  "held": {
+    "brought_by": "run",
+    "charges": [
+      {
+        "day": "2027-01-01",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "1"
+      }
+    ]
+  },
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-2",
+      "currency": "USD",
+      "amount": "1"
+    }
+  ],
+  "status": "waiting",
+  "waits_because": "less_than_held"
+}
