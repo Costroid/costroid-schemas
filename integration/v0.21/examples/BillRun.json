@@ -1,0 +1,8 @@
+{
+  "source": "anthropic",
+  "ended_at": "2027-01-13T06:23:40Z",
+  "outcome": "sent",
+  "reason": null,
+  "through": "2027-01-12",
+  "received_at": "2027-01-13T06:23:43Z"
+}

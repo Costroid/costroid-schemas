@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "TOOL_INPUT_INVALID",
+    "message": "The metric is no id, or the day is no real day written YYYY-MM-DD."
+  }
+}

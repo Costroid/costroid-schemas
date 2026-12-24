@@ -1,0 +1,15 @@
+{
+  "estimate_id": "903114-16873409921-1",
+  "repo": "github.com/example/widgets",
+  "pull_request": 1423,
+  "commit_sha": "9f2c6e1ab47d03f58c1e7726d0b4a93e5f618c2d",
+  "planned_at": "2026-12-23T09:14:02Z",
+  "outcomes": [
+    {
+      "project": "network",
+      "outcome": "no_price"
+    }
+  ],
+  "run_identity": "instance_verified",
+  "received_at": "2026-12-23T09:15:40Z"
+}

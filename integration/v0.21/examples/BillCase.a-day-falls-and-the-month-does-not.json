@@ -1,0 +1,36 @@
+{
+  "description": "A day falls and the month does not",
+  "held": {
+    "brought_by": "run",
+    "charges": [
+      {
+        "day": "2027-01-01",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "4.20"
+      },
+      {
+        "day": "2027-01-02",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "1"
+      }
+    ]
+  },
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "4"
+    },
+    {
+      "day": "2027-01-02",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "1.2"
+    }
+  ],
+  "status": "counted",
+  "waits_because": null
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "UNIT_COUNTS_INVALID",
+    "message": "Count 2 is no decimal string of zero or more, such as \"1840\"."
+  }
+}

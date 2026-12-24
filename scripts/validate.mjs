@@ -807,6 +807,65 @@ function billRowProblems(row) {
   return problems
 }
 
+// From integration/v0.21: what a day of counts does to the month it lies in.
+function repeatedValueProblems({ counts }) {
+  const values = counts.map(({ value }) => value)
+  return values
+    .filter((value, place) => values.indexOf(value) !== place)
+    .map((value) => `${JSON.stringify(value)} is counted twice`)
+}
+
+function monthOf({ stated, days }, day) {
+  if (stated !== null) return { month_count: stated, month_basis: 'stated' }
+  const [year, month] = day.split('-').map(Number)
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  const counts = Object.values(days)
+  return counts.length === daysInMonth
+    ? { month_count: counts.reduce(addDecimals), month_basis: 'counted' }
+    : { month_count: null, month_basis: null }
+}
+
+function countsAfter({ held, day, sent }) {
+  const heldOf = new Map(held.map((line) => [line.value, line]))
+  const sentOf = new Map(sent.counts.map(({ value, count }) => [value, count]))
+  return [...new Set([...heldOf.keys(), ...sentOf.keys()])]
+    .map((value) => {
+      const { stated, days } = heldOf.get(value) ?? { stated: null, days: {} }
+      const others = Object.entries(days).filter(([other]) => other !== day)
+      const counted = sentOf.has(value) ? [...others, [day, sentOf.get(value)]] : others
+      return { value, stated, days: Object.fromEntries(counted.toSorted()) }
+    })
+    .filter(({ stated, days }) => stated !== null || Object.keys(days).length > 0)
+    .map((line) => ({ ...line, ...monthOf(line, day) }))
+}
+
+const inOrder = (lines) =>
+  JSON.stringify(
+    lines
+      .map(({ value, stated, days }) => [value, stated, Object.entries(days).toSorted()])
+      .toSorted(([left], [right]) => (left < right ? -1 : 1)),
+  )
+
+const monthsOf = (lines) =>
+  JSON.stringify(
+    lines
+      .map(({ value, month_count: count, month_basis: basis }) => [value, count, basis])
+      .toSorted(([left], [right]) => (left < right ? -1 : 1)),
+  )
+
+function unitCountCaseProblems(vector) {
+  const after = countsAfter(vector)
+  const changed = inOrder(after) !== inOrder(vector.held)
+  const problems = repeatedValueProblems(vector.sent)
+  if (inOrder(after) !== inOrder(vector.after))
+    problems.push(`the rule leaves ${inOrder(after)}, the example states ${inOrder(vector.after)}`)
+  if (monthsOf(after) !== monthsOf(vector.after))
+    problems.push(`the rule counts ${monthsOf(after)}, the example states ${monthsOf(vector.after)}`)
+  if (changed !== vector.changed)
+    problems.push(`the rule answers changed ${changed}, the example states ${vector.changed}`)
+  return problems
+}
+
 const runProblems = (answered) => (vector, schemaNamed) =>
   Object.entries(answered(vector, schemaNamed))
     .filter(([key, value]) => vector[key] !== value)
@@ -827,6 +886,8 @@ const DOCUMENT_RULES = new Map([
   ['EstimateReadCase', estimateReadProblems],
   ['BillCase', billCaseProblems],
   ['BillRow', billRowProblems],
+  ['UnitCountDocument', repeatedValueProblems],
+  ['UnitCountCase', unitCountCaseProblems],
 ])
 
 function problemsWith(validate, path, contract, requestIds, schemaNamed) {

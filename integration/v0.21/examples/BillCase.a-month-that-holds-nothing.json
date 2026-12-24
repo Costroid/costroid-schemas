@@ -1,0 +1,14 @@
+{
+  "description": "A month that holds nothing",
+  "held": null,
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "4.20"
+    }
+  ],
+  "status": "counted",
+  "waits_because": null
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "UNIT_COUNTS_BUSY",
+    "message": "Another document of this day is being read."
+  }
+}
