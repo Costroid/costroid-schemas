@@ -8,7 +8,7 @@ A report writes version 0.27 when it holds [`price_of_use`](#the-price-of-use) o
 
 A check run carries a version 0.27 object, unless its rows are a recording, as in version 0.15.
 
-No release of Costroid writes version 0.27 yet, and every example is synthetic. In `price-of-use.json` a plan makes the use of nine resources cost another amount. In `kubernetes.json` a change to manifests asks its cluster for more, `kubernetes-on-a-node.json` says what that room is worth on the machine the team names, and `kubernetes-on-a-node-in-a-withheld-copy.json` is the comment's copy of one that withholds amounts. `kubernetes-of-several-deployments.json` holds more than one, and the manifests of one could not be read. `use-and-kubernetes-of-an-earlier-report.json` is the report of a run that a comment started, with neither a plan nor manifests of its own.
+No release of Costroid writes version 0.27 yet, and every example is synthetic. In `price-of-use.json` a plan makes the use of nine resources cost another amount. In `kubernetes.json` a change to manifests asks its cluster for more, `kubernetes-on-a-node.json` says what that room is worth on the machine the team names, and `kubernetes-on-a-node-in-a-withheld-copy.json` is the comment's copy of one that withholds amounts. `kubernetes-of-several-deployments.json` holds more than one, and the manifests of one could not be read. In `kubernetes-with-one-estimate-missing.json` the volumes of one cluster are priced and those of another are not. `use-and-kubernetes-of-an-earlier-report.json` is the report of a run that a comment started, with neither a plan nor manifests of its own.
 
 ## Figures are never summed across a currency or a basis
 
@@ -181,10 +181,12 @@ It is no charge. A cluster's bill moves when a node is added or removed, which i
 | `workloads_unchanged`                          | How many it leaves alone                                                                                                                                                              |
 | `volume_bytes`, `load_balancers`               | The storage that the manifests claim, and the load balancers that a cloud makes for their Services, Ingresses and Gateways, before and after. A cloud bills both apart from the nodes |
 | `custom_resources`, `custom_resources_omitted` | Resources of other kinds that hold containers or requests. An operator makes their pods, so what those request is in no number here                                                   |
-| `priced`                                       | What of it `estimates` prices. Absent when `costroid.yml` states no cluster                                                                                                           |
+| `priced`                                       | What of it `estimates` prices, or why it prices nothing of it. Absent when `costroid.yml` states no cluster                                                                           |
 | `node`                                         | The machine the room is priced on. Absent when `costroid.yml` names none                                                                                                              |
 
 `cpu_millis` is in thousandths of a vCPU and `memory_bytes` in bytes. Both are JSON integers, because neither is money. `devices` counts GPUs and the like by the name the scheduler knows.
+
+`priced` is of its own deployment. One report can hold the estimate of one cluster and miss that of the next, and `priced` of the next is then `not_available`.
 
 A workload states its pods `before` and `after`: `least` and `most` are how many, and `each` is what one requests, counted as the scheduler counts it. `validate.mjs` holds `least` to be no more than `most`. `runs` says when they run. The pods of a Job run `at_times`, so no number of the deployment holds them. `notes` are what a reader has to know of a workload, from a closed list that the schema explains.
 
