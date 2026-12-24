@@ -213,7 +213,7 @@ An estimate prices what it can. A figure of `estimates` counts the rest in its o
     "had_price": 1,
     "named": [
       { "project": "shop", "resource": "aws_db_instance.orders", "had_price": true },
-      { "project": "edge", "resource": "aws_msk_cluster.events" },
+      { "project": "edge", "resource": "aws_autoscaling_group.workers", "usage_key": "instance_type" },
       { "project": "shop", "resource": "aws_instance.web[0]", "part": "root volume" }
     ]
   },
@@ -249,13 +249,13 @@ Each list holds at most five entries. The count beside `parts` and `unpriced_cha
 }
 ```
 
-Without `left_out`, no key gives such an estimate a figure: no price matched, and the job's log names the resources. `no_price` never stands there, because it says what a figure lacks. A copy that withholds amounts keeps it without `currency`, `unit_price` and `unit`, and a figure's own without `one_sided_change`. Nothing here is an amount that a reader adds to a figure.
+Without `left_out`, no part of such an estimate waits for a quantity alone. The job's log names the resources, and the key where a price depends on one. `no_price` never stands there, because it says what a figure lacks. A copy that withholds amounts keeps it without `currency`, `unit_price` and `unit`, and a figure's own without `one_sided_change`. Nothing here is an amount that a reader adds to a figure.
 
 A resource that is free, or that is billed as a part of another, is not left out, and no field counts it.
 
 ### Parts that no price matched
 
-`resources` of a figure counts two kinds of resource together. One is charged for its use, which nobody stated, and a value in the usage file gives it a cost. No value helps the other, because no price matches it. `no_price` tells the second kind apart, and holds the parts of other resources that no price matches either:
+`resources` of a figure counts two kinds of resource together. One is charged for its use, which nobody stated, and a value in the usage file gives it a cost. The other has no price that matches it, and a value in the usage file helps only where the price depends on that value, as on `instance_type`. `no_price` tells the second kind apart, and holds the parts of other resources that no price matches either:
 
 | Key         | What it holds                                                                                                                                                   |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -265,6 +265,8 @@ A resource that is free, or that is billed as a part of another, is not left out
 | `named`     | The first five: those that had a price before the change, then whole resources, then the rest. An entry without `part` is a whole resource. Absent for no entry |
 
 The month holds none of these parts, whether the pull request changes them or not. One with `had_price` is a cost that the change took out of the figure and that has not ended, as when a new instance type has no price. The month then reads lower than it is, and so does what the change adds. A part that is charged for a use nobody stated is counted here in this case alone, and `parts` of `left_out` can name its key. `had_price` says nothing of the prices themselves: a part whose price is missing on both sides of the change does not hold it.
+
+An entry of `named` with a `usage_key` has a price that depends on a value which nobody stated, as the price of a group of servers depends on the `instance_type` that its policy leaves open. Stating the key can give the part a price. Of a whole resource it is the first such key. For an entry without one the report knows no key that prices the part. `parts` of `left_out` can still name another part of the same resource, which a quantity prices.
 
 `parts` is `0` where a figure leaves `resources` out and each of them is charged for a use that nobody stated. `no_price` then holds nothing else, and a budget for the month lacks no price. Without `no_price`, the report knows no more than the counts of the figure, as with rows of another estimator.
 

@@ -69,7 +69,8 @@
         },
         {
           "project": "edge",
-          "resource": "aws_msk_cluster.events"
+          "resource": "aws_autoscaling_group.workers",
+          "usage_key": "instance_type"
         },
         {
           "project": "shop",
