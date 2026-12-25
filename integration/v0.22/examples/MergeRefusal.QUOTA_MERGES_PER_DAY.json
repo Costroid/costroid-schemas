@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "QUOTA_MERGES_PER_DAY",
+    "message": "This tenant stored 5,000 merge facts today, the most it may in one UTC day. Send it again after midnight UTC."
+  }
+}

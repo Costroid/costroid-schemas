@@ -1,0 +1,24 @@
+{
+  "description": "A run bills less",
+  "held": {
+    "brought_by": "run",
+    "charges": [
+      {
+        "day": "2027-01-01",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "4.20"
+      }
+    ]
+  },
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "4.19"
+    }
+  ],
+  "status": "waiting",
+  "waits_because": "less_than_held"
+}

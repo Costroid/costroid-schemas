@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "BILL_SMALLER",
+    "message": "The file is smaller."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Any withdrawal of an unverified closure",
+  "held": {
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "unverified"
+  },
+  "pull_request_held_by": "nothing",
+  "request": {
+    "method": "DELETE",
+    "run_identity": "unverified"
+  },
+  "refusal": null,
+  "effect": "withdrawn"
+}

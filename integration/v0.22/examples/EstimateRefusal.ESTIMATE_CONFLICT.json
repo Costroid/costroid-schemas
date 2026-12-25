@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "ESTIMATE_CONFLICT",
+    "message": "Estimate 903114-16873409921-1 holds a different document."
+  }
+}

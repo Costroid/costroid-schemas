@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "QUOTA_ESTIMATES_PER_DAY",
+    "message": "This tenant stored 5,000 estimate statements today, the most it may in one UTC day. Send it again after midnight UTC."
+  }
+}

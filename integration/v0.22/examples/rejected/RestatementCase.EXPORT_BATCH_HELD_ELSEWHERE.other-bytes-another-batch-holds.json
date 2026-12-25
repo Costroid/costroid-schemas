@@ -1,0 +1,19 @@
+{
+  "batch_id": "903114-16873409921-2",
+  "held": {
+    "token_verified": true,
+    "run": {
+      "repository": "example/widgets",
+      "run_id": "16873409921",
+      "run_attempt": "2"
+    }
+  },
+  "run": {
+    "repository": "example/widgets",
+    "run_id": "16873409921",
+    "run_attempt": "2"
+  },
+  "bytes_held_by": "903114-16873409921-1",
+  "refusal": "EXPORT_BATCH_HELD_ELSEWHERE",
+  "effect": null
+}

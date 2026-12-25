@@ -1,0 +1,10 @@
+{
+  "id": "gitlab-instance:gitlab.example.com",
+  "tenant_id": "org_01JEXAMPLE0001",
+  "owner_id": "gitlab.example.com",
+  "status": "active",
+  "proof_kind": "stated",
+  "bound_at": "2026-12-23T08:10:02Z",
+  "proven_at": "2026-12-23T08:10:02Z",
+  "ended_at": null
+}

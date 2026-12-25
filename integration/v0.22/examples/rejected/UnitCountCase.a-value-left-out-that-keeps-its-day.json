@@ -1,0 +1,51 @@
+{
+  "description": "A value that the document leaves out keeps its count of the day.",
+  "held": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40",
+        "2027-02-02": "52"
+      }
+    },
+    {
+      "value": "search",
+      "stated": null,
+      "days": {
+        "2027-02-02": "7"
+      }
+    }
+  ],
+  "day": "2027-02-02",
+  "sent": {
+    "counts": [
+      {
+        "value": "checkout",
+        "count": "52"
+      }
+    ]
+  },
+  "changed": true,
+  "after": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40",
+        "2027-02-02": "52"
+      },
+      "month_count": null,
+      "month_basis": null
+    },
+    {
+      "value": "search",
+      "stated": null,
+      "days": {
+        "2027-02-02": "7"
+      },
+      "month_count": null,
+      "month_basis": null
+    }
+  ]
+}

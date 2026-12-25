@@ -1,0 +1,12 @@
+{
+  "description": "Another closure id already holds the pull request",
+  "held": null,
+  "pull_request_held_by": "another_closure_id",
+  "request": {
+    "method": "PUT",
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "refusal": "CLOSURE_CONFLICT",
+  "effect": null
+}

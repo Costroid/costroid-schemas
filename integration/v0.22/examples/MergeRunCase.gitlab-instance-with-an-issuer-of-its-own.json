@@ -1,0 +1,40 @@
+{
+  "installation_id": "gitlab-instance:gitlab.example.com",
+  "owner_id": "gitlab.example.com",
+  "gitlab_instance": {
+    "issuer": "http://gitlab.example.com:8080/gitlab",
+    "key_ids": [
+      "3kXyWq0mZbTn7cR5vLh2sPfJ9dGaUeYo"
+    ]
+  },
+  "key_id": "3kXyWq0mZbTn7cR5vLh2sPfJ9dGaUeYo",
+  "claims": {
+    "iss": "http://gitlab.example.com:8080/gitlab",
+    "aud": "https://app.costroid.com/tenants/org_01JEXAMPLE0001/rows",
+    "iat": 1797949260,
+    "exp": 1797949560,
+    "jti": "example-5e21c0b8",
+    "sub": "project_path:example/platform/widgets:ref_type:branch:ref:main",
+    "namespace_id": "7",
+    "namespace_path": "example/platform",
+    "project_id": "42",
+    "project_path": "example/platform/widgets",
+    "pipeline_id": "2210034871",
+    "pipeline_source": "push",
+    "job_id": "11873340912",
+    "ref": "main",
+    "ref_type": "branch",
+    "ref_path": "refs/heads/main",
+    "ref_protected": "true",
+    "sha": "4c1d9b07e6a25f83b0c94d71ea3865f2097bd41e"
+  },
+  "document": {
+    "repo": "gitlab.example.com/example/platform/widgets",
+    "pull_request": 318,
+    "merged_at": "2026-12-22T14:20:31Z",
+    "merge_commit_sha": "4c1d9b07e6a25f83b0c94d71ea3865f2097bd41e"
+  },
+  "refusal": null,
+  "run_identity": "instance_verified",
+  "ref": "refs/heads/main"
+}

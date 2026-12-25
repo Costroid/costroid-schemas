@@ -1,0 +1,15 @@
+{
+  "description": "A token_verified document over an unverified one with the same closed_at",
+  "held": {
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "unverified"
+  },
+  "pull_request_held_by": "nothing",
+  "request": {
+    "method": "PUT",
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "refusal": null,
+  "effect": "replaced"
+}

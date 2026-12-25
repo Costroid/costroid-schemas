@@ -1,0 +1,15 @@
+{
+  "description": "The held document sent again without a run token keeps its grade",
+  "held": {
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "pull_request_held_by": "nothing",
+  "request": {
+    "method": "PUT",
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "unverified"
+  },
+  "refusal": null,
+  "effect": "unchanged"
+}

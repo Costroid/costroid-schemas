@@ -1,0 +1,38 @@
+{
+  "description": "A metric that holds nothing takes the day. The month has no count while days are missing.",
+  "held": [],
+  "day": "2027-02-01",
+  "sent": {
+    "counts": [
+      {
+        "value": "checkout",
+        "count": "40"
+      },
+      {
+        "value": "search",
+        "count": "7"
+      }
+    ]
+  },
+  "changed": true,
+  "after": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40"
+      },
+      "month_count": null,
+      "month_basis": null
+    },
+    {
+      "value": "search",
+      "stated": null,
+      "days": {
+        "2027-02-01": "7"
+      },
+      "month_count": null,
+      "month_basis": null
+    }
+  ]
+}

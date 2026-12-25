@@ -1,0 +1,27 @@
+{
+  "resources": [
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-0",
+        "nat-1",
+        "nat-2",
+        "nat-3",
+        "nat-4"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001",
+        "EXAMPLE0SKU00002"
+      ]
+    }
+  ],
+  "typical": [
+    {
+      "provider": "aws",
+      "sku_id": "EXAMPLE0SKU00002",
+      "with_sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    }
+  ]
+}

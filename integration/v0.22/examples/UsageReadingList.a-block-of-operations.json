@@ -1,0 +1,17 @@
+{
+  "read_at": "2026-12-23T04:10:07Z",
+  "month": "2026-11",
+  "month_status": "provisional",
+  "closed_accounts": [],
+  "readings": [
+    {
+      "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/data/providers/Microsoft.Storage/storageAccounts/exampledata",
+      "provider": "azure",
+      "sku_id": "00000000-0000-0000-0000-0000000000a1",
+      "quantity": "37.25",
+      "unit": "10K",
+      "first_day": "2026-10-01"
+    }
+  ],
+  "typical": []
+}

@@ -1,0 +1,9 @@
+{
+  "installation_id": "gitlab-namespace:4410287",
+  "owner_id": "4410287",
+  "claims": null,
+  "repo": "gitlab.com/example/platform/widgets",
+  "pull_request": 321,
+  "refusal": null,
+  "run_identity": "unverified"
+}

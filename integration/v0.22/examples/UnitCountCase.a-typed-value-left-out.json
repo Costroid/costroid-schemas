@@ -1,0 +1,47 @@
+{
+  "description": "A value that the document leaves out keeps what a person typed for its month.",
+  "held": [
+    {
+      "value": "checkout",
+      "stated": "300",
+      "days": {
+        "2027-02-02": "9"
+      }
+    },
+    {
+      "value": "search",
+      "stated": null,
+      "days": {
+        "2027-02-02": "7"
+      }
+    }
+  ],
+  "day": "2027-02-02",
+  "sent": {
+    "counts": [
+      {
+        "value": "search",
+        "count": "8"
+      }
+    ]
+  },
+  "changed": true,
+  "after": [
+    {
+      "value": "checkout",
+      "stated": "300",
+      "days": {},
+      "month_count": "300",
+      "month_basis": "stated"
+    },
+    {
+      "value": "search",
+      "stated": null,
+      "days": {
+        "2027-02-02": "8"
+      },
+      "month_count": null,
+      "month_basis": null
+    }
+  ]
+}

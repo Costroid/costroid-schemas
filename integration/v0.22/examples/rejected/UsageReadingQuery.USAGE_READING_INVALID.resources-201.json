@@ -1,0 +1,1814 @@
+{
+  "resources": [
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-0"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-1"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-2"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-3"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-4"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-5"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-6"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-7"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-8"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-9"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-10"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-11"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-12"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-13"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-14"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-15"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-16"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-17"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-18"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-19"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-20"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-21"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-22"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-23"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-24"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-25"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-26"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-27"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-28"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-29"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-30"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-31"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-32"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-33"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-34"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-35"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-36"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-37"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-38"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-39"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-40"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-41"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-42"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-43"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-44"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-45"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-46"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-47"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-48"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-49"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-50"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-51"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-52"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-53"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-54"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-55"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-56"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-57"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-58"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-59"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-60"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-61"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-62"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-63"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-64"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-65"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-66"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-67"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-68"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-69"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-70"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-71"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-72"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-73"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-74"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-75"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-76"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-77"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-78"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-79"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-80"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-81"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-82"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-83"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-84"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-85"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-86"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-87"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-88"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-89"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-90"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-91"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-92"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-93"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-94"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-95"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-96"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-97"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-98"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-99"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-100"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-101"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-102"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-103"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-104"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-105"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-106"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-107"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-108"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-109"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-110"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-111"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-112"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-113"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-114"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-115"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-116"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-117"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-118"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-119"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-120"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-121"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-122"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-123"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-124"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-125"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-126"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-127"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-128"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-129"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-130"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-131"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-132"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-133"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-134"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-135"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-136"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-137"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-138"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-139"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-140"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-141"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-142"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-143"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-144"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-145"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-146"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-147"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-148"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-149"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-150"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-151"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-152"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-153"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-154"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-155"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-156"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-157"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-158"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-159"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-160"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-161"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-162"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-163"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-164"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-165"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-166"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-167"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-168"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-169"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-170"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-171"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-172"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-173"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-174"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-175"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-176"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-177"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-178"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-179"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-180"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-181"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-182"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-183"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-184"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-185"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-186"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-187"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-188"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-189"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-190"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-191"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-192"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-193"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-194"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-195"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-196"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-197"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-198"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-199"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_ids": [
+        "nat-200"
+      ],
+      "sku_ids": [
+        "EXAMPLE0SKU00001"
+      ]
+    }
+  ],
+  "typical": []
+}

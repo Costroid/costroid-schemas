@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "ESTIMATE_INVALID",
+    "message": "A key is missing, unknown or of the wrong form, a project is named twice, or planned_at is more than 300 seconds after the platform's clock."
+  }
+}

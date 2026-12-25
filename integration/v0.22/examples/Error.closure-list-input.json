@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "TOOL_INPUT_INVALID",
+    "message": "repo is missing or of the wrong form, or pull_requests is missing, holds more than 100 numbers, or holds one that is not a pull request number."
+  }
+}

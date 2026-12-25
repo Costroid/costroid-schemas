@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "SWEEP_CONFLICT",
+    "message": "Sweep 903114-17012443871-1 holds a different document."
+  }
+}
