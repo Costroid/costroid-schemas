@@ -1,0 +1,12 @@
+{
+  "description": "A new closure id for a pull request that holds nothing",
+  "held": null,
+  "pull_request_held_by": "nothing",
+  "request": {
+    "method": "PUT",
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "refusal": null,
+  "effect": "stored"
+}

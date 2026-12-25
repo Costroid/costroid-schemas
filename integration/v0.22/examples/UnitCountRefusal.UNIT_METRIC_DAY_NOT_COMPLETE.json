@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "UNIT_METRIC_DAY_NOT_COMPLETE",
+    "message": "2027-01-05 has not ended. The running UTC day is 2027-01-05."
+  }
+}

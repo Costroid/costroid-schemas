@@ -1,0 +1,9 @@
+{
+  "merge_id": "gitlab-61200345-318",
+  "repo": "gitlab.com/example/platform/widgets",
+  "pull_request": 318,
+  "merged_at": "2026-12-22T14:20:31Z",
+  "merge_commit_sha": "4c1d9b07e6a25f83b0c94d71ea3865f2097bd41e",
+  "run_identity": "token_verified",
+  "ref": "refs/heads/main"
+}

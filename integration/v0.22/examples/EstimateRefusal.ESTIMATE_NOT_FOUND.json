@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "ESTIMATE_NOT_FOUND",
+    "message": "This tenant holds no such estimate_id."
+  }
+}

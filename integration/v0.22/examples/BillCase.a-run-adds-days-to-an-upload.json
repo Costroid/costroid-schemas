@@ -1,0 +1,30 @@
+{
+  "description": "A run adds days to an upload",
+  "held": {
+    "brought_by": "person",
+    "charges": [
+      {
+        "day": "2027-01-01",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "4.20"
+      }
+    ]
+  },
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "4.2"
+    },
+    {
+      "day": "2027-01-02",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "3.10"
+    }
+  ],
+  "status": "counted",
+  "waits_because": null
+}
