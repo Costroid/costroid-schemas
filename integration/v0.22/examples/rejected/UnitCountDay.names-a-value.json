@@ -1,0 +1,7 @@
+{
+  "metric": "um_01JEXAMPLE0001",
+  "day": "2027-01-04",
+  "values": 3,
+  "changed": true,
+  "unknown": ["returns"]
+}

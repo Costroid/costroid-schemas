@@ -1,0 +1,30 @@
+{
+  "description": "A run lacks a day of an upload",
+  "held": {
+    "brought_by": "person",
+    "charges": [
+      {
+        "day": "2027-01-01",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "1"
+      },
+      {
+        "day": "2027-01-02",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "1"
+      }
+    ]
+  },
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "1"
+    }
+  ],
+  "status": "waiting",
+  "waits_because": "uploaded_by_a_person"
+}

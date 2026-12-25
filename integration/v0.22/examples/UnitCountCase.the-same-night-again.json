@@ -1,0 +1,35 @@
+{
+  "description": "The same counts again change nothing.",
+  "held": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40",
+        "2027-02-02": "52"
+      }
+    }
+  ],
+  "day": "2027-02-02",
+  "sent": {
+    "counts": [
+      {
+        "value": "checkout",
+        "count": "52"
+      }
+    ]
+  },
+  "changed": false,
+  "after": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40",
+        "2027-02-02": "52"
+      },
+      "month_count": null,
+      "month_basis": null
+    }
+  ]
+}

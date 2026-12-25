@@ -1,0 +1,8 @@
+{
+  "resource_ids": [
+    "api",
+    "arn:aws:lambda:eu-central-1:111122223333:function:api"
+  ],
+  "billed_id": "arn:aws:lambda:eu-central-1:444455556666:function:api",
+  "fits": false
+}

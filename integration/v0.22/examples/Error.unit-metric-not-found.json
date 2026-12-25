@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "UNIT_METRIC_NOT_FOUND",
+    "message": "This tenant has no unit metric of this id."
+  }
+}

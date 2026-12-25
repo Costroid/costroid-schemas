@@ -1,0 +1,30 @@
+{
+  "description": "A run lost a currency",
+  "held": {
+    "brought_by": "run",
+    "charges": [
+      {
+        "day": "2027-01-01",
+        "account": "org-1",
+        "currency": "USD",
+        "amount": "1"
+      },
+      {
+        "day": "2027-01-01",
+        "account": "org-1",
+        "currency": "EUR",
+        "amount": "1"
+      }
+    ]
+  },
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "5"
+    }
+  ],
+  "status": "waiting",
+  "waits_because": "less_than_held"
+}
