@@ -1,0 +1,22 @@
+{
+  "description": "Pull request 19 reverted 11, and nothing reverted 12",
+  "merges": [
+    {
+      "pull_request": 11,
+      "merged_at": "2026-12-02T09:00:00Z"
+    },
+    {
+      "pull_request": 12,
+      "merged_at": "2026-12-05T09:00:00Z"
+    }
+  ],
+  "reverts": [
+    {
+      "pull_request": 11,
+      "reverted_by": 19,
+      "reverted_at": "2026-12-06T09:00:00Z"
+    }
+  ],
+  "read_to": "2026-12-15T09:00:00Z",
+  "reverted": [11]
+}

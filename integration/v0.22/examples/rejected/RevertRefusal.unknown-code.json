@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "CLOSURE_CONFLICT",
+    "message": "github.com/example/widgets pull request 1483 holds a closure this document may not replace."
+  }
+}

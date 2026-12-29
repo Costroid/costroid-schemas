@@ -1,0 +1,28 @@
+{
+  "description": "Two pull requests both revert 12, and one of them was reverted",
+  "merges": [
+    {
+      "pull_request": 12,
+      "merged_at": "2026-12-05T09:00:00Z"
+    }
+  ],
+  "reverts": [
+    {
+      "pull_request": 12,
+      "reverted_by": 21,
+      "reverted_at": "2026-12-06T09:00:00Z"
+    },
+    {
+      "pull_request": 12,
+      "reverted_by": 26,
+      "reverted_at": "2026-12-07T09:00:00Z"
+    },
+    {
+      "pull_request": 21,
+      "reverted_by": 22,
+      "reverted_at": "2026-12-08T09:00:00Z"
+    }
+  ],
+  "read_to": "2026-12-15T09:00:00Z",
+  "reverted": [12]
+}

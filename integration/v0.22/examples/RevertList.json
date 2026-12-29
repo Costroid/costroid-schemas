@@ -1,0 +1,24 @@
+{
+  "reverts": [
+    {
+      "revert_id": "903114-1490-1482",
+      "repo": "github.com/example/widgets",
+      "pull_request": 1482,
+      "reverted_by": 1490,
+      "reverted_at": "2026-12-05T09:12:40Z",
+      "stated_in": "description",
+      "run_identity": "token_verified",
+      "ref": "refs/heads/main"
+    },
+    {
+      "revert_id": "903114-1502-1490",
+      "repo": "github.com/example/widgets",
+      "pull_request": 1490,
+      "reverted_by": 1502,
+      "reverted_at": "2026-12-09T15:31:07Z",
+      "stated_in": "commit",
+      "run_identity": "unverified",
+      "ref": null
+    }
+  ]
+}

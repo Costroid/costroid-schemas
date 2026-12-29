@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "REVERT_CONFLICT",
+    "message": "github.com/example/widgets pull requests 1490 and 1482 hold a revert this document may not replace."
+  }
+}

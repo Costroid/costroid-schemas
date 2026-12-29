@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "REVERT_LIMIT",
+    "message": "github.com/example/widgets pull request 1490 holds 20 other reverts, the most one pull request may."
+  }
+}

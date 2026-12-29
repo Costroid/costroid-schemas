@@ -412,6 +412,31 @@ function closureAnswer({ held, pull_request_held_by: heldBy, request }) {
   return refused('CLOSURE_CONFLICT')
 }
 
+// From integration/v0.22: a pair of pull requests holds one revert, and one pull request at most twenty. README.md,
+// section The revert, states the table these rules encode.
+const MAX_REVERTS_OF_ONE = 20
+
+function revertAnswer({ held, pair_held_by: heldBy, other_reverts: others, request }) {
+  if (request.method === 'DELETE') {
+    if (held === null) return refused('REVERT_NOT_FOUND')
+    if (GRADE[request.run_identity] < GRADE[held.run_identity]) return refused('REVERT_HELD')
+    return { refusal: null, effect: 'withdrawn' }
+  }
+  const isSame = (keys) => keys.every((key) => request[key] === held[key])
+  if (heldBy === 'another_revert_id') return refused('REVERT_CONFLICT')
+  if (held === null)
+    return others < MAX_REVERTS_OF_ONE ? { refusal: null, effect: 'stored' } : refused('REVERT_LIMIT')
+  if (!isSame(['pull_request', 'reverted_by'])) return refused('REVERT_CONFLICT')
+  if (isSame(['reverted_at', 'stated_in']))
+    return {
+      refusal: null,
+      effect: GRADE[request.run_identity] > GRADE[held.run_identity] ? 'replaced' : 'unchanged',
+    }
+  return GRADE[request.run_identity] >= GRADE[held.run_identity]
+    ? { refusal: null, effect: 'replaced' }
+    : refused('REVERT_CONFLICT')
+}
+
 const CASE_RULES = new Map([
   ['BindingCase', bindingAnswer],
   ['CredentialCase', credentialAnswer],
@@ -419,6 +444,7 @@ const CASE_RULES = new Map([
   ['ExportCase', exportAnswer],
   ['IngestCase', ingestAnswer],
   ['ClosureCase', closureAnswer],
+  ['RevertCase', revertAnswer],
 ])
 
 function caseProblems(rule, vector, schemaNamed, version) {
@@ -691,7 +717,7 @@ function mergeRunAnswer(vector, schemaNamed) {
 }
 
 // From integration/v0.15: the same for a closure and a sweep, which name no commit and which a schedule and a
-// start by hand send as a push does.
+// start by hand send as a push does. From integration/v0.22 for a revert too.
 const CLOSURE_ISSUERS = new Map([
   [
     GITHUB_ISSUER,
@@ -711,7 +737,8 @@ const CLOSURE_ISSUERS = new Map([
 ])
 
 function closureRunAnswer(vector, schemaNamed) {
-  const { installation_id: installation, owner_id: owner, claims, statement, repo, closed_at: closedAt } = vector
+  const { installation_id: installation, owner_id: owner, claims, statement, repo } = vector
+  const instant = vector.closed_at ?? vector.reverted_at
   const refused = (refusal) => ({ refusal, run_identity: null, ref: null })
   const unverified = { refusal: null, run_identity: 'unverified', ref: null }
   if (claims === null) return unverified
@@ -727,10 +754,37 @@ function closureRunAnswer(vector, schemaNamed) {
   if (!issuer.kinds.includes(kind) || claims[issuer.owner] !== owner) return refused('RUN_TOKEN_OWNER_MISMATCH')
   if (`${issuer.host}/${claims[issuer.repository]}`.toLowerCase() !== repo)
     return refused(`${statement.toUpperCase()}_IDENTITY_MISMATCH`)
-  if (closedAt !== undefined && afterRunToken(closedAt, claims)) return refused('CLOSURE_AFTER_RUN_TOKEN')
+  if (instant !== undefined && afterRunToken(instant, claims))
+    return refused(`${statement.toUpperCase()}_AFTER_RUN_TOKEN`)
   const ref = claims[issuer.ref]
   const proven = claims.ref_type === 'branch' && /^refs\/heads\/./.test(ref ?? '') && issuer.reviewed(claims)
   return proven ? { refusal: null, run_identity: 'token_verified', ref } : unverified
+}
+
+// From integration/v0.22: no pull request reverts itself.
+const ownRevertProblems = ({ pull_request: reverted, reverted_by: revertedBy }) =>
+  reverted === revertedBy ? ['a pull request reverts itself'] : []
+
+// Which merged pull requests stand reverted. A revert counts while nothing that merged after it reverted it, so each
+// step looks at a later instant and the walk ends. Every instant is YYYY-MM-DDTHH:MM:SSZ, so its text sorts as time does.
+function standReverted({ merges, reverts, read_to: readTo }) {
+  const isUndone = (number, since) =>
+    reverts.some(
+      (revert) =>
+        revert.pull_request === number &&
+        revert.reverted_at > since &&
+        revert.reverted_at < readTo &&
+        !isUndone(revert.reverted_by, revert.reverted_at),
+    )
+  return merges
+    .filter((merge) => isUndone(merge.pull_request, merge.merged_at))
+    .map((merge) => merge.pull_request)
+    .toSorted((left, right) => left - right)
+}
+
+function revertReadProblems(vector) {
+  const [read, stated] = [standReverted(vector), vector.reverted].map((numbers) => JSON.stringify(numbers))
+  return read === stated ? [] : [`the rule reads ${read}, the example states ${stated}`]
 }
 
 // From integration/v0.16: a statement of an estimate that priced nothing.
@@ -907,6 +961,9 @@ const DOCUMENT_RULES = new Map([
   ['MergeRunCase', runProblems(mergeRunAnswer)],
   ['ClosureRunCase', runProblems(closureRunAnswer)],
   ['SweepDocument', sweepProblems],
+  ['RevertDocument', ownRevertProblems],
+  ['Revert', ownRevertProblems],
+  ['RevertReadCase', revertReadProblems],
   ['OpportunityMatchQuery', billedResourceIdProblems],
   ['OpportunityMatchList', opportunityMatchProblems],
   ['UsageReadingQuery', usageQueryProblems],

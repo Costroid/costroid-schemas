@@ -1,0 +1,16 @@
+{
+  "description": "Another revert id already holds the pair",
+  "held": null,
+  "pair_held_by": "another_revert_id",
+  "other_reverts": 0,
+  "request": {
+    "method": "PUT",
+    "pull_request": 1482,
+    "reverted_by": 1490,
+    "reverted_at": "2026-12-05T09:12:40Z",
+    "stated_in": "description",
+    "run_identity": "token_verified"
+  },
+  "refusal": "REVERT_CONFLICT",
+  "effect": null
+}

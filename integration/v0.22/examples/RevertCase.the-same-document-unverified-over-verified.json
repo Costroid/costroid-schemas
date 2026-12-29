@@ -1,0 +1,22 @@
+{
+  "description": "The held document sent again without a run token",
+  "held": {
+    "pull_request": 1482,
+    "reverted_by": 1490,
+    "reverted_at": "2026-12-05T09:12:40Z",
+    "stated_in": "description",
+    "run_identity": "token_verified"
+  },
+  "pair_held_by": "nothing",
+  "other_reverts": 0,
+  "request": {
+    "method": "PUT",
+    "pull_request": 1482,
+    "reverted_by": 1490,
+    "reverted_at": "2026-12-05T09:12:40Z",
+    "stated_in": "description",
+    "run_identity": "unverified"
+  },
+  "refusal": null,
+  "effect": "unchanged"
+}

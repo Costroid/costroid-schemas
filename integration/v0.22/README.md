@@ -1,8 +1,8 @@
 # Integration contract, version 0.22
 
-How Costroid and Costroid Platform identify a tenant, authenticate, move FOCUS rows, merge facts, closures, reconciliation results and attested gateway keys, match savings opportunities to the resources a pull request changes, state an estimate that priced nothing, take a provider's bill, take what a tenant counted each day, and report quotas. The contract is [`openapi.json`](openapi.json), OpenAPI 3.1. Both products implement it, and there is no second contract.
+How Costroid and Costroid Platform identify a tenant, authenticate, move FOCUS rows, merge facts, closures, reverts, reconciliation results and attested gateway keys, match savings opportunities to the resources a pull request changes, state an estimate that priced nothing, take a provider's bill, take what a tenant counted each day, and report quotas. The contract is [`openapi.json`](openapi.json), OpenAPI 3.1. Both products implement it, and there is no second contract.
 
-Version 0.22 is [version 0.21](../v0.21/README.md) with two changes. [`GET /quotas`](#quota-signals) names the five daily limits on what a CI job states: merge facts, closures, sweeps, credential attestations and estimate statements. The [region](#identity) of a tenant is left out by a platform the tenant runs itself. [Changes from 0.21](#changes-from-021) lists both and their reasons.
+Version 0.22 is [version 0.21](../v0.21/README.md) with three changes. [The revert](#the-revert) says that one merged pull request reverted another, so a reader can set what reverted work cost beside what merged. [`GET /quotas`](#quota-signals) names the six daily limits on what a CI job states: merge facts, closures, reverts, sweeps, credential attestations and estimate statements. The [region](#identity) of a tenant is left out by a platform the tenant runs itself. [Changes from 0.21](#changes-from-021) lists all three and their reasons.
 
 All names and figures in `examples/` are synthetic.
 
@@ -34,14 +34,14 @@ A sender asks `GET /identity` and sends by the newest version both sides speak.
 
 | Sender | Platform | What happens |
 | ------ | -------- | ------------ |
-| 0.22 | 0.21 | `GET /identity` of version 0.22 answers 404 `NOT_FOUND`, so the sender goes by version 0.21. That version's `GET /quotas` names none of the five limits, and the platform may keep them all the same |
+| 0.22 | 0.21 | `GET /identity` of version 0.22 answers 404 `NOT_FOUND`, so the sender goes by version 0.21. That version takes no revert and no `reverts` on a sweep, so the sender sends its merge facts, closures and sweeps and says that no revert went. Its `GET /quotas` names none of the six limits, and the platform may keep them all the same |
 | 0.22 | 0.20 or earlier | The same, and what version 0.21 says of that version |
-| 0.21 or earlier | 0.22 | Everything is read as that version says. Its `GET /quotas` answers the limits that version names and no other, so a sender that reads the report by an older version reads what it always read. A statement past a daily limit answers 429 there too |
+| 0.21 or earlier | 0.22 | Everything is read as that version says. Its `GET /quotas` answers the limits that version names and no other, so a sender that reads the report by an older version reads what it always read. A statement past a daily limit answers 429 there too. A sweep by that version says nothing of reverts |
 | 0.22 | 0.22 | Every rule below applies |
 
 A ledger that compares the rows with a provider's bill reads the searches on both sides before it takes a batch of version 0.16 or later. One that sets the bill's searches aside, because no row held them, would find the runs dearer than the bill.
 
-A sender may send by different versions on different paths. A sender that sends its rows by version 0.7 can send its closures and sweeps by this version. A statement is read by the version of the path it came on.
+A sender may send by different versions on different paths. A sender that sends its rows by version 0.7 can send its closures, reverts and sweeps by this version. A statement is read by the version of the path it came on.
 
 ### Statements stored under an earlier version
 
@@ -238,7 +238,7 @@ A token belongs to one tenant, carries one or more scopes and expires.
 | `identity:read`         | `GET /identity`                                                   |
 | `installations:write`   | `PUT` and `DELETE /installations/{installation_id}`               |
 | `rows:write`            | `PUT` and `GET /exports/{batch_id}` and `/estimates/{estimate_id}` |
-| `merges:write`          | `PUT` and `GET /merges/{merge_id}`                                |
+| `merges:write`          | `PUT` and `GET /merges/{merge_id}`, and every path of `/closures`, `/reverts` and `/sweeps` |
 | `credentials:write`     | `PUT /credentials/{key_id}` and `PUT /credentials/{key_id}/spend` |
 | `reconciliations:write` | `PUT` and `GET /reconciliations`                                  |
 | `opportunities:read`    | `POST /opportunity-matches`                                       |
@@ -259,7 +259,7 @@ This token authenticates one product to the other. It says which tenant sends, n
 
 ## The run token
 
-A CI job that sends rows also sends its own ID token in `Costroid-Run-Token`. The integration token says which tenant the rows are for. The run token says which run sent them, and on a `pull_request` run which pull request. A job on GitLab.com sends one with a merge fact, a closure and a sweep alone, under [From GitLab.com](#from-gitlabcom) and [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom), and the rest of this section is about GitHub Actions.
+A CI job that sends rows also sends its own ID token in `Costroid-Run-Token`. The integration token says which tenant the rows are for. The run token says which run sent them, and on a `pull_request` run which pull request. A job on GitLab.com sends one with a merge fact, a closure, a revert and a sweep alone, under [From GitLab.com](#from-gitlabcom) and [A closure, a revert and a sweep from GitLab.com](#a-closure-a-revert-and-a-sweep-from-gitlabcom), and the rest of this section is about GitHub Actions.
 
 The job asks GitHub Actions for an ID token with the audience `https://app.costroid.com/tenants/<tenant_id>/rows`, under `id-token: write` ([OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc), retrieved 2026-11-01). The audience ends in `/rows`, so a run token never passes as a CI proof, and a CI proof never passes as a run token.
 
@@ -290,7 +290,7 @@ Recorded GitHub Actions runs 45108986156, 45109004242 and 45109345722 (2026-11-2
 
 The owner of a `github-owner:` installation is its number. The owner of a `github:` installation is the account the App is installed on, the `owner_id` its binding stored. The two synchronous checks run before the body is stored. The row checks run on ingest, so their codes arrive in `GET /exports/{batch_id}`, and a batch that fails them stores no row.
 
-`PUT /merges/{merge_id}` takes a run token from GitLab, GitLab.com or a tenant's own. `PUT` and `DELETE /closures/{closure_id}` and `PUT /sweeps/{sweep_id}` take one from GitLab.com, and under a `gitlab-instance:` installation answer every run token `RUN_TOKEN_OWNER_MISMATCH`. Every other path refuses one of either: `RUN_TOKEN_OWNER_MISMATCH` under a `gitlab-namespace:` or a `gitlab-instance:` installation, whose kind alone decides it there, and `RUN_TOKEN_INVALID` under any other. So a GitLab job sends its rows without the header, and they stay `unverified`. GitLab's token names no merge request, so it could prove the pipeline of a row and not the merge request the row is filed under.
+`PUT /merges/{merge_id}` takes a run token from GitLab, GitLab.com or a tenant's own. `PUT` and `DELETE /closures/{closure_id}` and `/reverts/{revert_id}` and `PUT /sweeps/{sweep_id}` take one from GitLab.com, and under a `gitlab-instance:` installation answer every run token `RUN_TOKEN_OWNER_MISMATCH`. Every other path refuses one of either: `RUN_TOKEN_OWNER_MISMATCH` under a `gitlab-namespace:` or a `gitlab-instance:` installation, whose kind alone decides it there, and `RUN_TOKEN_INVALID` under any other. So a GitLab job sends its rows without the header, and they stay `unverified`. GitLab's token names no merge request, so it could prove the pipeline of a row and not the merge request the row is filed under.
 
 ### The pull request
 
@@ -808,7 +808,7 @@ No rule of this contract proves these, and a reader never states them.
 - The head commit of a row that is not `exact`. A `pull_request` token names the merge commit, as run 45108986156 read it, so the head stays the sender's statement.
 - That an environment's protection rules hold. GitHub's token does not state them ([OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc), retrieved 2026-11-23).
 - That a protected branch's code is honest. A writer who can push to it, or bypass its rules, can attest anything, as for merge facts.
-- Any grade above `unattributed` for a row from GitLab. Its token names no merge request, and this contract takes it with a merge fact, a closure and a sweep alone.
+- Any grade above `unattributed` for a row from GitLab. Its token names no merge request, and this contract takes it with a merge fact, a closure, a revert and a sweep alone.
 - What another ledger's `exact` means here. A service the tenant runs states the tenant's own reading, as a self-hosted App attestation does.
 
 ## The merge fact
@@ -1004,7 +1004,7 @@ A count of merged pull requests counts every stored fact whose `merged_at` falls
 
 ### The scope
 
-`merges:write` allows `PUT` and `GET /merges/{merge_id}`, and every path of [The closure](#the-closure) and [The sweep](#the-sweep). `GET` answers the stored document with its `run_identity` and `ref`, and an id this tenant does not hold answers 404 `MERGE_FACT_NOT_FOUND`, `"This tenant holds no such merge_id."`, [`examples/MergeRefusal.MERGE_FACT_NOT_FOUND.json`](examples/MergeRefusal.MERGE_FACT_NOT_FOUND.json).
+`merges:write` allows `PUT` and `GET /merges/{merge_id}`, and every path of [The closure](#the-closure), [The sweep](#the-sweep) and [The revert](#the-revert). `GET` answers the stored document with its `run_identity` and `ref`, and an id this tenant does not hold answers 404 `MERGE_FACT_NOT_FOUND`, `"This tenant holds no such merge_id."`, [`examples/MergeRefusal.MERGE_FACT_NOT_FOUND.json`](examples/MergeRefusal.MERGE_FACT_NOT_FOUND.json).
 
 ### Refusals
 
@@ -1104,20 +1104,20 @@ On `DELETE` the repository compared is the stored closure's, and no instant is.
 
 A `closed_at` is held to the run token's `iat` as a `merged_at` is, [`examples/ClosureRefusal.CLOSURE_AFTER_RUN_TOKEN.json`](examples/ClosureRefusal.CLOSURE_AFTER_RUN_TOKEN.json). A pull request can close while the sending job runs. A job on GitHub sends that close under a token it asks for afterwards. A job on GitLab has one token from its start, so it leaves the close to the next run, and its sweep ends no later than its token's `iat`. The platform holds a sweep's `to` to its own clock, under [The sweep](#the-sweep), and not to the token.
 
-#### A closure and a sweep from GitLab.com
+#### A closure, a revert and a sweep from GitLab.com
 
-A job on GitLab.com sends its own ID token with a closure, a withdrawal and a sweep. The platform verifies it as [From GitLab.com](#from-gitlabcom) says for a merge fact, under a `gitlab-namespace:` installation, and the table above holds with the claims read there in place of GitHub's, with two differences:
+A job on GitLab.com sends its own ID token with a closure, a revert, a withdrawal of either and a sweep. The platform verifies it as [From GitLab.com](#from-gitlabcom) says for a merge fact, under a `gitlab-namespace:` installation, and the table above holds with the claims read there in place of GitHub's, with two differences:
 
 - `sha` is not read, as it is not read from GitHub.
 - `pipeline_source` is `push`, `schedule` or `web`, a pipeline somebody started on GitLab's own page. Any other verified token stores the statement as `unverified`.
 
-So a statement is `token_verified` when `ref_type` is `branch`, `ref_path` begins `refs/heads/`, `ref_protected` is `"true"` or `true`, and `pipeline_source` is one of the three, and its `ref` is `ref_path`. `namespace_id` of another number than the installation's answers `RUN_TOKEN_OWNER_MISMATCH`, and a `repo` that is not `gitlab.com/` and `project_path`, lower-cased whole, answers `CLOSURE_IDENTITY_MISMATCH`, or `SWEEP_IDENTITY_MISMATCH` on a sweep. [`examples/GitLabClosureRunTokenClaims.json`](examples/GitLabClosureRunTokenClaims.json) is such a token.
+So a statement is `token_verified` when `ref_type` is `branch`, `ref_path` begins `refs/heads/`, `ref_protected` is `"true"` or `true`, and `pipeline_source` is one of the three, and its `ref` is `ref_path`. `namespace_id` of another number than the installation's answers `RUN_TOKEN_OWNER_MISMATCH`, and a `repo` that is not `gitlab.com/` and `project_path`, lower-cased whole, answers `CLOSURE_IDENTITY_MISMATCH`, or `REVERT_IDENTITY_MISMATCH` on a revert and `SWEEP_IDENTITY_MISMATCH` on a sweep. [`examples/GitLabClosureRunTokenClaims.json`](examples/GitLabClosureRunTokenClaims.json) is such a token.
 
-A merge fact holds to `push` alone, because its token must name the pushed commit. A closure names no commit, and each of the three starts the file of the protected branch itself, which a person who may push to that branch, or run pipelines on it, chose. The pipeline of a merge request runs the file of its source branch, so its token never verifies a closure of its own merge request.
+A merge fact holds to `push` alone, because its token must name the pushed commit. A closure names no commit, nor does a revert, and each of the three starts the file of the protected branch itself, which a person who may push to that branch, or run pipelines on it, chose. The pipeline of a merge request runs the file of its source branch, so its token never verifies a closure of its own merge request.
 
-A closure or a sweep from a tenant's own GitLab goes without a run token in this version, and reads `unverified`.
+A closure, a revert or a sweep from a tenant's own GitLab goes without a run token in this version, and reads `unverified`.
 
-`examples/ClosureRunCase.*.json` and `examples/rejected/ClosureRunCase.*.json` are test vectors for the run token of a closure and a sweep, from both hosts, as `MergeRunCase` is for a merge fact. `scripts/validate.mjs` runs them. An implementation runs the same files.
+`examples/ClosureRunCase.*.json` and `examples/rejected/ClosureRunCase.*.json` are test vectors for the run token of a closure, a revert and a sweep, from both hosts, as `MergeRunCase` is for a merge fact. `scripts/validate.mjs` runs them. An implementation runs the same files.
 
 A `token_verified` closure proves that a run of this repository, on a protected branch, sent it. It proves nothing about which pull request closed, when, or that it did not merge. The sender reads all three from the host, and the platform checks one thing of them, that `closed_at` is not after the run token. That is less than a `token_verified` merge fact proves, which also names its commit.
 
@@ -1161,9 +1161,11 @@ A missing merge fact means only that none was sent. A missing closure would read
 }
 ```
 
-`to` is the instant the sender read the host. `from` is before `to`, and the two are at most 400 days apart. `to` is not more than 300 seconds after the platform's clock. Any other body answers `SWEEP_INVALID`, and no other key is read.
+`to` is the instant the sender read the host. `from` is before `to`, and the two are at most 400 days apart. `to` is not more than 300 seconds after the platform's clock. Any other body answers `SWEEP_INVALID`.
 
-A sender sends it after every closure and withdrawal of the span was stored, and never otherwise. A closure the platform answered `CLOSURE_MERGED` or `CLOSURE_NOT_FOUND` counts as sent. If a sender stopped reading the host before it reached `from`, it sends the sweep with the oldest instant it reached as `from`, so the statement stays true and covers less.
+One more key is read, and it can be left out. `"reverts": true` states as much of [the reverts](#the-revert): every revert that a pull request merged in the span states has been sent, and every one that such a pull request no longer states withdrawn, [`examples/SweepDocument.with-reverts.json`](examples/SweepDocument.with-reverts.json). Without the key the sweep says nothing of reverts. No other value is taken, so there is one way to say nothing. No other key is read.
+
+A sender sends it after every closure and withdrawal of the span was stored, and never otherwise. A closure the platform answered `CLOSURE_MERGED` or `CLOSURE_NOT_FOUND` counts as sent. A sender that could not send or withdraw a revert, or could not read what a pull request states, leaves `reverts` out and sends the sweep of the closures. If a sender stopped reading the host before it reached `from`, it sends the sweep with the oldest instant it reached as `from`, so the statement stays true and covers less.
 
 From GitHub Actions the sweep id is `<repository_id>-<run_id>-<run_attempt>`. From GitLab.com it is `gitlab-<project_id>-<pipeline_id>-<job_id>`, because GitLab gives a job that runs again an id of its own and no attempt. From a tenant's own GitLab the first 12 hexadecimal digits of the SHA-256 of the host stand before the project, as in its merge id. The same document under the same `sweep_id` answers 200 and changes nothing, unless it is `token_verified` over an `unverified` one, which replaces it with 201. Another document under the same `sweep_id` answers 409 `SWEEP_CONFLICT`. The run token is read as on a closure, and a sweep is graded the same way.
 
@@ -1189,6 +1191,121 @@ A reader counts a pull request as closed without a merge in a span when it holds
 | `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503    | The issuer's key set cannot be read. Retry inside the run token's window                                                                                                     |
 
 `PUT` answers one 400, `TOOL_INPUT_INVALID`, `"The sweep id in the path is malformed, or Costroid-Installation-Id is missing or malformed, including when a Costroid-Run-Token is sent without it."`, [`examples/Error.sweep-write-input.json`](examples/Error.sweep-write-input.json). `GET` answers `"The sweep id in the path is malformed."`, [`examples/Error.sweep-read-input.json`](examples/Error.sweep-read-input.json).
+
+## The revert
+
+`PUT /reverts/{revert_id}` sends one document for each pair of merged pull requests of which one reverted the other. A merge fact stays true after a revert: the pull request did merge. The revert stands beside it, so a reader can say how much of the merged work was reverted, and what that work cost.
+
+### What a revert says
+
+This pull request says of itself that it reverts that one, and it merged at this instant. The body is [`examples/RevertDocument.json`](examples/RevertDocument.json):
+
+```json
+{
+  "repo": "github.com/example/widgets",
+  "pull_request": 1482,
+  "reverted_by": 1490,
+  "reverted_at": "2026-12-05T09:12:40Z",
+  "stated_in": "description"
+}
+```
+
+| Key | Form |
+| --- | ---- |
+| `repo` | As on a merge fact: host and path, no scheme, in lower case under [Letter case](#letter-case) |
+| `pull_request` | The number of the merged pull request that was reverted, as a JSON integer |
+| `reverted_by` | The number of the pull request that reverted it, another one of the same repository |
+| `reverted_at` | The instant the host states that `reverted_by` merged, in UTC, to the second |
+| `stated_in` | `description`, or `commit` for the message of one of its commits |
+
+A body with an unknown key answers `REVERT_INVALID`, and so does a pull request that reverts itself.
+
+**It is the reverting pull request's own word.** Neither the sender nor the platform compares the code before and after, so a reader says "reverted by 1490, as its description says" and never that the change was undone. The author of a merged pull request can edit its description later, and in a public repository the author can be anybody whose pull request was merged. Such an edit can mark another pull request that shares files with it. It moves no count of merged pull requests, no share and no cost, and it names the pull request that says so.
+
+### What the sender takes for a revert
+
+A sender takes the words that git, GitHub and GitLab write by themselves, and guesses nothing from a title or from the code:
+
+| Where | The line |
+| ----- | -------- |
+| The description | `Reverts example/widgets#1482` or `Reverts #1482`, as GitHub's Revert button writes it |
+| The description | `This reverts merge request !1482`, as GitLab's writes it |
+| The description | `This reverts commit <sha>`, as `git revert` writes it |
+| The message of a commit, where the title begins `Revert` or `Reapply` | `This reverts commit <sha>` or `This reverts merge request !1482` |
+
+A commit stands for a pull request when the pull request merged as that commit, or when the reverting pull request names every one of its commits. A pull request that reverts some of another's commits, or says that it reverts it in part, reverts nothing here. The sender sends no revert whose `reverted_by` merged before `pull_request` did.
+
+On GitHub the sender also reads the files both pull requests changed, and sends the revert only where the reverting one changes at least half of the files of the other. A job on GitLab cannot do so: its token lists neither the diff nor the commits of a merge request ([fine-grained permissions of the job token](https://docs.gitlab.com/ci/jobs/fine_grained_permissions/), retrieved 2026-12-29). So no check of the files stands behind a revert from GitLab, only the message of the commit it merged as is read there, and a reader says so beside its figures.
+
+A revert pushed to the branch with no pull request, and one made by hand without those words, is not sent. In releases after 1.0.0-alpha.77, Costroid's sender is `costroid merged`.
+
+### The revert's id and idempotence
+
+From GitHub Actions the revert id is `<repository_id>-<reverted_by>-<pull_request>`, for example `903114-1490-1482`. From GitLab.com it is `gitlab-<project_id>-<reverted_by>-<pull_request>`, for example `gitlab-61200345-321-318`, and from a tenant's own GitLab the host stands in it as it does in a merge id. Another sender chooses an id unique within the tenant. A pair of pull requests holds one revert, and one `reverted_by` at most 20.
+
+| Request | Effect |
+| ------- | ------ |
+| Any `PUT`, for a pair that another `revert_id` holds | 409 `REVERT_CONFLICT`, nothing stored |
+| A new `revert_id`, for a `reverted_by` that holds 20 reverts | 409 `REVERT_LIMIT`, nothing stored |
+| A new `revert_id` in any other case | 201. Stores it |
+| The same `revert_id` for another pair | 409 `REVERT_CONFLICT`, nothing stored |
+| The same `revert_id`, the same document, a `token_verified` one over an `unverified` one | 201. Replaces it |
+| The same `revert_id`, the same document, in any other case | 200. Changes nothing |
+| The same `revert_id` and pair, another `stated_in` or `reverted_at`, at the held grade or higher | 201. Replaces it |
+| The same `revert_id` and pair, another `stated_in` or `reverted_at`, at a lower grade | 409 `REVERT_CONFLICT`, nothing stored |
+| `DELETE`, of a revert the tenant holds, at its grade or higher | 204. Withdraws it: the pull request no longer states it |
+| `DELETE` without a run token that would store a `token_verified` revert, of a `token_verified` revert | 409 `REVERT_HELD`, nothing removed |
+| `DELETE` of a `revert_id` the tenant does not hold | 404 `REVERT_NOT_FOUND`. A sender reads it as done |
+
+The checks run in the order of the table, and "the same document" means equal values. `examples/RevertCase.*.json` are the table's test vectors, and `examples/rejected/RevertCase.*.json` its refusals. The platform takes a revert whose `pull_request` holds no merge fact, because that one can have merged before the first fact was sent.
+
+A pull request that states more than 20 is sent with the 20 of the highest numbers, and the sender withdraws before it sends, so it meets no `REVERT_LIMIT`.
+
+### Finding the reverts to withdraw
+
+`GET /reverts?repo=<repo>&reverted_by=<n>,<n>,…` names from 1 to 100 reverting pull requests of one repository and answers each revert they state, in the order of `reverted_by` and then of `pull_request`, [`examples/RevertList.json`](examples/RevertList.json). A sender asks it with the merged pull requests it has read, and withdraws each revert that the pull request no longer states.
+
+A wrong revert is taken back where it was written. Correct the description, or the title where the line stands in a commit. Both hosts date a pull request by its last edit, a merged one too, so the next sweep that reads it finds the line gone and withdraws the revert.
+
+### Who sends a revert
+
+The sender, `Costroid-Installation-Id`, `Costroid-Run-Token` and the grade are those of [The closure](#who-sends-it-and-what-the-run-token-proves-1), on GitHub and on GitLab. In its table `REVERT_IDENTITY_MISMATCH` and `REVERT_AFTER_RUN_TOKEN` stand for the closure's codes, and `reverted_at` for `closed_at`. A `token_verified` revert proves that a run of this repository, on a protected branch, sent it. It proves nothing about what the pull request says.
+
+### How a reader reads reverts
+
+- **A pull request stands reverted** when a revert names it, dated after its merge, and that revert itself stands. A revert stands until a pull request that merged after it reverted the one that made it. So a revert of a revert brings the work back, and a third takes it away again.
+- **It counts once**, whatever number of pull requests reverted it, and so does its cost.
+- **The day it counts on is the day it merged.** "2 of 5 merged pull requests were reverted" is about the pull requests that merged in a span, whenever they were reverted, so the cost of the reverted ones is a part of the cost of the merged ones beside it. A reader changes neither the count of merged pull requests nor their cost.
+- **It is known only as far as the sweeps go.** The sweeps with `reverts` have to cover the whole span. A reader reads on from there to the end of the sweeps that follow without a gap, and says to which instant it read. A revert at or after that instant is not read. Where no sweep with `reverts` covers a part of the span, the reader says that it is not known, and never "none reverted". An answer about a past span can change, because a pull request can be reverted later.
+- **It ranks nobody.** Why a pull request was reverted is not in this contract.
+
+`examples/RevertReadCase.*.json` are test vectors for the first two and the fourth. `scripts/validate.mjs` runs them, and an implementation runs the same files.
+
+### Refusals of a revert
+
+A request is refused before anything is stored or removed.
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `AUTH_TOKEN_INVALID` | 401 | The token is absent, unknown, expired or revoked |
+| `AUTH_TOKEN_SCOPE` | 403 | The token lacks `merges:write` |
+| `RUN_TOKEN_INVALID` | 403 | The run token fails verification, or a claim this path reads is not a string |
+| `RUN_TOKEN_OWNER_MISMATCH` | 403 | The run token names another owner than the installation |
+| `REVERT_NOT_FOUND` | 404 | This tenant holds no such `revert_id`, on `GET` or `DELETE` |
+| `NOT_FOUND` | 404 | The platform does not mount this version |
+| `INSTALLATION_NOT_BOUND` | 409 | This tenant holds no active binding of the installation, including a revoked or displaced one |
+| `REVERT_CONFLICT` | 409 | The revert id, or the pair of pull requests, holds a revert this document may not replace |
+| `REVERT_LIMIT` | 409 | The reverting pull request holds 20 other reverts |
+| `REVERT_HELD` | 409 | A `token_verified` revert is withdrawn only under a run token that would store one |
+| `REVERT_IDENTITY_MISMATCH` | 422 | A verified run token names another repository than `repo`, compared in lower case |
+| `REVERT_AFTER_RUN_TOKEN` | 422 | `reverted_at` is more than 60 seconds after a verified run token's `iat` |
+| `REVERT_INVALID` | 422 | A key is missing, unknown or of the wrong form, a pull request reverts itself, or the body is too large, not UTF-8 or not a JSON object |
+| `QUOTA_REVERTS_PER_DAY` | 429 | The revert would pass `reverts_per_day` |
+| `INSTALLATION_PROOF_KEYS_UNAVAILABLE` | 503 | The issuer's key set cannot be read. Retry inside the run token's window |
+
+`REVERT_INVALID` answers `"A key is missing, unknown or of the wrong form."`, [`examples/RevertRefusal.REVERT_INVALID.json`](examples/RevertRefusal.REVERT_INVALID.json), for every one of its causes.
+
+Each revert path answers one 400, `TOOL_INPUT_INVALID`, with one sentence. `PUT` and `DELETE` answer [`examples/Error.revert-write-input.json`](examples/Error.revert-write-input.json), `GET /reverts/{revert_id}` answers [`examples/Error.revert-read-input.json`](examples/Error.revert-read-input.json), and `GET /reverts` answers [`examples/Error.revert-list-input.json`](examples/Error.revert-list-input.json).
 
 ## The opportunity match
 
@@ -1282,7 +1399,7 @@ The platform leaves out an entry it cannot state in this form: one whose change 
 
 ### Who asks
 
-The token needs `opportunities:read`. No installation and no run token is read on this path, because a run token from GitLab is taken with a merge fact, a closure and a sweep alone and the answer holds no figure. The token names the tenant, as everywhere.
+The token needs `opportunities:read`. No installation and no run token is read on this path, because a run token from GitLab is taken with a merge fact, a closure, a revert and a sweep alone and the answer holds no figure. The token names the tenant, as everywhere.
 
 A sender's own check never fails on this answer or on its absence.
 
@@ -1783,26 +1900,31 @@ Three quotas bound exports. `exports_per_day` counts the batches accepted for in
 
 Five bound reconciliations, under [Limits](#limits). One bounds a provider's bills: `bills_per_day` counts the files accepted in a UTC day, a repeat of bytes already held is not counted, and `max_batch_bytes` bounds each. One bounds a tenant's counts: `unit_counts_per_day` counts the documents that changed a day, in a UTC day, and the same counts sent again are not counted. There is none on a key's spend, because an attested key holds one, and none on how a run ended, because each source keeps one run.
 
-Five bound what a CI job states, each counted by itself:
+Six bound what a CI job states, each counted by itself:
 
 | Quota | Counts, in a UTC day | Limit | Refused with |
 | ----- | -------------------- | ----- | ------------ |
 | `merges_per_day` | The facts `PUT /merges/{merge_id}` stored | 5,000 | `QUOTA_MERGES_PER_DAY` |
 | `closures_per_day` | The closures `PUT /closures/{closure_id}` stored | 5,000 | `QUOTA_CLOSURES_PER_DAY` |
+| `reverts_per_day` | The reverts `PUT /reverts/{revert_id}` stored | 5,000 | `QUOTA_REVERTS_PER_DAY` |
 | `sweeps_per_day` | The sweeps `PUT /sweeps/{sweep_id}` stored | 5,000 | `QUOTA_SWEEPS_PER_DAY` |
 | `attestations_per_day` | The attestations `PUT /credentials/{key_id}` stored | 5,000 | `QUOTA_ATTESTATIONS_PER_DAY` |
 | `estimates_per_day` | The statements `PUT /estimates/{estimate_id}` stored | 5,000 | `QUOTA_ESTIMATES_PER_DAY` |
 
 A document that takes the place of another is counted. One that is already held is not: it answers 200 past the limit too, and a document in conflict answers its own 409. The limits stand against a token that invents repositories. Two hundred repositories swept every hour send 4,800 sweeps a day. `GET /quotas` states the limit of the tenant, and a sender reads it there.
 
-A refused export answers 429 with `Retry-After` and an error code named after the quota, such as `QUOTA_EXPORTS_PER_DAY`, and stores nothing. A refused reconciliation body does the same, and so does a refused statement of the five above, whose `Retry-After` is the time to midnight UTC. The sentence of each is in its example, such as [`examples/MergeRefusal.QUOTA_MERGES_PER_DAY.json`](examples/MergeRefusal.QUOTA_MERGES_PER_DAY.json). A quota refusal never changes a check conclusion, and the sender keeps the rows and retries.
+A refused export answers 429 with `Retry-After` and an error code named after the quota, such as `QUOTA_EXPORTS_PER_DAY`, and stores nothing. A refused reconciliation body does the same, and so does a refused statement of the six above, whose `Retry-After` is the time to midnight UTC. The sentence of each is in its example, such as [`examples/MergeRefusal.QUOTA_MERGES_PER_DAY.json`](examples/MergeRefusal.QUOTA_MERGES_PER_DAY.json). A quota refusal never changes a check conclusion, and the sender keeps the rows and retries.
 
 A reader takes the limits it knows by their names and passes over any other, so that a later version can name one more.
 
 ## Changes from 0.21
 
 - `GET /identity` states version `0.22` in `contract`. The rows of an export are unchanged: `focus-row/v0.14` with `tags/v0.9`, on FOCUS 1.5.
-- New: the quotas `merges_per_day`, `closures_per_day`, `sweeps_per_day`, `attestations_per_day` and `estimates_per_day`, under [Quota signals](#quota-signals), and 429 with the code of each on its `PUT`. Version 0.21 said that merge facts and credential statements have no quota and said nothing of the other three. A sender past a limit met an answer that the contract did not hold.
+- New: `PUT`, `GET` and `DELETE /reverts/{revert_id}`, one merged pull request that says it reverted another, and `GET /reverts`, what some pull requests revert, under [The revert](#the-revert). A merge fact says that a pull request merged, and nothing said that it was reverted later, so a cost per merged pull request could not be read beside what of it was undone.
+- New: the key `reverts` of a sweep, under [The sweep](#the-sweep). Without it a reader could not tell "nothing was reverted" from "no revert was sent".
+- `merges:write` allows the new paths. No scope is added, so an integration token that sends merge facts sends reverts without being minted again. A merge fact, a closure and their rules are unchanged.
+- `examples/RevertCase.*.json` and `examples/RevertReadCase.*.json` are the test vectors of the revert's table and of its reading, and `examples/ClosureRunCase.*.json` holds the run token of a revert too.
+- New: the quotas `merges_per_day`, `closures_per_day`, `sweeps_per_day`, `attestations_per_day` and `estimates_per_day`, and `reverts_per_day` for the new statement, under [Quota signals](#quota-signals), and 429 with the code of each on its `PUT`. Version 0.21 said that merge facts and credential statements have no quota and said nothing of the other three. A sender past a limit met an answer that the contract did not hold.
 - `region` can be left out of the tenant that `GET /identity` answers. A platform on a tenant's own server has no region, and had to state two letters that mean nothing.
 - Nothing else changes. Every other path, scope, refusal and limit is as version 0.21 has it.
 
@@ -1845,7 +1967,7 @@ A reader takes the limits it knows by their names and passes over any other, so 
 - New: the refusal `INSTALLATION_STATED`, on `PUT` and `DELETE /installations/{installation_id}`.
 - New: the grade `instance_verified` of a merge fact, the refusal `RUN_TOKEN_KEY_UNKNOWN` and the claims of [From a GitLab the tenant runs](#from-a-gitlab-the-tenant-runs). A closure and a sweep keep their two grades.
 - `examples/MergeRunCase.*.json` cover the third issuer.
-- `PUT` and `DELETE /closures/{closure_id}` and `PUT /sweeps/{sweep_id}` take a run token from GitLab.com, under [A closure and a sweep from GitLab.com](#a-closure-and-a-sweep-from-gitlabcom). Every closure and sweep from GitLab read `unverified`, though its merge fact did not. Their `INSTALLATION_PROOF_KEYS_UNAVAILABLE` can now be about GitLab's keys.
+- `PUT` and `DELETE /closures/{closure_id}` and `PUT /sweeps/{sweep_id}` take a run token from GitLab.com, under [A closure and a sweep from GitLab.com](#a-closure-a-revert-and-a-sweep-from-gitlabcom). Every closure and sweep from GitLab read `unverified`, though its merge fact did not. Their `INSTALLATION_PROOF_KEYS_UNAVAILABLE` can now be about GitLab's keys.
 - `examples/ClosureRunCase.*.json` are test vectors for the run token on those paths.
 - New: the refusals `MERGE_FACT_AFTER_RUN_TOKEN` and `CLOSURE_AFTER_RUN_TOKEN`, for GitHub's run tokens as for GitLab's. A verified run could state any instant, so a merge could read as proven in a year that has not come.
 - Nothing else changes. Every other path, scope, refusal and limit is as version 0.14 has it, and a run token from GitLab is refused on each.

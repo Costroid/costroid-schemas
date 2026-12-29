@@ -4,7 +4,7 @@
   "info": {
     "title": "Costroid integration contract",
     "version": "0.22",
-    "summary": "How Costroid and Costroid Platform identify a tenant, authenticate, move FOCUS rows, merge facts, closures, sweeps, reconciliation results and attested gateway keys, match savings opportunities to resources, take a provider's bill, take what a tenant counted each day, and report quotas.",
+    "summary": "How Costroid and Costroid Platform identify a tenant, authenticate, move FOCUS rows, merge facts, closures, reverts, sweeps, reconciliation results and attested gateway keys, match savings opportunities to resources, take a provider's bill, take what a tenant counted each day, and report quotas.",
     "license": {
       "name": "Apache-2.0",
       "identifier": "Apache-2.0"
@@ -40,6 +40,10 @@
     {
       "name": "Closures",
       "description": "One fact per pull request closed without a merge, and the sweeps that say a sender has sent them all."
+    },
+    {
+      "name": "Reverts",
+      "description": "One statement for each pair of merged pull requests of which one says that it reverts the other."
     },
     {
       "name": "Estimates",
@@ -1499,8 +1503,8 @@
       "put": {
         "operationId": "putSweep",
         "tags": ["Closures"],
-        "summary": "State that every closure of a span has been sent",
-        "description": "Requires the merges:write scope. The body states that every pull request of this repository that closed without a merge from from, included, to to, excluded, has been sent, and every one reopened in that time withdrawn. A sender sends it only after each of those statements was stored. A run token whose ref_type is branch, whose ref begins refs/heads/ and whose ref_protected is the string true stores the statement as token_verified, with the token's ref; any other verified run token, or none, stores it as unverified, with ref null. sha is not read. A run token from GitLab.com is read by its ref_path, ref_protected and pipeline_source in place of GitHub's, under GitLabClosureRunTokenClaims. The same document under the same sweep_id answers 200 and changes nothing, unless it is token_verified over an unverified one, which replaces it. Another document under the same sweep_id answers 409 SWEEP_CONFLICT. A refusal stores nothing. README.md, section The sweep, states the rules.",
+        "summary": "State that every closure of a span has been sent, and perhaps every revert",
+        "description": "Requires the merges:write scope. The body states that every pull request of this repository that closed without a merge from from, included, to to, excluded, has been sent, and every one reopened in that time withdrawn. With reverts it states as much of the reverts that the pull requests merged in the span state. A sender sends it only after each of those statements was stored. A run token whose ref_type is branch, whose ref begins refs/heads/ and whose ref_protected is the string true stores the statement as token_verified, with the token's ref; any other verified run token, or none, stores it as unverified, with ref null. sha is not read. A run token from GitLab.com is read by its ref_path, ref_protected and pipeline_source in place of GitHub's, under GitLabClosureRunTokenClaims. The same document under the same sweep_id answers 200 and changes nothing, unless it is token_verified over an unverified one, which replaces it. Another document under the same sweep_id answers 409 SWEEP_CONFLICT. A refusal stores nothing. README.md, section The sweep, states the rules.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ClosureInstallationHeader"
@@ -1520,6 +1524,10 @@
                 "sweep": {
                   "summary": "Fourteen days of one repository",
                   "externalValue": "examples/SweepDocument.json"
+                },
+                "withReverts": {
+                  "summary": "The same days, with the reverts",
+                  "externalValue": "examples/SweepDocument.with-reverts.json"
                 }
               }
             }
@@ -1750,6 +1758,496 @@
                   "SWEEP_NOT_FOUND": {
                     "summary": "This tenant holds no such sweep_id",
                     "externalValue": "examples/SweepRefusal.SWEEP_NOT_FOUND.json"
+                  },
+                  "notMounted": {
+                    "summary": "The platform does not mount this version",
+                    "externalValue": "examples/Error.not-mounted.json"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reverts": {
+      "get": {
+        "operationId": "listReverts",
+        "tags": ["Reverts"],
+        "summary": "Read what some pull requests revert",
+        "description": "Requires the merges:write scope. The answer holds each revert that a pull request the query names states, with its run_identity and ref, in the order of reverted_by and then of pull_request. A sender asks it to find the reverts it must withdraw. README.md, section The revert, states the rules.",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Repo"
+            }
+          },
+          {
+            "name": "reverted_by",
+            "in": "query",
+            "required": true,
+            "description": "From 1 to 100 numbers of reverting pull requests, separated by commas, with no space.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,15}(,[1-9][0-9]{0,15}){0,99}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reverts held, perhaps none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertList"
+                },
+                "examples": {
+                  "two": {
+                    "summary": "Two reverts, by two of the three pull requests asked about",
+                    "externalValue": "examples/RevertList.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TOOL_INPUT_INVALID: repo is missing or of the wrong form, or reverted_by is missing, holds more than 100 numbers, or holds one that is not a pull request number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "TOOL_INPUT_INVALID": {
+                    "summary": "The sentence the platform answers",
+                    "externalValue": "examples/Error.revert-list-input.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotMounted"
+          }
+        }
+      }
+    },
+    "/reverts/{revert_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RevertId"
+        }
+      ],
+      "put": {
+        "operationId": "putRevert",
+        "tags": ["Reverts"],
+        "summary": "Send the statement that one merged pull request reverted another",
+        "description": "Requires the merges:write scope. The body states that the pull request reverted_by, merged at reverted_at, says of itself that it reverts pull_request of the same repository, and holds no other key. It is the reverting pull request's own word, never proof that the code was undone. The tenant comes from the token and never from the body. The run token is read as on PUT /closures/{closure_id}, and the statement is graded the same way. A pair of pull requests holds one revert. Under the same revert_id, another stated_in or reverted_at for the same pair at the held grade or higher replaces the held statement, and so does a token_verified document over an unverified one. The same document in any other case answers 200 and changes nothing. Every other second document answers 409 REVERT_CONFLICT. A reverting pull request holds at most 20 reverts, and the next answers 409 REVERT_LIMIT. The platform compares parsed values, never bytes. A refusal stores nothing. README.md, section The revert, states the rules.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClosureInstallationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ClosureRunTokenHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevertDocument"
+              },
+              "examples": {
+                "revert": {
+                  "summary": "Pull request 1490 reverted pull request 1482",
+                  "externalValue": "examples/RevertDocument.json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This document is already held under this revert_id. Nothing changed. The answer is the stored revert, with its run_identity and ref.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revert"
+                },
+                "examples": {
+                  "unchanged": {
+                    "summary": "The revert was already held",
+                    "externalValue": "examples/Revert.protected-branch.json"
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The revert is stored: a new one, a changed statement about the same pair in place of the held one, or a token_verified revert in place of an unverified one. The answer carries its run_identity and ref.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revert"
+                },
+                "examples": {
+                  "tokenVerified": {
+                    "summary": "Sent by a run on a protected branch",
+                    "externalValue": "examples/Revert.protected-branch.json"
+                  },
+                  "unverified": {
+                    "summary": "Sent without a run token",
+                    "externalValue": "examples/Revert.unverified.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TOOL_INPUT_INVALID: the revert id in the path is malformed, or Costroid-Installation-Id is missing or malformed, including when a Costroid-Run-Token is sent without it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "TOOL_INPUT_INVALID": {
+                    "summary": "The sentence the platform answers",
+                    "externalValue": "examples/Error.revert-write-input.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "AUTH_TOKEN_SCOPE: The token lacks merges:write. RUN_TOKEN_INVALID: The run token fails verification, or a claim this path reads is not a string. RUN_TOKEN_OWNER_MISMATCH: The run token names another owner than the installation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "AUTH_TOKEN_SCOPE": {
+                    "summary": "The token cannot write reverts or sweeps",
+                    "externalValue": "examples/RevertRefusal.AUTH_TOKEN_SCOPE.json"
+                  },
+                  "RUN_TOKEN_INVALID": {
+                    "summary": "The run token fails verification",
+                    "externalValue": "examples/RevertRefusal.RUN_TOKEN_INVALID.json"
+                  },
+                  "RUN_TOKEN_OWNER_MISMATCH": {
+                    "summary": "The run belongs to another owner",
+                    "externalValue": "examples/RevertRefusal.RUN_TOKEN_OWNER_MISMATCH.json"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotMounted"
+          },
+          "409": {
+            "description": "INSTALLATION_NOT_BOUND: This tenant holds no active binding of the installation, including a revoked or displaced one. REVERT_CONFLICT: The revert id, or the pair of pull requests, holds a revert this document may not replace. REVERT_LIMIT: The reverting pull request holds 20 other reverts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_BOUND": {
+                    "summary": "The installation is not bound to this tenant",
+                    "externalValue": "examples/RevertRefusal.INSTALLATION_NOT_BOUND.json"
+                  },
+                  "REVERT_CONFLICT": {
+                    "summary": "Another revert id holds the pair",
+                    "externalValue": "examples/RevertRefusal.REVERT_CONFLICT.json"
+                  },
+                  "REVERT_LIMIT": {
+                    "summary": "A 21st revert of one pull request",
+                    "externalValue": "examples/RevertRefusal.REVERT_LIMIT.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "REVERT_INVALID: A key is missing, unknown or of the wrong form, a pull request reverts itself, or the body is too large, not UTF-8 or not a JSON object. REVERT_IDENTITY_MISMATCH: A verified run token names another repository than repo, compared in lower case. REVERT_AFTER_RUN_TOKEN: reverted_at is more than 60 seconds after a verified run token's iat. A repo with an upper-case letter is of the wrong form. README.md, section Letter case, states the comparison.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "REVERT_INVALID": {
+                    "summary": "The sentence the platform answers",
+                    "externalValue": "examples/RevertRefusal.REVERT_INVALID.json"
+                  },
+                  "REVERT_IDENTITY_MISMATCH": {
+                    "summary": "The run token names another repository",
+                    "externalValue": "examples/RevertRefusal.REVERT_IDENTITY_MISMATCH.json"
+                  },
+                  "REVERT_AFTER_RUN_TOKEN": {
+                    "summary": "The revert is dated after the run token",
+                    "externalValue": "examples/RevertRefusal.REVERT_AFTER_RUN_TOKEN.json"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "QUOTA_REVERTS_PER_DAY: The revert would pass reverts_per_day. Nothing was stored.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Costroid-Quota-State": {
+                "$ref": "#/components/headers/QuotaState"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "QUOTA_REVERTS_PER_DAY": {
+                    "summary": "The sentence the platform answers",
+                    "externalValue": "examples/RevertRefusal.QUOTA_REVERTS_PER_DAY.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: The issuer's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "INSTALLATION_PROOF_KEYS_UNAVAILABLE": {
+                    "summary": "GitHub's key set cannot be read",
+                    "externalValue": "examples/RevertRefusal.INSTALLATION_PROOF_KEYS_UNAVAILABLE.json"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteRevert",
+        "tags": ["Reverts"],
+        "summary": "Withdraw a revert, because the pull request no longer states it",
+        "description": "Requires the merges:write scope. Removes the revert this revert_id holds. A token_verified revert is withdrawn only under a run token that would store a token_verified revert of the same repository; any other request answers 409 REVERT_HELD. A refusal removes nothing. README.md, section The revert, states the rules.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClosureInstallationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ClosureRunTokenHeader"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The revert is withdrawn."
+          },
+          "400": {
+            "description": "TOOL_INPUT_INVALID: the revert id in the path is malformed, or Costroid-Installation-Id is missing or malformed, including when a Costroid-Run-Token is sent without it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "TOOL_INPUT_INVALID": {
+                    "summary": "The sentence the platform answers",
+                    "externalValue": "examples/Error.revert-write-input.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "AUTH_TOKEN_SCOPE: The token lacks merges:write. RUN_TOKEN_INVALID: The run token fails verification, or a claim this path reads is not a string. RUN_TOKEN_OWNER_MISMATCH: The run token names another owner than the installation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "AUTH_TOKEN_SCOPE": {
+                    "summary": "The token cannot write reverts or sweeps",
+                    "externalValue": "examples/RevertRefusal.AUTH_TOKEN_SCOPE.json"
+                  },
+                  "RUN_TOKEN_INVALID": {
+                    "summary": "The run token fails verification",
+                    "externalValue": "examples/RevertRefusal.RUN_TOKEN_INVALID.json"
+                  },
+                  "RUN_TOKEN_OWNER_MISMATCH": {
+                    "summary": "The run belongs to another owner",
+                    "externalValue": "examples/RevertRefusal.RUN_TOKEN_OWNER_MISMATCH.json"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "REVERT_NOT_FOUND: This tenant holds no such revert_id, on GET or DELETE. A sender reads it as done. NOT_FOUND: the platform does not mount this version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REVERT_NOT_FOUND": {
+                    "summary": "This tenant holds no such revert_id",
+                    "externalValue": "examples/RevertRefusal.REVERT_NOT_FOUND.json"
+                  },
+                  "notMounted": {
+                    "summary": "The platform does not mount this version",
+                    "externalValue": "examples/Error.not-mounted.json"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INSTALLATION_NOT_BOUND: This tenant holds no active binding of the installation, including a revoked or displaced one. REVERT_HELD: A token_verified revert is withdrawn only under a run token that would store one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "INSTALLATION_NOT_BOUND": {
+                    "summary": "The installation is not bound to this tenant",
+                    "externalValue": "examples/RevertRefusal.INSTALLATION_NOT_BOUND.json"
+                  },
+                  "REVERT_HELD": {
+                    "summary": "A token_verified revert, and no run token that would store one",
+                    "externalValue": "examples/RevertRefusal.REVERT_HELD.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "REVERT_IDENTITY_MISMATCH: A verified run token names another repository than repo, compared in lower case.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "REVERT_IDENTITY_MISMATCH": {
+                    "summary": "The run token names another repository",
+                    "externalValue": "examples/RevertRefusal.REVERT_IDENTITY_MISMATCH.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "INSTALLATION_PROOF_KEYS_UNAVAILABLE: The issuer's key set cannot be read. Retry inside the run token's window. Retry-After is 60 seconds. Nothing was judged.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevertRefusal"
+                },
+                "examples": {
+                  "INSTALLATION_PROOF_KEYS_UNAVAILABLE": {
+                    "summary": "GitHub's key set cannot be read",
+                    "externalValue": "examples/RevertRefusal.INSTALLATION_PROOF_KEYS_UNAVAILABLE.json"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getRevert",
+        "tags": ["Reverts"],
+        "summary": "Read one revert",
+        "description": "Requires the merges:write scope. The answer is the stored document with its run_identity and ref.",
+        "responses": {
+          "200": {
+            "description": "The revert.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revert"
+                },
+                "examples": {
+                  "tokenVerified": {
+                    "summary": "A token_verified revert",
+                    "externalValue": "examples/Revert.protected-branch.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TOOL_INPUT_INVALID: the revert id in the path is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "TOOL_INPUT_INVALID": {
+                    "summary": "The sentence the platform answers",
+                    "externalValue": "examples/Error.revert-read-input.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "REVERT_NOT_FOUND: This tenant holds no such revert_id, on GET or DELETE. NOT_FOUND: the platform does not mount this version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REVERT_NOT_FOUND": {
+                    "summary": "This tenant holds no such revert_id",
+                    "externalValue": "examples/RevertRefusal.REVERT_NOT_FOUND.json"
                   },
                   "notMounted": {
                     "summary": "The platform does not mount this version",
@@ -3567,6 +4065,14 @@
           "$ref": "#/components/schemas/SweepId"
         }
       },
+      "RevertId": {
+        "name": "revert_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/RevertId"
+        }
+      },
       "ClosureInstallationHeader": {
         "name": "Costroid-Installation-Id",
         "in": "header",
@@ -3580,7 +4086,7 @@
         "name": "Costroid-Run-Token",
         "in": "header",
         "required": false,
-        "description": "The sending job's own ID token, from GitHub Actions or GitLab.com, minted with this tenant's rows audience, as on a merge fact. From GitHub Actions the platform reads its ref, ref_type and ref_protected, from GitLab.com the claims of GitLabClosureRunTokenClaims, and from neither its sha. Without it the statement is stored as unverified. The platform never stores or logs it. README.md, section The closure, states the rules.",
+        "description": "The sending job's own ID token, from GitHub Actions or GitLab.com, minted with this tenant's rows audience, as on a merge fact. From GitHub Actions the platform reads its ref, ref_type and ref_protected, from GitLab.com the claims of GitLabClosureRunTokenClaims, and from neither its sha. Without it the statement is stored as unverified. The platform never stores or logs it. README.md, section The closure, states the rules, for a revert too.",
         "schema": {
           "$ref": "#/components/schemas/CompactJws"
         }
@@ -4447,7 +4953,7 @@
         ]
       },
       "QuotaName": {
-        "description": "exports_per_day counts the batches accepted for ingest in a UTC day, restatements included. A repeat of bytes already held is not counted. export_bytes_per_day sums the bodies of those batches in bytes. max_batch_bytes bounds one body of PUT /exports/{batch_id} or PUT /bills/{source}/{month} in bytes and has no window. bills_per_day counts the files of PUT /bills/{source}/{month} accepted in a UTC day, and not a repeat of bytes already held. unit_counts_per_day counts the documents of PUT /unit-counts/{metric}/{day} that changed a day, in a UTC day. merges_per_day counts the facts of PUT /merges/{merge_id} stored in a UTC day, closures_per_day the closures of PUT /closures/{closure_id}, sweeps_per_day the sweeps of PUT /sweeps/{sweep_id}, attestations_per_day the attestations of PUT /credentials/{key_id} and estimates_per_day the statements of PUT /estimates/{estimate_id}. A document that replaces another is counted, and one already held is not. reconciliations_per_day counts the PUT /reconciliations bodies stored in a UTC day. max_reconciliation_lines bounds the lines of one such body, max_reconciliation_bytes its size in bytes and max_reconciliation_line_bytes one line in bytes. max_reconciliation_range_days bounds the days one GET /reconciliations spans. The four max_reconciliation_ limits have no window. reconciliations_per_day, max_reconciliation_lines, max_reconciliation_bytes and max_reconciliation_line_bytes can only rise.",
+        "description": "exports_per_day counts the batches accepted for ingest in a UTC day, restatements included. A repeat of bytes already held is not counted. export_bytes_per_day sums the bodies of those batches in bytes. max_batch_bytes bounds one body of PUT /exports/{batch_id} or PUT /bills/{source}/{month} in bytes and has no window. bills_per_day counts the files of PUT /bills/{source}/{month} accepted in a UTC day, and not a repeat of bytes already held. unit_counts_per_day counts the documents of PUT /unit-counts/{metric}/{day} that changed a day, in a UTC day. merges_per_day counts the facts of PUT /merges/{merge_id} stored in a UTC day, closures_per_day the closures of PUT /closures/{closure_id}, reverts_per_day the reverts of PUT /reverts/{revert_id}, sweeps_per_day the sweeps of PUT /sweeps/{sweep_id}, attestations_per_day the attestations of PUT /credentials/{key_id} and estimates_per_day the statements of PUT /estimates/{estimate_id}. A document that replaces another is counted, and one already held is not. reconciliations_per_day counts the PUT /reconciliations bodies stored in a UTC day. max_reconciliation_lines bounds the lines of one such body, max_reconciliation_bytes its size in bytes and max_reconciliation_line_bytes one line in bytes. max_reconciliation_range_days bounds the days one GET /reconciliations spans. The four max_reconciliation_ limits have no window. reconciliations_per_day, max_reconciliation_lines, max_reconciliation_bytes and max_reconciliation_line_bytes can only rise.",
         "enum": [
           "exports_per_day",
           "export_bytes_per_day",
@@ -4461,6 +4967,7 @@
           "unit_counts_per_day",
           "merges_per_day",
           "closures_per_day",
+          "reverts_per_day",
           "sweeps_per_day",
           "attestations_per_day",
           "estimates_per_day"
@@ -6282,7 +6789,7 @@
         }
       },
       "GitLabClosureRunTokenClaims": {
-        "description": "The decoded payload of a run token from GitLab.com on PUT and DELETE /closures/{closure_id} and PUT /sweeps/{sweep_id}. Other claims are ignored and not stored, sha among them. The statement's repo is checked against gitlab.com/ and project_path, lower-cased whole. A token whose ref_type is not branch, whose ref_path does not begin refs/heads/, whose ref_protected is neither the string true nor the boolean true, or whose pipeline_source is not push, schedule or web, or that lacks any of the four, stores the statement as unverified. A claim of another type fails verification, but for ref_protected.",
+        "description": "The decoded payload of a run token from GitLab.com on PUT and DELETE /closures/{closure_id} and /reverts/{revert_id} and PUT /sweeps/{sweep_id}. Other claims are ignored and not stored, sha among them. The statement's repo is checked against gitlab.com/ and project_path, lower-cased whole. A token whose ref_type is not branch, whose ref_path does not begin refs/heads/, whose ref_protected is neither the string true nor the boolean true, or whose pipeline_source is not push, schedule or web, or that lacks any of the four, stores the statement as unverified. A claim of another type fails verification, but for ref_protected.",
         "type": "object",
         "required": ["iss", "aud", "iat", "exp", "namespace_id", "project_path"],
         "properties": {
@@ -6311,7 +6818,7 @@
             "type": "string"
           },
           "ref_path": {
-            "description": "The full ref the job is for. A token_verified closure or sweep stores it as its ref.",
+            "description": "The full ref the job is for. A token_verified closure, revert or sweep stores it as its ref.",
             "type": "string"
           },
           "ref_protected": {
@@ -6455,7 +6962,7 @@
         }
       },
       "ClosureRunCase": {
-        "description": "A test vector, never a wire shape: what a closure or a sweep sees once the run token's signature, window and audience verify, or with no run token, and what it must answer. A withdrawal is read as a closure, with the stored closure's repo. closed_at is there where the answer turns on it. owner_id is the owner of the installation, as in MergeRunCase. An implementation runs these files.",
+        "description": "A test vector, never a wire shape: what a closure, a revert or a sweep sees once the run token's signature, window and audience verify, or with no run token, and what it must answer. A withdrawal is read as a closure, with the stored closure's repo. closed_at, or reverted_at of a revert, is there where the answer turns on it. owner_id is the owner of the installation, as in MergeRunCase. An implementation runs these files.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -6487,12 +6994,15 @@
             "type": ["object", "null"]
           },
           "statement": {
-            "enum": ["closure", "sweep"]
+            "enum": ["closure", "revert", "sweep"]
           },
           "repo": {
             "$ref": "#/components/schemas/Repo"
           },
           "closed_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "reverted_at": {
             "$ref": "#/components/schemas/Timestamp"
           },
           "refusal": {
@@ -6502,6 +7012,8 @@
               "CLOSURE_IDENTITY_MISMATCH",
               "CLOSURE_AFTER_RUN_TOKEN",
               "SWEEP_IDENTITY_MISMATCH",
+              "REVERT_IDENTITY_MISMATCH",
+              "REVERT_AFTER_RUN_TOKEN",
               null
             ]
           },
@@ -6512,18 +7024,51 @@
             "type": ["string", "null"]
           }
         },
-        "if": {
-          "properties": {
-            "statement": {
-              "const": "sweep"
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "statement": {
+                  "const": "closure"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reverted_at": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "statement": {
+                  "const": "revert"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "closed_at": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "statement": {
+                  "const": "sweep"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "closed_at": false,
+                "reverted_at": false
+              }
             }
           }
-        },
-        "then": {
-          "properties": {
-            "closed_at": false
-          }
-        }
+        ]
       },
       "MergeRefusalCode": {
         "description": "Every refusal of PUT and GET /merges/{merge_id} that is not about the bearer or the path's form. Each stores nothing.",
@@ -7805,7 +8350,7 @@
         }
       },
       "ClosureRunIdentity": {
-        "description": "token_verified: a run token verified, its ref_type is branch, its ref begins refs/heads/ and its ref_protected is the string true, or a run token from GitLab.com meets the same by the claims of GitLabClosureRunTokenClaims. unverified: any other request. No commit belongs to a close, so sha is not read.",
+        "description": "token_verified: a run token verified, its ref_type is branch, its ref begins refs/heads/ and its ref_protected is the string true, or a run token from GitLab.com meets the same by the claims of GitLabClosureRunTokenClaims. unverified: any other request. No commit belongs to a close, a revert or a sweep, so sha is not read.",
         "enum": ["token_verified", "unverified"]
       },
       "Closure": {
@@ -8174,7 +8719,7 @@
         "pattern": "^[A-Za-z0-9._-]{1,128}$"
       },
       "SweepDocument": {
-        "description": "The body of PUT /sweeps/{sweep_id}: every pull request of this repository that closed without a merge from from, included, to to, excluded, has been sent, and every one reopened in that time withdrawn. from is before to, and the two are at most 400 days apart. No other key is read in this version.",
+        "description": "The body of PUT /sweeps/{sweep_id}: every pull request of this repository that closed without a merge from from, included, to to, excluded, has been sent, and every one reopened in that time withdrawn. from is before to, and the two are at most 400 days apart. reverts, when it is there, says as much of the reverts. No other key is read in this version.",
         "type": "object",
         "additionalProperties": false,
         "required": ["repo", "from", "to"],
@@ -8189,6 +8734,10 @@
           "to": {
             "description": "The instant the sweep ends, excluded: the instant the sender read the host. Not more than 300 seconds after the platform's clock.",
             "$ref": "#/components/schemas/Timestamp"
+          },
+          "reverts": {
+            "description": "Every revert that a pull request merged in the span states has been sent too, and every one it no longer states withdrawn. A sweep that says nothing of reverts leaves the key out.",
+            "const": true
           }
         }
       },
@@ -8209,6 +8758,10 @@
           },
           "to": {
             "$ref": "#/components/schemas/Timestamp"
+          },
+          "reverts": {
+            "description": "There when the sweep stated the reverts too.",
+            "const": true
           },
           "run_identity": {
             "$ref": "#/components/schemas/ClosureRunIdentity"
@@ -8425,6 +8978,379 @@
           "properties": {
             "effect": {
               "type": "null"
+            }
+          }
+        }
+      },
+      "RevertId": {
+        "description": "Chosen by the sender and unique within the tenant. From GitHub Actions it is repository_id, the reverting pull request's number and the reverted one's, joined by hyphens. From GitLab.com it is gitlab, project_id and the two numbers in the same order. From a tenant's own GitLab the digits that stand for its host follow gitlab.",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._-]{1,128}$"
+      },
+      "RevertStatedIn": {
+        "description": "Where the reverting pull request says it. description: in its description. commit: in the message of one of its commits, under a title that begins Revert or Reapply.",
+        "enum": ["description", "commit"]
+      },
+      "RevertDocument": {
+        "description": "The body of PUT /reverts/{revert_id}: the pull request reverted_by says of itself that it reverts pull_request, and merged at this instant. The two are different pull requests. No other key is read in this version, and an unknown key refuses the body.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repo", "pull_request", "reverted_by", "reverted_at", "stated_in"],
+        "properties": {
+          "repo": {
+            "$ref": "#/components/schemas/Repo"
+          },
+          "pull_request": {
+            "description": "The merged pull request that was reverted.",
+            "$ref": "#/components/schemas/PullRequestNumber"
+          },
+          "reverted_by": {
+            "description": "The pull request that reverted it: another one of the same repository, merged after it.",
+            "$ref": "#/components/schemas/PullRequestNumber"
+          },
+          "reverted_at": {
+            "description": "The instant reverted_by merged, in UTC, to the second, as the host states it.",
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "stated_in": {
+            "$ref": "#/components/schemas/RevertStatedIn"
+          }
+        }
+      },
+      "Revert": {
+        "description": "A stored revert: the document as stored, its id, its grade and the branch the run token named.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revert_id",
+          "repo",
+          "pull_request",
+          "reverted_by",
+          "reverted_at",
+          "stated_in",
+          "run_identity",
+          "ref"
+        ],
+        "properties": {
+          "revert_id": {
+            "$ref": "#/components/schemas/RevertId"
+          },
+          "repo": {
+            "$ref": "#/components/schemas/Repo"
+          },
+          "pull_request": {
+            "$ref": "#/components/schemas/PullRequestNumber"
+          },
+          "reverted_by": {
+            "$ref": "#/components/schemas/PullRequestNumber"
+          },
+          "reverted_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "stated_in": {
+            "$ref": "#/components/schemas/RevertStatedIn"
+          },
+          "run_identity": {
+            "$ref": "#/components/schemas/ClosureRunIdentity"
+          },
+          "ref": {
+            "description": "The branch from the run token's ref claim, or from GitLab.com its ref_path, never from the document. Null when unverified.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BranchRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "run_identity": {
+              "const": "token_verified"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "ref": {
+              "$ref": "#/components/schemas/BranchRef"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "ref": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      "RevertList": {
+        "description": "The answer of GET /reverts: each revert that a pull request the query named states, in the order of reverted_by and then of pull_request. A pull request that states none is left out.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reverts"],
+        "properties": {
+          "reverts": {
+            "type": "array",
+            "maxItems": 2000,
+            "items": {
+              "$ref": "#/components/schemas/Revert"
+            }
+          }
+        }
+      },
+      "RevertRefusalCode": {
+        "description": "Every refusal of PUT, DELETE and GET on /reverts that is not about the bearer or the path's form. Each stores and removes nothing.",
+        "enum": [
+          "AUTH_TOKEN_SCOPE",
+          "RUN_TOKEN_INVALID",
+          "RUN_TOKEN_OWNER_MISMATCH",
+          "REVERT_NOT_FOUND",
+          "INSTALLATION_NOT_BOUND",
+          "REVERT_CONFLICT",
+          "REVERT_LIMIT",
+          "REVERT_HELD",
+          "REVERT_IDENTITY_MISMATCH",
+          "REVERT_AFTER_RUN_TOKEN",
+          "REVERT_INVALID",
+          "INSTALLATION_PROOF_KEYS_UNAVAILABLE",
+          "QUOTA_REVERTS_PER_DAY"
+        ]
+      },
+      "RevertRefusal": {
+        "description": "A refused revert request. Nothing was stored or removed.",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          }
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/RevertRefusalCode"
+              }
+            }
+          }
+        }
+      },
+      "RevertCase": {
+        "description": "A test vector for the revert paths: what the tenant holds, one request, and the answer README.md, section The revert, gives it.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "held",
+          "pair_held_by",
+          "other_reverts",
+          "request",
+          "refusal",
+          "effect"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "held": {
+            "description": "The revert this revert_id holds, or null.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "pull_request",
+                  "reverted_by",
+                  "reverted_at",
+                  "stated_in",
+                  "run_identity"
+                ],
+                "properties": {
+                  "pull_request": {
+                    "$ref": "#/components/schemas/PullRequestNumber"
+                  },
+                  "reverted_by": {
+                    "$ref": "#/components/schemas/PullRequestNumber"
+                  },
+                  "reverted_at": {
+                    "$ref": "#/components/schemas/Timestamp"
+                  },
+                  "stated_in": {
+                    "$ref": "#/components/schemas/RevertStatedIn"
+                  },
+                  "run_identity": {
+                    "$ref": "#/components/schemas/ClosureRunIdentity"
+                  }
+                }
+              }
+            ]
+          },
+          "pair_held_by": {
+            "description": "Whether another revert id holds the pair the request names.",
+            "enum": ["nothing", "another_revert_id"]
+          },
+          "other_reverts": {
+            "description": "How many other reverts the request's reverted_by holds.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "request": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "pull_request",
+                  "reverted_by",
+                  "reverted_at",
+                  "stated_in",
+                  "run_identity"
+                ],
+                "properties": {
+                  "method": {
+                    "const": "PUT"
+                  },
+                  "pull_request": {
+                    "$ref": "#/components/schemas/PullRequestNumber"
+                  },
+                  "reverted_by": {
+                    "$ref": "#/components/schemas/PullRequestNumber"
+                  },
+                  "reverted_at": {
+                    "$ref": "#/components/schemas/Timestamp"
+                  },
+                  "stated_in": {
+                    "$ref": "#/components/schemas/RevertStatedIn"
+                  },
+                  "run_identity": {
+                    "$ref": "#/components/schemas/ClosureRunIdentity"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["method", "run_identity"],
+                "properties": {
+                  "method": {
+                    "const": "DELETE"
+                  },
+                  "run_identity": {
+                    "$ref": "#/components/schemas/ClosureRunIdentity"
+                  }
+                }
+              }
+            ]
+          },
+          "refusal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "enum": ["REVERT_CONFLICT", "REVERT_LIMIT", "REVERT_HELD", "REVERT_NOT_FOUND"]
+              }
+            ]
+          },
+          "effect": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "enum": ["stored", "replaced", "unchanged", "withdrawn"]
+              }
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "refusal": {
+              "type": "null"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "effect": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      "RevertReadCase": {
+        "description": "A test vector, never a wire shape: some merged pull requests, the reverts held about them, the instant a reader reads them to, and which of them stand reverted by README.md, section How a reader reads reverts. An implementation runs these files.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "merges", "reverts", "read_to", "reverted"],
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "merges": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pull_request", "merged_at"],
+              "properties": {
+                "pull_request": {
+                  "$ref": "#/components/schemas/PullRequestNumber"
+                },
+                "merged_at": {
+                  "$ref": "#/components/schemas/Timestamp"
+                }
+              }
+            }
+          },
+          "reverts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pull_request", "reverted_by", "reverted_at"],
+              "properties": {
+                "pull_request": {
+                  "$ref": "#/components/schemas/PullRequestNumber"
+                },
+                "reverted_by": {
+                  "$ref": "#/components/schemas/PullRequestNumber"
+                },
+                "reverted_at": {
+                  "$ref": "#/components/schemas/Timestamp"
+                }
+              }
+            }
+          },
+          "read_to": {
+            "description": "The end of the sweeps that stated reverts without a gap. A revert at that instant or later is not read.",
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "reverted": {
+            "description": "The numbers that stand reverted, lowest first.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/PullRequestNumber"
             }
           }
         }
