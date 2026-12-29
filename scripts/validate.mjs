@@ -527,6 +527,20 @@ function noPriceProblems(result) {
   ]
 }
 
+// From result/v0.33: the month ends before the report's own check run, and is the one the policy judged.
+const FIRST_RESULT_WITH_MONTH = [0, 33]
+
+function monthProblems(result) {
+  if (result.month === undefined) return []
+  const { period, through_check_run_id, through } = result.month
+  const judged = result.policy?.evaluated_at
+  return [
+    ...(through_check_run_id >= result.check_run_id ? ["the month reaches the report's own check run"] : []),
+    ...(judged !== undefined && !judged.startsWith(period) ? ['the month is not the one the policy judged'] : []),
+    ...(judged !== undefined && through > judged ? ['the month reaches past the report'] : []),
+  ]
+}
+
 // From integration/v0.9: a sweep's from is before its to, and the two are at most 400 days apart.
 const SWEEP_SPAN_DAYS = 400
 
@@ -918,6 +932,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
   const kubernetes = isResultFrom(path, FIRST_RESULT_WITH_KUBERNETES)
   const leftOut = isResultFrom(path, FIRST_RESULT_WITH_LEFT_OUT)
   const noPrice = isResultFrom(path, FIRST_RESULT_WITH_NO_PRICE)
+  const month = isResultFrom(path, FIRST_RESULT_WITH_MONTH)
   for (const [index, instance] of instancesOf(path).entries()) {
     if (!validate(instance)) problems.push(`item ${index + 1}: ${describeErrors(validate.errors)}`)
     else if (demotion)
@@ -929,6 +944,7 @@ function problemsWith(validate, path, contract, requestIds, schemaNamed) {
           ...(kubernetes ? leastAboveMostProblems(instance) : []),
           ...(leftOut ? leftOutProblems(instance) : []),
           ...(noPrice ? noPriceProblems(instance) : []),
+          ...(month ? monthProblems(instance) : []),
         ].map((problem) => `item ${index + 1}: ${problem}`),
       )
     else if (contract === 'focus-row')
