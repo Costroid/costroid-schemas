@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "OPPORTUNITY_NOT_FOUND",
+    "message": "No opportunity names this resource."
+  }
+}

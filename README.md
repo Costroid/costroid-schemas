@@ -59,6 +59,7 @@ Open, versioned contracts for [Costroid](https://github.com/Costroid/costroid), 
 | [`result/v0.16`](result/v0.16/README.md)         | One object per Costroid report: as v0.15, plus an infrastructure budget in the currency it states.                             |
 | [`result/v0.6`](result/v0.6/README.md)           | The same object, before an agent's own figure and two run reasons.                                                             |
 | [`result/v0.5`](result/v0.5/README.md)           | The same object, before the rows' digests and the lifetime total.                                                              |
+| [`integration/v0.23`](integration/v0.23/README.md) | What everything cost at Anthropic since the last bill, by its own count and at its list price. |
 | [`integration/v0.22`](integration/v0.22/README.md) | Which merged pull requests were reverted by which, the six daily limits on what a CI job states, by name in `GET /quotas`, and a tenant with no region. |
 | [`integration/v0.21`](integration/v0.21/README.md) | What a tenant counted on a day, such as its orders by product, from a nightly job on its side. |
 | [`integration/v0.20`](integration/v0.20/README.md) | The bills of Anthropic and OpenAI from a scheduled run on the tenant's side, and how that run ended. |

@@ -1,0 +1,16 @@
+{
+  "counts": [
+    {
+      "value": "checkout",
+      "count": "1840"
+    },
+    {
+      "value": "search",
+      "count": "96210"
+    },
+    {
+      "value": "returns",
+      "count": "0"
+    }
+  ]
+}

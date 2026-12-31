@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "UNIT_METRIC_LIMIT_COUNTED_VALUES",
+    "message": "One metric counts at most 200 values, and all of a tenant's metrics together at most 1,000."
+  }
+}

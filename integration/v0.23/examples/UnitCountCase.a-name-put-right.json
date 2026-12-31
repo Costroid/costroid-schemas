@@ -1,0 +1,55 @@
+{
+  "description": "A document is the whole day, so a value that was sent under a wrong name goes when the day is sent again without it.",
+  "held": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40",
+        "2027-02-02": "52"
+      }
+    },
+    {
+      "value": "serach",
+      "stated": null,
+      "days": {
+        "2027-02-02": "7"
+      }
+    }
+  ],
+  "day": "2027-02-02",
+  "sent": {
+    "counts": [
+      {
+        "value": "checkout",
+        "count": "52"
+      },
+      {
+        "value": "search",
+        "count": "7"
+      }
+    ]
+  },
+  "changed": true,
+  "after": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40",
+        "2027-02-02": "52"
+      },
+      "month_count": null,
+      "month_basis": null
+    },
+    {
+      "value": "search",
+      "stated": null,
+      "days": {
+        "2027-02-02": "7"
+      },
+      "month_count": null,
+      "month_basis": null
+    }
+  ]
+}

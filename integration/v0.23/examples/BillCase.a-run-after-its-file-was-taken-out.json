@@ -1,0 +1,15 @@
+{
+  "description": "A run sends other bytes after a person took its file out, and the month holds nothing",
+  "held": null,
+  "taken_out": true,
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "1"
+    }
+  ],
+  "status": "waiting",
+  "waits_because": "taken_out_by_a_person"
+}

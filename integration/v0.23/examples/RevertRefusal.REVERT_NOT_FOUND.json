@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "REVERT_NOT_FOUND",
+    "message": "This tenant holds no such revert_id."
+  }
+}

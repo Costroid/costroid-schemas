@@ -1,0 +1,27 @@
+{
+  "description": "A revert at or after read_to is not read",
+  "merges": [
+    {
+      "pull_request": 17,
+      "merged_at": "2026-12-04T09:00:00Z"
+    },
+    {
+      "pull_request": 18,
+      "merged_at": "2026-12-06T09:00:00Z"
+    }
+  ],
+  "reverts": [
+    {
+      "pull_request": 17,
+      "reverted_by": 20,
+      "reverted_at": "2026-12-09T09:00:00Z"
+    },
+    {
+      "pull_request": 18,
+      "reverted_by": 24,
+      "reverted_at": "2026-12-15T09:00:00Z"
+    }
+  ],
+  "read_to": "2026-12-15T09:00:00Z",
+  "reverted": [17]
+}

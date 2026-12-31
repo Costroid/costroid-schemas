@@ -1,0 +1,27 @@
+{
+  "description": "Two pull requests that name each other: the later one reverted the earlier",
+  "merges": [
+    {
+      "pull_request": 30,
+      "merged_at": "2026-12-03T09:00:00Z"
+    },
+    {
+      "pull_request": 31,
+      "merged_at": "2026-12-04T09:00:00Z"
+    }
+  ],
+  "reverts": [
+    {
+      "pull_request": 31,
+      "reverted_by": 30,
+      "reverted_at": "2026-12-03T09:00:00Z"
+    },
+    {
+      "pull_request": 30,
+      "reverted_by": 31,
+      "reverted_at": "2026-12-04T09:00:00Z"
+    }
+  ],
+  "read_to": "2026-12-15T09:00:00Z",
+  "reverted": [30]
+}

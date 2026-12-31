@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "UNIT_METRIC_COUNTS_WHOLE",
+    "message": "This metric counts the whole tenant, so it takes no count of one value."
+  }
+}

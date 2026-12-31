@@ -1,0 +1,16 @@
+{
+  "description": "The reverting pull request holds 20 other reverts",
+  "held": null,
+  "pair_held_by": "nothing",
+  "other_reverts": 20,
+  "request": {
+    "method": "PUT",
+    "pull_request": 1482,
+    "reverted_by": 1490,
+    "reverted_at": "2026-12-05T09:12:40Z",
+    "stated_in": "description",
+    "run_identity": "token_verified"
+  },
+  "refusal": "REVERT_LIMIT",
+  "effect": null
+}

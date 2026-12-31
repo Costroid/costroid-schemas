@@ -1,0 +1,7 @@
+{
+  "resource_ids": [
+    "nat-0123456789abcdef0"
+  ],
+  "billed_id": "arn:aws:ec2:eu-central-1:111122223333:natgateway/nat-0123456789abcdef0",
+  "fits": true
+}

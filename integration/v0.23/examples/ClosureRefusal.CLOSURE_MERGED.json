@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "CLOSURE_MERGED",
+    "message": "github.com/example/widgets pull request 1482 holds a merge fact."
+  }
+}

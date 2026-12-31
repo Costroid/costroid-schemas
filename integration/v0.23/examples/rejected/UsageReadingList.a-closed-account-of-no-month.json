@@ -1,0 +1,13 @@
+{
+  "read_at": "2026-12-23T04:10:07Z",
+  "month": null,
+  "month_status": null,
+  "closed_accounts": [
+    {
+      "through": "2026-11-12",
+      "said_on": "2026-12-02"
+    }
+  ],
+  "readings": [],
+  "typical": []
+}

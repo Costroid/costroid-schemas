@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "RUN_TOKEN_KEY_UNKNOWN",
+    "message": "No key stated for this GitLab signed the run token."
+  }
+}

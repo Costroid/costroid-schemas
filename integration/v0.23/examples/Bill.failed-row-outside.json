@@ -1,0 +1,14 @@
+{
+  "source": "anthropic",
+  "month": "2027-01",
+  "status": "failed",
+  "sha256": "7d1f0c52a9be6348e07b15dc93f2a6480b5e7c91d4f83a26c07e9b1853fd6ea2",
+  "received_at": "2027-01-13T06:23:41Z",
+  "rows": null,
+  "through": null,
+  "waits_because": null,
+  "failure": {
+    "code": "BILL_ROW_OUTSIDE",
+    "message": "1 row(s) name another provider, or a day outside the month."
+  }
+}

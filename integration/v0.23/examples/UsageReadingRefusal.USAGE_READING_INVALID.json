@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "USAGE_READING_INVALID",
+    "message": "A key is missing, unknown or of the wrong form, a resource id appears twice, or nothing is asked."
+  }
+}

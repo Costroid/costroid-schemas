@@ -1,0 +1,18 @@
+{
+  "description": "The line was taken out of the description: a verified withdrawal of a verified revert",
+  "held": {
+    "pull_request": 1482,
+    "reverted_by": 1490,
+    "reverted_at": "2026-12-05T09:12:40Z",
+    "stated_in": "description",
+    "run_identity": "token_verified"
+  },
+  "pair_held_by": "nothing",
+  "other_reverts": 0,
+  "request": {
+    "method": "DELETE",
+    "run_identity": "token_verified"
+  },
+  "refusal": null,
+  "effect": "withdrawn"
+}

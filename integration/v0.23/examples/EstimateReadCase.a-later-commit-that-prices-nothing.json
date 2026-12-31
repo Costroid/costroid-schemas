@@ -1,0 +1,21 @@
+{
+  "description": "The first commit was priced. The second is planned an hour later and prices nothing, so the first no longer counts.",
+  "merged_at": "2026-12-23T12:00:00Z",
+  "rows": [
+    {
+      "commit_sha": "9f2c6e1ab47d03f58c1e7726d0b4a93e5f618c2d",
+      "received_at": "2026-12-23T09:05:00Z"
+    }
+  ],
+  "statements": [
+    {
+      "commit_sha": "4c1d9b07e6a25f83b0c94d71ea3865f2097bd41e",
+      "planned_at": "2026-12-23T10:00:00Z",
+      "received_at": "2026-12-23T10:02:00Z"
+    }
+  ],
+  "estimate": {
+    "commit_sha": "4c1d9b07e6a25f83b0c94d71ea3865f2097bd41e",
+    "has_rows": false
+  }
+}

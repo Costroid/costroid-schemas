@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "TOOL_INPUT_INVALID",
+    "message": "The source in the path is malformed, or it names a provider that does not answer its costs by the hour."
+  }
+}

@@ -952,6 +952,26 @@ function unitCountCaseProblems(vector) {
   return problems
 }
 
+// From integration/v0.23: the days of the costs so far, their end, and one entry for each day, currency and model.
+const DAY_IN_MS = 86_400_000
+const MAX_DAYS_SO_FAR = 31
+
+function costsSoFarProblems({ asked_at: askedAt, from, until, costs }) {
+  const problems = []
+  const first = Date.parse(`${from}T00:00:00Z`)
+  const end = Date.parse(until)
+  if (end > Date.parse(askedAt)) problems.push('the end is after the costs were asked for')
+  if (end < first) problems.push('the end is before the first day')
+  if (Math.ceil((end - first) / DAY_IN_MS) > MAX_DAYS_SO_FAR) problems.push('more than 31 days')
+  const entries = costs.map(({ day, currency, model }) => JSON.stringify([day, currency, model]))
+  for (const [place, { day }] of costs.entries()) {
+    const start = Date.parse(`${day}T00:00:00Z`)
+    if (Number.isNaN(start) || start < first || start >= end) problems.push(`${day} is outside the days`)
+    if (entries.indexOf(entries[place]) !== place) problems.push(`${entries[place]} stands twice`)
+  }
+  return problems
+}
+
 const runProblems = (answered) => (vector, schemaNamed) =>
   Object.entries(answered(vector, schemaNamed))
     .filter(([key, value]) => vector[key] !== value)
@@ -977,6 +997,7 @@ const DOCUMENT_RULES = new Map([
   ['BillRow', billRowProblems],
   ['UnitCountDocument', repeatedValueProblems],
   ['UnitCountCase', unitCountCaseProblems],
+  ['CostsSoFarDocument', costsSoFarProblems],
 ])
 
 function problemsWith(validate, path, contract, requestIds, schemaNamed) {

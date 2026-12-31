@@ -1,0 +1,21 @@
+{
+  "description": "One project of the commit is priced and another is not. The rows stand beside the statement.",
+  "merged_at": "2026-12-23T12:00:00Z",
+  "rows": [
+    {
+      "commit_sha": "9f2c6e1ab47d03f58c1e7726d0b4a93e5f618c2d",
+      "received_at": "2026-12-23T09:05:00Z"
+    }
+  ],
+  "statements": [
+    {
+      "commit_sha": "9f2c6e1ab47d03f58c1e7726d0b4a93e5f618c2d",
+      "planned_at": "2026-12-23T09:00:00Z",
+      "received_at": "2026-12-23T09:05:00Z"
+    }
+  ],
+  "estimate": {
+    "commit_sha": "9f2c6e1ab47d03f58c1e7726d0b4a93e5f618c2d",
+    "has_rows": true
+  }
+}

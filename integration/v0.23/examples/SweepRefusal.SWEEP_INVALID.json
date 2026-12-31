@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "SWEEP_INVALID",
+    "message": "A key is missing, unknown or of the wrong form, or the span is not one the platform takes."
+  }
+}

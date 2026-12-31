@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "REVERT_HELD",
+    "message": "A token_verified revert is withdrawn only under a run token that would store one."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "The pull request was reopened: a verified withdrawal of a verified closure",
+  "held": {
+    "closed_at": "2026-12-06T14:20:11Z",
+    "run_identity": "token_verified"
+  },
+  "pull_request_held_by": "nothing",
+  "request": {
+    "method": "DELETE",
+    "run_identity": "token_verified"
+  },
+  "refusal": null,
+  "effect": "withdrawn"
+}

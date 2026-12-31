@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "CLOSURE_INVALID",
+    "message": "A key is missing, unknown or of the wrong form."
+  }
+}

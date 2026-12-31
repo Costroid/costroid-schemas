@@ -1,0 +1,11 @@
+{
+  "repo": "github.com/example/widgets",
+  "pull_request": 1423,
+  "planned_at": "2026-12-23T09:14:02Z",
+  "outcomes": [
+    {
+      "project": "network",
+      "outcome": "no_price"
+    }
+  ]
+}

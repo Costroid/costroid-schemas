@@ -1,0 +1,18 @@
+{
+  "description": "A withdrawal without a run token of an unverified revert",
+  "held": {
+    "pull_request": 1482,
+    "reverted_by": 1490,
+    "reverted_at": "2026-12-05T09:12:40Z",
+    "stated_in": "description",
+    "run_identity": "unverified"
+  },
+  "pair_held_by": "nothing",
+  "other_reverts": 0,
+  "request": {
+    "method": "DELETE",
+    "run_identity": "unverified"
+  },
+  "refusal": null,
+  "effect": "withdrawn"
+}

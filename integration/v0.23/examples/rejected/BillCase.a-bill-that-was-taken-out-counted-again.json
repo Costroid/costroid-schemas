@@ -1,0 +1,15 @@
+{
+  "description": "A bill that a person took out counts again without a question",
+  "held": null,
+  "taken_out": true,
+  "sent": [
+    {
+      "day": "2027-01-01",
+      "account": "org-1",
+      "currency": "USD",
+      "amount": "1"
+    }
+  ],
+  "status": "counted",
+  "waits_because": null
+}

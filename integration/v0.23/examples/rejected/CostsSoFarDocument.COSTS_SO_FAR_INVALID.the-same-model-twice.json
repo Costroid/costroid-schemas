@@ -1,0 +1,43 @@
+{
+  "asked_at": "2027-01-14T13:23:07Z",
+  "from": "2027-01-12",
+  "until": "2027-01-14T12:00:00Z",
+  "costs": [
+    {
+      "day": "2027-01-12",
+      "currency": "USD",
+      "model": "claude-sonnet-5-6",
+      "list_cost": "18.402117"
+    },
+    {
+      "day": "2027-01-12",
+      "currency": "USD",
+      "model": null,
+      "list_cost": "0.37"
+    },
+    {
+      "day": "2027-01-13",
+      "currency": "USD",
+      "model": "claude-opus-5-6",
+      "list_cost": "21.96"
+    },
+    {
+      "day": "2027-01-13",
+      "currency": "USD",
+      "model": "claude-sonnet-5-6",
+      "list_cost": "15.020845"
+    },
+    {
+      "day": "2027-01-14",
+      "currency": "USD",
+      "model": "claude-sonnet-5-6",
+      "list_cost": "6.11830025"
+    },
+    {
+      "day": "2027-01-14",
+      "currency": "USD",
+      "model": "claude-sonnet-5-6",
+      "list_cost": "6.11830025"
+    }
+  ]
+}

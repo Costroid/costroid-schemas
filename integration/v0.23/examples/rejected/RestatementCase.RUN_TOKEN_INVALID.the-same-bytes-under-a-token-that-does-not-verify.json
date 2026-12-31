@@ -1,0 +1,16 @@
+{
+  "batch_id": "903114-16873409921-1",
+  "held": {
+    "token_verified": true,
+    "run": {
+      "repository": "example/widgets",
+      "run_id": "16873409921",
+      "run_attempt": "1"
+    }
+  },
+  "run": null,
+  "run_token_verifies": false,
+  "same_bytes": true,
+  "refusal": "RUN_TOKEN_INVALID",
+  "effect": null
+}

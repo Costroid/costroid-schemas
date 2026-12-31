@@ -1,0 +1,18 @@
+{
+  "description": "A revert dated before the merge it names does not count",
+  "merges": [
+    {
+      "pull_request": 12,
+      "merged_at": "2026-12-05T09:00:00Z"
+    }
+  ],
+  "reverts": [
+    {
+      "pull_request": 12,
+      "reverted_by": 10,
+      "reverted_at": "2026-12-04T09:00:00Z"
+    }
+  ],
+  "read_to": "2026-12-15T09:00:00Z",
+  "reverted": []
+}

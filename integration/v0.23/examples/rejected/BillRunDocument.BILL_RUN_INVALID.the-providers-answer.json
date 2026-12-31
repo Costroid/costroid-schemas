@@ -1,0 +1,7 @@
+{
+  "ended_at": "2027-01-13T06:23:40Z",
+  "outcome": "failed",
+  "reason": "key_refused",
+  "through": null,
+  "message": "invalid x-api-key"
+}

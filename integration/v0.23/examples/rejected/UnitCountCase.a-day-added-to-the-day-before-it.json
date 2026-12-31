@@ -1,0 +1,35 @@
+{
+  "description": "The day sent again is added to what the day held.",
+  "held": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40",
+        "2027-02-02": "52"
+      }
+    }
+  ],
+  "day": "2027-02-02",
+  "sent": {
+    "counts": [
+      {
+        "value": "checkout",
+        "count": "3"
+      }
+    ]
+  },
+  "changed": true,
+  "after": [
+    {
+      "value": "checkout",
+      "stated": null,
+      "days": {
+        "2027-02-01": "40",
+        "2027-02-02": "55"
+      },
+      "month_count": null,
+      "month_basis": null
+    }
+  ]
+}

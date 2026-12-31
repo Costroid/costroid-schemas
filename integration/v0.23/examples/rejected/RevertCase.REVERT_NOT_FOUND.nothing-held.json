@@ -1,0 +1,12 @@
+{
+  "description": "A withdrawal of a revert id the tenant does not hold",
+  "held": null,
+  "pair_held_by": "nothing",
+  "other_reverts": 0,
+  "request": {
+    "method": "DELETE",
+    "run_identity": "token_verified"
+  },
+  "refusal": "REVERT_NOT_FOUND",
+  "effect": null
+}

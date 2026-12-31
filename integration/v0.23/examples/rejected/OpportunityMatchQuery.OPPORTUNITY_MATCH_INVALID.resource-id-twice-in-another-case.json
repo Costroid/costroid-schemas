@@ -1,0 +1,6 @@
+{
+  "resource_ids": [
+    "arn:aws:rds:eu-central-1:111122223333:db:orders",
+    "arn:aws:rds:eu-central-1:111122223333:db:ORDERS"
+  ]
+}
